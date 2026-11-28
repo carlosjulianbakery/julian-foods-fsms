@@ -1339,6 +1339,9 @@ enum NotificationType {
   TASK_OVERDUE
   TASK_ESCALATED
   TASK_MISSED
+  WORK_ORDER_ASSIGNED
+  WORK_ORDER_COMPLETED
+  WORK_ORDER_CANCELLED
 }
 
 enum RuleInstanceStatus {
@@ -1927,6 +1930,26 @@ model WorkOrderEquipment {
 
   @@index([facility, sortOrder], map: "work_order_equipment_facility_idx")
   @@map("work_order_equipment")
+}
+
+// Photos and PDFs on a work order: of the problem (kind 'problem') or of the repair (kind 'repair').
+// The file is in the private Blob store, under work-orders/<work order id>/; it is only reached through the app.
+model WorkOrderAttachment {
+  id             String   @id @default(cuid())
+  workOrderId    String
+  kind           String // 'problem' | 'repair'
+  fileName       String
+  fileUrl        String   @unique(map: "work_order_attachments_url_key")
+  pathname       String
+  fileSize       Int?
+  mimeType       String?
+  description    String   @default("")
+  uploadedById   String?
+  uploadedByName String   @default("")
+  uploadedAt     DateTime @default(now())
+
+  @@index([workOrderId, kind], map: "work_order_attachments_order_idx")
+  @@map("work_order_attachments")
 }
 
 // One row per facility; version goes up on every change to its list.

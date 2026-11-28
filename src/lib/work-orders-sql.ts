@@ -91,3 +91,33 @@ export const WORK_ORDER_TABLES_SQL: string[] = [
 )`,
   `CREATE INDEX IF NOT EXISTS work_order_events_order_idx ON work_order_events ("workOrderId", "createdAt")`,
 ];
+
+/**
+ * Phase 2: one new table for attachments, and three new values on the existing "NotificationType" enum
+ * (the only change to something that already exists; it adds, and takes nothing away).
+ * Postgres 12 and later accept ADD VALUE inside a transaction; the new values are simply not usable
+ * until that transaction has committed, and nothing here uses them.
+ */
+export const WORK_ORDER_PHASE2_SQL: string[] = [
+  `CREATE TABLE IF NOT EXISTS work_order_attachments (
+  id               TEXT PRIMARY KEY,
+  "workOrderId"    TEXT NOT NULL,
+  kind             TEXT NOT NULL,
+  "fileName"       TEXT NOT NULL,
+  "fileUrl"        TEXT NOT NULL,
+  pathname         TEXT NOT NULL,
+  "fileSize"       INTEGER,
+  "mimeType"       TEXT,
+  description      TEXT NOT NULL DEFAULT '',
+  "uploadedById"   TEXT,
+  "uploadedByName" TEXT NOT NULL DEFAULT '',
+  "uploadedAt"     TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT work_order_attachments_order_fkey    FOREIGN KEY ("workOrderId")  REFERENCES work_orders(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT work_order_attachments_uploaded_fkey FOREIGN KEY ("uploadedById") REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+)`,
+  `CREATE INDEX IF NOT EXISTS work_order_attachments_order_idx ON work_order_attachments ("workOrderId", kind)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS work_order_attachments_url_key ON work_order_attachments ("fileUrl")`,
+  `ALTER TYPE "NotificationType" ADD VALUE IF NOT EXISTS 'WORK_ORDER_ASSIGNED'`,
+  `ALTER TYPE "NotificationType" ADD VALUE IF NOT EXISTS 'WORK_ORDER_COMPLETED'`,
+  `ALTER TYPE "NotificationType" ADD VALUE IF NOT EXISTS 'WORK_ORDER_CANCELLED'`,
+];

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PriorityBadge, StatusBadge } from "@/components/work-orders/WorkOrderParts";
 import { formatDay, formatMomentDay } from "@/lib/quality";
+import { workOrderExportHref } from "@/lib/work-orders-export";
 import { WO_FACILITIES, WO_PRIORITIES, WO_REQUEST_TYPES, WO_STATUSES, filterWorkOrders, isOverdue, type WorkOrderFilters, type WorkOrderRow } from "@/lib/work-orders";
 
 const options = (map: Record<string, string>) => Object.entries(map).map(([value, label]) => <option key={value} value={value}>{label}</option>);
@@ -49,6 +50,8 @@ export function WorkOrdersList({ rows, today, viewerId, onOpen, initialFilters =
           {toggle("requestedByMe", "Requested by me")}
           {toggle("showCancelled", "Show cancelled")}
           <span className="text-xs text-gray-400 ml-auto" data-count>{shown.length} of {rows.length}</span>
+          {/* The file holds what these filters show: the same filters are applied again on the server, over what this person may see */}
+          <a href={workOrderExportHref(f)} data-export="work-orders" className="btn-secondary text-sm inline-flex items-center min-h-[44px]">Export CSV</a>
         </div>
       </div>
 

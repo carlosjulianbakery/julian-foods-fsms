@@ -12,6 +12,8 @@ vi.mock("next/navigation", () => ({ redirect: nav.redirect, useRouter: () => ({ 
 vi.mock("next-auth", () => ({ getServerSession: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/lib/prisma", async () => { const { makePrisma } = await import("../../quality/__tests__/memdb"); return { prisma: makePrisma() }; });
+vi.mock("@vercel/blob", () => ({ get: vi.fn(), del: vi.fn(), put: vi.fn() }));
+vi.mock("@vercel/blob/client", () => ({ handleUpload: vi.fn() }));
 vi.mock("@/lib/google-sheets-fetcher", () => ({ fetchSheetRows: vi.fn(async () => ({ rows: [] })), invalidateSheetCache: vi.fn() }));
 
 import { getServerSession } from "next-auth";
@@ -163,7 +165,7 @@ describe("who may use each route", () => {
 
   it("the record: requester, assignee, supervisors and admins can open it, each told what they may do", async () => {
     const { id } = await open();
-    const can = async (who: string) => { as(who); const [status, body] = await call(READ(req("GET"), ctx(id))); expect(status, who).toBe(200); return body.can; };
+    const can = async (who: string) => { as(who); const [status, body] = await call(READ(req("GET"), ctx(id))); expect(status, who).toBe(200); return { work: body.can.work, reassign: body.can.reassign, cancel: body.can.cancel }; };
     expect(await can("emma")).toEqual({ work: false, reassign: true, cancel: true }); // requester
     expect(await can("eric")).toEqual({ work: true, reassign: true, cancel: false }); // assignee
     expect(await can("hugo")).toEqual({ work: false, reassign: false, cancel: false }); // a supervisor who is neither
@@ -202,13 +204,18 @@ describe("who may use each route", () => {
     const files: string[] = [];
     const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== "__tests__") walk(p); } else if (f === "route.ts") files.push(p); } };
     walk(dir);
-    expect(files).toHaveLength(9);
+    expect(files).toHaveLength(14); // 9 from phase 1, plus attachments (3), the PDF and the CSV export
     for (const f of files) {
       const src = readFileSync(f, "utf8");
-      expect(src.split("export const ").length - 1, f).toBe((src.match(/workOrderRoute\(/g) ?? []).length + 1); // every handler, plus `dynamic`
-      expect(src, f).not.toMatch(/export async function/);
+      // every JSON handler goes through workOrderRoute; the three that answer with something else (the upload token, the
+      // file itself, the CSV) call the same session-and-active-account check directly, first thing
+      const direct = (src.match(/export async function (GET|POST|PATCH|DELETE)/g) ?? []).length;
+      expect(src.split("export const ").length - 1, f).toBe((src.match(/workOrderRoute\(/g) ?? []).length + 1); // plus `dynamic`
+      expect((src.match(/const auth = await workOrderActor\(\);\n  if \(auth\.response\) return auth\.response;/g) ?? []).length, f).toBe(direct);
+      expect(direct + (src.match(/workOrderRoute\(/g) ?? []).length, f).toBeGreaterThan(0);
       expect(src, f).toContain('export const dynamic = "force-dynamic";');
     }
+    expect(files.filter((f) => /export async function/.test(readFileSync(f, "utf8"))).map((f) => f.split("/work-orders/")[1]).sort()).toEqual(["[id]/attachments/[attachmentId]/route.ts", "[id]/attachments/upload-token/route.ts", "export/route.ts"]);
   });
   it("the pages are outside /dashboard/admin and need a session", async () => {
     const landing = async (run: () => Promise<JSX.Element>) => { try { await run(); return "rendered"; } catch (e) { return (e as Error).message; } };
@@ -295,8 +302,8 @@ describe("opening a work order", () => {
     expect(table("ruleInstance")).toHaveLength(1);
     expect(taskOf(id)!.ownerUserId).toBe("emma");
     as("emma");
-    expect((await call(READ(req("GET"), ctx(id))))[1].can).toEqual({ work: true, reassign: true, cancel: true });
-    expect(table("notification")).toHaveLength(0); // no notification is written in this phase, to oneself or anyone
+    expect((await call(READ(req("GET"), ctx(id))))[1].can).toMatchObject({ work: true, reassign: true, cancel: true });
+    expect(table("notification")).toHaveLength(0); // nobody is notified of their own request
   });
 
   it("equipment from the list is taken by its id and facility; a retired item or another facility's item is refused", async () => {
@@ -727,7 +734,9 @@ describe("cancel / void", () => {
     expect(table("ruleInstance")).toHaveLength(0);
     expect(audits(taskId)).toHaveLength(0);
     expect(wo(id).taskInstanceId).toBeNull();
-    expect(table("notification").map((n) => n.id)).toEqual(["n2"]);
+    // the notifications about that task went with it; someone else's is untouched; the assignee is told it was cancelled
+    expect(table("notification").filter((n) => n.type !== "WORK_ORDER_CANCELLED").map((n) => n.id)).toEqual(["n2"]);
+    expect(table("notification").filter((n) => n.type === "WORK_ORDER_CANCELLED").map((n) => n.userId)).toEqual(["eric"]);
   });
   it("a task with real history is kept as Skipped, with the reason and a 'skipped' audit row", async () => {
     const { id } = await open({ priority: "high" });

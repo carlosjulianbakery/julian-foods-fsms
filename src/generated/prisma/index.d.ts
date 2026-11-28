@@ -409,6 +409,11 @@ export type WorkOrderEvent = $Result.DefaultSelection<Prisma.$WorkOrderEventPayl
  */
 export type WorkOrderEquipment = $Result.DefaultSelection<Prisma.$WorkOrderEquipmentPayload>
 /**
+ * Model WorkOrderAttachment
+ * 
+ */
+export type WorkOrderAttachment = $Result.DefaultSelection<Prisma.$WorkOrderAttachmentPayload>
+/**
  * Model WorkOrderEquipmentList
  * 
  */
@@ -539,7 +544,10 @@ export const NotificationType: {
   TASK_DUE_TODAY: 'TASK_DUE_TODAY',
   TASK_OVERDUE: 'TASK_OVERDUE',
   TASK_ESCALATED: 'TASK_ESCALATED',
-  TASK_MISSED: 'TASK_MISSED'
+  TASK_MISSED: 'TASK_MISSED',
+  WORK_ORDER_ASSIGNED: 'WORK_ORDER_ASSIGNED',
+  WORK_ORDER_COMPLETED: 'WORK_ORDER_COMPLETED',
+  WORK_ORDER_CANCELLED: 'WORK_ORDER_CANCELLED'
 };
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
@@ -1512,6 +1520,16 @@ export class PrismaClient<
   get workOrderEquipment(): Prisma.WorkOrderEquipmentDelegate<ExtArgs>;
 
   /**
+   * `prisma.workOrderAttachment`: Exposes CRUD operations for the **WorkOrderAttachment** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WorkOrderAttachments
+    * const workOrderAttachments = await prisma.workOrderAttachment.findMany()
+    * ```
+    */
+  get workOrderAttachment(): Prisma.WorkOrderAttachmentDelegate<ExtArgs>;
+
+  /**
    * `prisma.workOrderEquipmentList`: Exposes CRUD operations for the **WorkOrderEquipmentList** model.
     * Example usage:
     * ```ts
@@ -2040,6 +2058,7 @@ export namespace Prisma {
     WorkOrder: 'WorkOrder',
     WorkOrderEvent: 'WorkOrderEvent',
     WorkOrderEquipment: 'WorkOrderEquipment',
+    WorkOrderAttachment: 'WorkOrderAttachment',
     WorkOrderEquipmentList: 'WorkOrderEquipmentList'
   };
 
@@ -2056,7 +2075,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "user" | "form" | "formSubmission" | "record" | "preOpInspection" | "preOp624Inspection" | "dailyClean624Record" | "batchSheetTemplate" | "batchSheetSubmission" | "dailyCleaningChecklist" | "monthlyCleaningChecklist" | "material" | "supplier" | "supplierBrand" | "supplierMaterial" | "documentRequirement" | "formTemplate" | "supplierDocument" | "perDeliveryObligation" | "supplierStatusLog" | "product" | "purchaseOrder" | "purchaseOrderItem" | "receivingRecord" | "quarantineRecord" | "inventoryLot" | "inventoryMovement" | "cycleCount" | "initialStockEntry" | "auditLog" | "stockAlertAcknowledgment" | "forecastExclusion" | "inventoryAuditExclusion" | "shipstationProduct" | "shipstationBundleComponent" | "shipstationBundleConfig" | "shipstationShipment" | "shipstationShipmentItem" | "shipstationSyncLog" | "rdIngredient" | "rdProject" | "rdIteration" | "rdSensoryEvaluation" | "rdAttachment" | "rdNutritionProfile" | "monthlyCleaningDraft" | "inventoryAuditAcknowledgment" | "certification" | "sopDocument" | "sopCertificationScope" | "sopTag" | "sopDocumentTag" | "sopReviewLog" | "sopReminder" | "facility" | "taskRule" | "ruleInstance" | "taskInstanceAudit" | "monthlyClean624Record" | "verification624Equipment" | "verification624List" | "verification624Record" | "facilitiesChecklistItem" | "facilitiesChecklistList" | "facilitiesChecklistRecord" | "foreignMatterItem" | "foreignMatterList" | "foreignMatterRecord" | "qualityCounter" | "qualityIncident" | "qualityCapa" | "qualityIncidentCapa" | "qualityAttachment" | "qualityEvent" | "qualityReview" | "notification" | "workOrder" | "workOrderEvent" | "workOrderEquipment" | "workOrderEquipmentList"
+      modelProps: "user" | "form" | "formSubmission" | "record" | "preOpInspection" | "preOp624Inspection" | "dailyClean624Record" | "batchSheetTemplate" | "batchSheetSubmission" | "dailyCleaningChecklist" | "monthlyCleaningChecklist" | "material" | "supplier" | "supplierBrand" | "supplierMaterial" | "documentRequirement" | "formTemplate" | "supplierDocument" | "perDeliveryObligation" | "supplierStatusLog" | "product" | "purchaseOrder" | "purchaseOrderItem" | "receivingRecord" | "quarantineRecord" | "inventoryLot" | "inventoryMovement" | "cycleCount" | "initialStockEntry" | "auditLog" | "stockAlertAcknowledgment" | "forecastExclusion" | "inventoryAuditExclusion" | "shipstationProduct" | "shipstationBundleComponent" | "shipstationBundleConfig" | "shipstationShipment" | "shipstationShipmentItem" | "shipstationSyncLog" | "rdIngredient" | "rdProject" | "rdIteration" | "rdSensoryEvaluation" | "rdAttachment" | "rdNutritionProfile" | "monthlyCleaningDraft" | "inventoryAuditAcknowledgment" | "certification" | "sopDocument" | "sopCertificationScope" | "sopTag" | "sopDocumentTag" | "sopReviewLog" | "sopReminder" | "facility" | "taskRule" | "ruleInstance" | "taskInstanceAudit" | "monthlyClean624Record" | "verification624Equipment" | "verification624List" | "verification624Record" | "facilitiesChecklistItem" | "facilitiesChecklistList" | "facilitiesChecklistRecord" | "foreignMatterItem" | "foreignMatterList" | "foreignMatterRecord" | "qualityCounter" | "qualityIncident" | "qualityCapa" | "qualityIncidentCapa" | "qualityAttachment" | "qualityEvent" | "qualityReview" | "notification" | "workOrder" | "workOrderEvent" | "workOrderEquipment" | "workOrderAttachment" | "workOrderEquipmentList"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7587,6 +7606,76 @@ export namespace Prisma {
           count: {
             args: Prisma.WorkOrderEquipmentCountArgs<ExtArgs>
             result: $Utils.Optional<WorkOrderEquipmentCountAggregateOutputType> | number
+          }
+        }
+      }
+      WorkOrderAttachment: {
+        payload: Prisma.$WorkOrderAttachmentPayload<ExtArgs>
+        fields: Prisma.WorkOrderAttachmentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WorkOrderAttachmentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkOrderAttachmentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WorkOrderAttachmentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkOrderAttachmentPayload>
+          }
+          findFirst: {
+            args: Prisma.WorkOrderAttachmentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkOrderAttachmentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WorkOrderAttachmentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkOrderAttachmentPayload>
+          }
+          findMany: {
+            args: Prisma.WorkOrderAttachmentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkOrderAttachmentPayload>[]
+          }
+          create: {
+            args: Prisma.WorkOrderAttachmentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkOrderAttachmentPayload>
+          }
+          createMany: {
+            args: Prisma.WorkOrderAttachmentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WorkOrderAttachmentCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkOrderAttachmentPayload>[]
+          }
+          delete: {
+            args: Prisma.WorkOrderAttachmentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkOrderAttachmentPayload>
+          }
+          update: {
+            args: Prisma.WorkOrderAttachmentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkOrderAttachmentPayload>
+          }
+          deleteMany: {
+            args: Prisma.WorkOrderAttachmentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WorkOrderAttachmentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.WorkOrderAttachmentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WorkOrderAttachmentPayload>
+          }
+          aggregate: {
+            args: Prisma.WorkOrderAttachmentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWorkOrderAttachment>
+          }
+          groupBy: {
+            args: Prisma.WorkOrderAttachmentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WorkOrderAttachmentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WorkOrderAttachmentCountArgs<ExtArgs>
+            result: $Utils.Optional<WorkOrderAttachmentCountAggregateOutputType> | number
           }
         }
       }
@@ -95119,6 +95208,1002 @@ export namespace Prisma {
 
 
   /**
+   * Model WorkOrderAttachment
+   */
+
+  export type AggregateWorkOrderAttachment = {
+    _count: WorkOrderAttachmentCountAggregateOutputType | null
+    _avg: WorkOrderAttachmentAvgAggregateOutputType | null
+    _sum: WorkOrderAttachmentSumAggregateOutputType | null
+    _min: WorkOrderAttachmentMinAggregateOutputType | null
+    _max: WorkOrderAttachmentMaxAggregateOutputType | null
+  }
+
+  export type WorkOrderAttachmentAvgAggregateOutputType = {
+    fileSize: number | null
+  }
+
+  export type WorkOrderAttachmentSumAggregateOutputType = {
+    fileSize: number | null
+  }
+
+  export type WorkOrderAttachmentMinAggregateOutputType = {
+    id: string | null
+    workOrderId: string | null
+    kind: string | null
+    fileName: string | null
+    fileUrl: string | null
+    pathname: string | null
+    fileSize: number | null
+    mimeType: string | null
+    description: string | null
+    uploadedById: string | null
+    uploadedByName: string | null
+    uploadedAt: Date | null
+  }
+
+  export type WorkOrderAttachmentMaxAggregateOutputType = {
+    id: string | null
+    workOrderId: string | null
+    kind: string | null
+    fileName: string | null
+    fileUrl: string | null
+    pathname: string | null
+    fileSize: number | null
+    mimeType: string | null
+    description: string | null
+    uploadedById: string | null
+    uploadedByName: string | null
+    uploadedAt: Date | null
+  }
+
+  export type WorkOrderAttachmentCountAggregateOutputType = {
+    id: number
+    workOrderId: number
+    kind: number
+    fileName: number
+    fileUrl: number
+    pathname: number
+    fileSize: number
+    mimeType: number
+    description: number
+    uploadedById: number
+    uploadedByName: number
+    uploadedAt: number
+    _all: number
+  }
+
+
+  export type WorkOrderAttachmentAvgAggregateInputType = {
+    fileSize?: true
+  }
+
+  export type WorkOrderAttachmentSumAggregateInputType = {
+    fileSize?: true
+  }
+
+  export type WorkOrderAttachmentMinAggregateInputType = {
+    id?: true
+    workOrderId?: true
+    kind?: true
+    fileName?: true
+    fileUrl?: true
+    pathname?: true
+    fileSize?: true
+    mimeType?: true
+    description?: true
+    uploadedById?: true
+    uploadedByName?: true
+    uploadedAt?: true
+  }
+
+  export type WorkOrderAttachmentMaxAggregateInputType = {
+    id?: true
+    workOrderId?: true
+    kind?: true
+    fileName?: true
+    fileUrl?: true
+    pathname?: true
+    fileSize?: true
+    mimeType?: true
+    description?: true
+    uploadedById?: true
+    uploadedByName?: true
+    uploadedAt?: true
+  }
+
+  export type WorkOrderAttachmentCountAggregateInputType = {
+    id?: true
+    workOrderId?: true
+    kind?: true
+    fileName?: true
+    fileUrl?: true
+    pathname?: true
+    fileSize?: true
+    mimeType?: true
+    description?: true
+    uploadedById?: true
+    uploadedByName?: true
+    uploadedAt?: true
+    _all?: true
+  }
+
+  export type WorkOrderAttachmentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WorkOrderAttachment to aggregate.
+     */
+    where?: WorkOrderAttachmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkOrderAttachments to fetch.
+     */
+    orderBy?: WorkOrderAttachmentOrderByWithRelationInput | WorkOrderAttachmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WorkOrderAttachmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkOrderAttachments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkOrderAttachments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WorkOrderAttachments
+    **/
+    _count?: true | WorkOrderAttachmentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WorkOrderAttachmentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WorkOrderAttachmentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WorkOrderAttachmentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WorkOrderAttachmentMaxAggregateInputType
+  }
+
+  export type GetWorkOrderAttachmentAggregateType<T extends WorkOrderAttachmentAggregateArgs> = {
+        [P in keyof T & keyof AggregateWorkOrderAttachment]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWorkOrderAttachment[P]>
+      : GetScalarType<T[P], AggregateWorkOrderAttachment[P]>
+  }
+
+
+
+
+  export type WorkOrderAttachmentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WorkOrderAttachmentWhereInput
+    orderBy?: WorkOrderAttachmentOrderByWithAggregationInput | WorkOrderAttachmentOrderByWithAggregationInput[]
+    by: WorkOrderAttachmentScalarFieldEnum[] | WorkOrderAttachmentScalarFieldEnum
+    having?: WorkOrderAttachmentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WorkOrderAttachmentCountAggregateInputType | true
+    _avg?: WorkOrderAttachmentAvgAggregateInputType
+    _sum?: WorkOrderAttachmentSumAggregateInputType
+    _min?: WorkOrderAttachmentMinAggregateInputType
+    _max?: WorkOrderAttachmentMaxAggregateInputType
+  }
+
+  export type WorkOrderAttachmentGroupByOutputType = {
+    id: string
+    workOrderId: string
+    kind: string
+    fileName: string
+    fileUrl: string
+    pathname: string
+    fileSize: number | null
+    mimeType: string | null
+    description: string
+    uploadedById: string | null
+    uploadedByName: string
+    uploadedAt: Date
+    _count: WorkOrderAttachmentCountAggregateOutputType | null
+    _avg: WorkOrderAttachmentAvgAggregateOutputType | null
+    _sum: WorkOrderAttachmentSumAggregateOutputType | null
+    _min: WorkOrderAttachmentMinAggregateOutputType | null
+    _max: WorkOrderAttachmentMaxAggregateOutputType | null
+  }
+
+  type GetWorkOrderAttachmentGroupByPayload<T extends WorkOrderAttachmentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WorkOrderAttachmentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WorkOrderAttachmentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WorkOrderAttachmentGroupByOutputType[P]>
+            : GetScalarType<T[P], WorkOrderAttachmentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WorkOrderAttachmentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    workOrderId?: boolean
+    kind?: boolean
+    fileName?: boolean
+    fileUrl?: boolean
+    pathname?: boolean
+    fileSize?: boolean
+    mimeType?: boolean
+    description?: boolean
+    uploadedById?: boolean
+    uploadedByName?: boolean
+    uploadedAt?: boolean
+  }, ExtArgs["result"]["workOrderAttachment"]>
+
+  export type WorkOrderAttachmentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    workOrderId?: boolean
+    kind?: boolean
+    fileName?: boolean
+    fileUrl?: boolean
+    pathname?: boolean
+    fileSize?: boolean
+    mimeType?: boolean
+    description?: boolean
+    uploadedById?: boolean
+    uploadedByName?: boolean
+    uploadedAt?: boolean
+  }, ExtArgs["result"]["workOrderAttachment"]>
+
+  export type WorkOrderAttachmentSelectScalar = {
+    id?: boolean
+    workOrderId?: boolean
+    kind?: boolean
+    fileName?: boolean
+    fileUrl?: boolean
+    pathname?: boolean
+    fileSize?: boolean
+    mimeType?: boolean
+    description?: boolean
+    uploadedById?: boolean
+    uploadedByName?: boolean
+    uploadedAt?: boolean
+  }
+
+
+  export type $WorkOrderAttachmentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WorkOrderAttachment"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      workOrderId: string
+      kind: string
+      fileName: string
+      fileUrl: string
+      pathname: string
+      fileSize: number | null
+      mimeType: string | null
+      description: string
+      uploadedById: string | null
+      uploadedByName: string
+      uploadedAt: Date
+    }, ExtArgs["result"]["workOrderAttachment"]>
+    composites: {}
+  }
+
+  type WorkOrderAttachmentGetPayload<S extends boolean | null | undefined | WorkOrderAttachmentDefaultArgs> = $Result.GetResult<Prisma.$WorkOrderAttachmentPayload, S>
+
+  type WorkOrderAttachmentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<WorkOrderAttachmentFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: WorkOrderAttachmentCountAggregateInputType | true
+    }
+
+  export interface WorkOrderAttachmentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WorkOrderAttachment'], meta: { name: 'WorkOrderAttachment' } }
+    /**
+     * Find zero or one WorkOrderAttachment that matches the filter.
+     * @param {WorkOrderAttachmentFindUniqueArgs} args - Arguments to find a WorkOrderAttachment
+     * @example
+     * // Get one WorkOrderAttachment
+     * const workOrderAttachment = await prisma.workOrderAttachment.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WorkOrderAttachmentFindUniqueArgs>(args: SelectSubset<T, WorkOrderAttachmentFindUniqueArgs<ExtArgs>>): Prisma__WorkOrderAttachmentClient<$Result.GetResult<Prisma.$WorkOrderAttachmentPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one WorkOrderAttachment that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {WorkOrderAttachmentFindUniqueOrThrowArgs} args - Arguments to find a WorkOrderAttachment
+     * @example
+     * // Get one WorkOrderAttachment
+     * const workOrderAttachment = await prisma.workOrderAttachment.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WorkOrderAttachmentFindUniqueOrThrowArgs>(args: SelectSubset<T, WorkOrderAttachmentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WorkOrderAttachmentClient<$Result.GetResult<Prisma.$WorkOrderAttachmentPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first WorkOrderAttachment that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkOrderAttachmentFindFirstArgs} args - Arguments to find a WorkOrderAttachment
+     * @example
+     * // Get one WorkOrderAttachment
+     * const workOrderAttachment = await prisma.workOrderAttachment.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WorkOrderAttachmentFindFirstArgs>(args?: SelectSubset<T, WorkOrderAttachmentFindFirstArgs<ExtArgs>>): Prisma__WorkOrderAttachmentClient<$Result.GetResult<Prisma.$WorkOrderAttachmentPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first WorkOrderAttachment that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkOrderAttachmentFindFirstOrThrowArgs} args - Arguments to find a WorkOrderAttachment
+     * @example
+     * // Get one WorkOrderAttachment
+     * const workOrderAttachment = await prisma.workOrderAttachment.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WorkOrderAttachmentFindFirstOrThrowArgs>(args?: SelectSubset<T, WorkOrderAttachmentFindFirstOrThrowArgs<ExtArgs>>): Prisma__WorkOrderAttachmentClient<$Result.GetResult<Prisma.$WorkOrderAttachmentPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more WorkOrderAttachments that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkOrderAttachmentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WorkOrderAttachments
+     * const workOrderAttachments = await prisma.workOrderAttachment.findMany()
+     * 
+     * // Get first 10 WorkOrderAttachments
+     * const workOrderAttachments = await prisma.workOrderAttachment.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const workOrderAttachmentWithIdOnly = await prisma.workOrderAttachment.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WorkOrderAttachmentFindManyArgs>(args?: SelectSubset<T, WorkOrderAttachmentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkOrderAttachmentPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a WorkOrderAttachment.
+     * @param {WorkOrderAttachmentCreateArgs} args - Arguments to create a WorkOrderAttachment.
+     * @example
+     * // Create one WorkOrderAttachment
+     * const WorkOrderAttachment = await prisma.workOrderAttachment.create({
+     *   data: {
+     *     // ... data to create a WorkOrderAttachment
+     *   }
+     * })
+     * 
+     */
+    create<T extends WorkOrderAttachmentCreateArgs>(args: SelectSubset<T, WorkOrderAttachmentCreateArgs<ExtArgs>>): Prisma__WorkOrderAttachmentClient<$Result.GetResult<Prisma.$WorkOrderAttachmentPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many WorkOrderAttachments.
+     * @param {WorkOrderAttachmentCreateManyArgs} args - Arguments to create many WorkOrderAttachments.
+     * @example
+     * // Create many WorkOrderAttachments
+     * const workOrderAttachment = await prisma.workOrderAttachment.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WorkOrderAttachmentCreateManyArgs>(args?: SelectSubset<T, WorkOrderAttachmentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WorkOrderAttachments and returns the data saved in the database.
+     * @param {WorkOrderAttachmentCreateManyAndReturnArgs} args - Arguments to create many WorkOrderAttachments.
+     * @example
+     * // Create many WorkOrderAttachments
+     * const workOrderAttachment = await prisma.workOrderAttachment.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WorkOrderAttachments and only return the `id`
+     * const workOrderAttachmentWithIdOnly = await prisma.workOrderAttachment.createManyAndReturn({ 
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WorkOrderAttachmentCreateManyAndReturnArgs>(args?: SelectSubset<T, WorkOrderAttachmentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkOrderAttachmentPayload<ExtArgs>, T, "createManyAndReturn">>
+
+    /**
+     * Delete a WorkOrderAttachment.
+     * @param {WorkOrderAttachmentDeleteArgs} args - Arguments to delete one WorkOrderAttachment.
+     * @example
+     * // Delete one WorkOrderAttachment
+     * const WorkOrderAttachment = await prisma.workOrderAttachment.delete({
+     *   where: {
+     *     // ... filter to delete one WorkOrderAttachment
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WorkOrderAttachmentDeleteArgs>(args: SelectSubset<T, WorkOrderAttachmentDeleteArgs<ExtArgs>>): Prisma__WorkOrderAttachmentClient<$Result.GetResult<Prisma.$WorkOrderAttachmentPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one WorkOrderAttachment.
+     * @param {WorkOrderAttachmentUpdateArgs} args - Arguments to update one WorkOrderAttachment.
+     * @example
+     * // Update one WorkOrderAttachment
+     * const workOrderAttachment = await prisma.workOrderAttachment.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WorkOrderAttachmentUpdateArgs>(args: SelectSubset<T, WorkOrderAttachmentUpdateArgs<ExtArgs>>): Prisma__WorkOrderAttachmentClient<$Result.GetResult<Prisma.$WorkOrderAttachmentPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more WorkOrderAttachments.
+     * @param {WorkOrderAttachmentDeleteManyArgs} args - Arguments to filter WorkOrderAttachments to delete.
+     * @example
+     * // Delete a few WorkOrderAttachments
+     * const { count } = await prisma.workOrderAttachment.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WorkOrderAttachmentDeleteManyArgs>(args?: SelectSubset<T, WorkOrderAttachmentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WorkOrderAttachments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkOrderAttachmentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WorkOrderAttachments
+     * const workOrderAttachment = await prisma.workOrderAttachment.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WorkOrderAttachmentUpdateManyArgs>(args: SelectSubset<T, WorkOrderAttachmentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one WorkOrderAttachment.
+     * @param {WorkOrderAttachmentUpsertArgs} args - Arguments to update or create a WorkOrderAttachment.
+     * @example
+     * // Update or create a WorkOrderAttachment
+     * const workOrderAttachment = await prisma.workOrderAttachment.upsert({
+     *   create: {
+     *     // ... data to create a WorkOrderAttachment
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WorkOrderAttachment we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WorkOrderAttachmentUpsertArgs>(args: SelectSubset<T, WorkOrderAttachmentUpsertArgs<ExtArgs>>): Prisma__WorkOrderAttachmentClient<$Result.GetResult<Prisma.$WorkOrderAttachmentPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of WorkOrderAttachments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkOrderAttachmentCountArgs} args - Arguments to filter WorkOrderAttachments to count.
+     * @example
+     * // Count the number of WorkOrderAttachments
+     * const count = await prisma.workOrderAttachment.count({
+     *   where: {
+     *     // ... the filter for the WorkOrderAttachments we want to count
+     *   }
+     * })
+    **/
+    count<T extends WorkOrderAttachmentCountArgs>(
+      args?: Subset<T, WorkOrderAttachmentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WorkOrderAttachmentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WorkOrderAttachment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkOrderAttachmentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WorkOrderAttachmentAggregateArgs>(args: Subset<T, WorkOrderAttachmentAggregateArgs>): Prisma.PrismaPromise<GetWorkOrderAttachmentAggregateType<T>>
+
+    /**
+     * Group by WorkOrderAttachment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WorkOrderAttachmentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WorkOrderAttachmentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WorkOrderAttachmentGroupByArgs['orderBy'] }
+        : { orderBy?: WorkOrderAttachmentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WorkOrderAttachmentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWorkOrderAttachmentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WorkOrderAttachment model
+   */
+  readonly fields: WorkOrderAttachmentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WorkOrderAttachment.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WorkOrderAttachmentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WorkOrderAttachment model
+   */ 
+  interface WorkOrderAttachmentFieldRefs {
+    readonly id: FieldRef<"WorkOrderAttachment", 'String'>
+    readonly workOrderId: FieldRef<"WorkOrderAttachment", 'String'>
+    readonly kind: FieldRef<"WorkOrderAttachment", 'String'>
+    readonly fileName: FieldRef<"WorkOrderAttachment", 'String'>
+    readonly fileUrl: FieldRef<"WorkOrderAttachment", 'String'>
+    readonly pathname: FieldRef<"WorkOrderAttachment", 'String'>
+    readonly fileSize: FieldRef<"WorkOrderAttachment", 'Int'>
+    readonly mimeType: FieldRef<"WorkOrderAttachment", 'String'>
+    readonly description: FieldRef<"WorkOrderAttachment", 'String'>
+    readonly uploadedById: FieldRef<"WorkOrderAttachment", 'String'>
+    readonly uploadedByName: FieldRef<"WorkOrderAttachment", 'String'>
+    readonly uploadedAt: FieldRef<"WorkOrderAttachment", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WorkOrderAttachment findUnique
+   */
+  export type WorkOrderAttachmentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkOrderAttachment
+     */
+    select?: WorkOrderAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter, which WorkOrderAttachment to fetch.
+     */
+    where: WorkOrderAttachmentWhereUniqueInput
+  }
+
+  /**
+   * WorkOrderAttachment findUniqueOrThrow
+   */
+  export type WorkOrderAttachmentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkOrderAttachment
+     */
+    select?: WorkOrderAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter, which WorkOrderAttachment to fetch.
+     */
+    where: WorkOrderAttachmentWhereUniqueInput
+  }
+
+  /**
+   * WorkOrderAttachment findFirst
+   */
+  export type WorkOrderAttachmentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkOrderAttachment
+     */
+    select?: WorkOrderAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter, which WorkOrderAttachment to fetch.
+     */
+    where?: WorkOrderAttachmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkOrderAttachments to fetch.
+     */
+    orderBy?: WorkOrderAttachmentOrderByWithRelationInput | WorkOrderAttachmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WorkOrderAttachments.
+     */
+    cursor?: WorkOrderAttachmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkOrderAttachments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkOrderAttachments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WorkOrderAttachments.
+     */
+    distinct?: WorkOrderAttachmentScalarFieldEnum | WorkOrderAttachmentScalarFieldEnum[]
+  }
+
+  /**
+   * WorkOrderAttachment findFirstOrThrow
+   */
+  export type WorkOrderAttachmentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkOrderAttachment
+     */
+    select?: WorkOrderAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter, which WorkOrderAttachment to fetch.
+     */
+    where?: WorkOrderAttachmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkOrderAttachments to fetch.
+     */
+    orderBy?: WorkOrderAttachmentOrderByWithRelationInput | WorkOrderAttachmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WorkOrderAttachments.
+     */
+    cursor?: WorkOrderAttachmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkOrderAttachments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkOrderAttachments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WorkOrderAttachments.
+     */
+    distinct?: WorkOrderAttachmentScalarFieldEnum | WorkOrderAttachmentScalarFieldEnum[]
+  }
+
+  /**
+   * WorkOrderAttachment findMany
+   */
+  export type WorkOrderAttachmentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkOrderAttachment
+     */
+    select?: WorkOrderAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter, which WorkOrderAttachments to fetch.
+     */
+    where?: WorkOrderAttachmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WorkOrderAttachments to fetch.
+     */
+    orderBy?: WorkOrderAttachmentOrderByWithRelationInput | WorkOrderAttachmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WorkOrderAttachments.
+     */
+    cursor?: WorkOrderAttachmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WorkOrderAttachments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WorkOrderAttachments.
+     */
+    skip?: number
+    distinct?: WorkOrderAttachmentScalarFieldEnum | WorkOrderAttachmentScalarFieldEnum[]
+  }
+
+  /**
+   * WorkOrderAttachment create
+   */
+  export type WorkOrderAttachmentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkOrderAttachment
+     */
+    select?: WorkOrderAttachmentSelect<ExtArgs> | null
+    /**
+     * The data needed to create a WorkOrderAttachment.
+     */
+    data: XOR<WorkOrderAttachmentCreateInput, WorkOrderAttachmentUncheckedCreateInput>
+  }
+
+  /**
+   * WorkOrderAttachment createMany
+   */
+  export type WorkOrderAttachmentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WorkOrderAttachments.
+     */
+    data: WorkOrderAttachmentCreateManyInput | WorkOrderAttachmentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WorkOrderAttachment createManyAndReturn
+   */
+  export type WorkOrderAttachmentCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkOrderAttachment
+     */
+    select?: WorkOrderAttachmentSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * The data used to create many WorkOrderAttachments.
+     */
+    data: WorkOrderAttachmentCreateManyInput | WorkOrderAttachmentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WorkOrderAttachment update
+   */
+  export type WorkOrderAttachmentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkOrderAttachment
+     */
+    select?: WorkOrderAttachmentSelect<ExtArgs> | null
+    /**
+     * The data needed to update a WorkOrderAttachment.
+     */
+    data: XOR<WorkOrderAttachmentUpdateInput, WorkOrderAttachmentUncheckedUpdateInput>
+    /**
+     * Choose, which WorkOrderAttachment to update.
+     */
+    where: WorkOrderAttachmentWhereUniqueInput
+  }
+
+  /**
+   * WorkOrderAttachment updateMany
+   */
+  export type WorkOrderAttachmentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WorkOrderAttachments.
+     */
+    data: XOR<WorkOrderAttachmentUpdateManyMutationInput, WorkOrderAttachmentUncheckedUpdateManyInput>
+    /**
+     * Filter which WorkOrderAttachments to update
+     */
+    where?: WorkOrderAttachmentWhereInput
+  }
+
+  /**
+   * WorkOrderAttachment upsert
+   */
+  export type WorkOrderAttachmentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkOrderAttachment
+     */
+    select?: WorkOrderAttachmentSelect<ExtArgs> | null
+    /**
+     * The filter to search for the WorkOrderAttachment to update in case it exists.
+     */
+    where: WorkOrderAttachmentWhereUniqueInput
+    /**
+     * In case the WorkOrderAttachment found by the `where` argument doesn't exist, create a new WorkOrderAttachment with this data.
+     */
+    create: XOR<WorkOrderAttachmentCreateInput, WorkOrderAttachmentUncheckedCreateInput>
+    /**
+     * In case the WorkOrderAttachment was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WorkOrderAttachmentUpdateInput, WorkOrderAttachmentUncheckedUpdateInput>
+  }
+
+  /**
+   * WorkOrderAttachment delete
+   */
+  export type WorkOrderAttachmentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkOrderAttachment
+     */
+    select?: WorkOrderAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter which WorkOrderAttachment to delete.
+     */
+    where: WorkOrderAttachmentWhereUniqueInput
+  }
+
+  /**
+   * WorkOrderAttachment deleteMany
+   */
+  export type WorkOrderAttachmentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WorkOrderAttachments to delete
+     */
+    where?: WorkOrderAttachmentWhereInput
+  }
+
+  /**
+   * WorkOrderAttachment without action
+   */
+  export type WorkOrderAttachmentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WorkOrderAttachment
+     */
+    select?: WorkOrderAttachmentSelect<ExtArgs> | null
+  }
+
+
+  /**
    * Model WorkOrderEquipmentList
    */
 
@@ -97539,6 +98624,24 @@ export namespace Prisma {
   };
 
   export type WorkOrderEquipmentScalarFieldEnum = (typeof WorkOrderEquipmentScalarFieldEnum)[keyof typeof WorkOrderEquipmentScalarFieldEnum]
+
+
+  export const WorkOrderAttachmentScalarFieldEnum: {
+    id: 'id',
+    workOrderId: 'workOrderId',
+    kind: 'kind',
+    fileName: 'fileName',
+    fileUrl: 'fileUrl',
+    pathname: 'pathname',
+    fileSize: 'fileSize',
+    mimeType: 'mimeType',
+    description: 'description',
+    uploadedById: 'uploadedById',
+    uploadedByName: 'uploadedByName',
+    uploadedAt: 'uploadedAt'
+  };
+
+  export type WorkOrderAttachmentScalarFieldEnum = (typeof WorkOrderAttachmentScalarFieldEnum)[keyof typeof WorkOrderAttachmentScalarFieldEnum]
 
 
   export const WorkOrderEquipmentListScalarFieldEnum: {
@@ -105957,6 +107060,95 @@ export namespace Prisma {
     updatedById?: StringNullableWithAggregatesFilter<"WorkOrderEquipment"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"WorkOrderEquipment"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"WorkOrderEquipment"> | Date | string
+  }
+
+  export type WorkOrderAttachmentWhereInput = {
+    AND?: WorkOrderAttachmentWhereInput | WorkOrderAttachmentWhereInput[]
+    OR?: WorkOrderAttachmentWhereInput[]
+    NOT?: WorkOrderAttachmentWhereInput | WorkOrderAttachmentWhereInput[]
+    id?: StringFilter<"WorkOrderAttachment"> | string
+    workOrderId?: StringFilter<"WorkOrderAttachment"> | string
+    kind?: StringFilter<"WorkOrderAttachment"> | string
+    fileName?: StringFilter<"WorkOrderAttachment"> | string
+    fileUrl?: StringFilter<"WorkOrderAttachment"> | string
+    pathname?: StringFilter<"WorkOrderAttachment"> | string
+    fileSize?: IntNullableFilter<"WorkOrderAttachment"> | number | null
+    mimeType?: StringNullableFilter<"WorkOrderAttachment"> | string | null
+    description?: StringFilter<"WorkOrderAttachment"> | string
+    uploadedById?: StringNullableFilter<"WorkOrderAttachment"> | string | null
+    uploadedByName?: StringFilter<"WorkOrderAttachment"> | string
+    uploadedAt?: DateTimeFilter<"WorkOrderAttachment"> | Date | string
+  }
+
+  export type WorkOrderAttachmentOrderByWithRelationInput = {
+    id?: SortOrder
+    workOrderId?: SortOrder
+    kind?: SortOrder
+    fileName?: SortOrder
+    fileUrl?: SortOrder
+    pathname?: SortOrder
+    fileSize?: SortOrderInput | SortOrder
+    mimeType?: SortOrderInput | SortOrder
+    description?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    uploadedByName?: SortOrder
+    uploadedAt?: SortOrder
+  }
+
+  export type WorkOrderAttachmentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    fileUrl?: string
+    AND?: WorkOrderAttachmentWhereInput | WorkOrderAttachmentWhereInput[]
+    OR?: WorkOrderAttachmentWhereInput[]
+    NOT?: WorkOrderAttachmentWhereInput | WorkOrderAttachmentWhereInput[]
+    workOrderId?: StringFilter<"WorkOrderAttachment"> | string
+    kind?: StringFilter<"WorkOrderAttachment"> | string
+    fileName?: StringFilter<"WorkOrderAttachment"> | string
+    pathname?: StringFilter<"WorkOrderAttachment"> | string
+    fileSize?: IntNullableFilter<"WorkOrderAttachment"> | number | null
+    mimeType?: StringNullableFilter<"WorkOrderAttachment"> | string | null
+    description?: StringFilter<"WorkOrderAttachment"> | string
+    uploadedById?: StringNullableFilter<"WorkOrderAttachment"> | string | null
+    uploadedByName?: StringFilter<"WorkOrderAttachment"> | string
+    uploadedAt?: DateTimeFilter<"WorkOrderAttachment"> | Date | string
+  }, "id" | "fileUrl">
+
+  export type WorkOrderAttachmentOrderByWithAggregationInput = {
+    id?: SortOrder
+    workOrderId?: SortOrder
+    kind?: SortOrder
+    fileName?: SortOrder
+    fileUrl?: SortOrder
+    pathname?: SortOrder
+    fileSize?: SortOrderInput | SortOrder
+    mimeType?: SortOrderInput | SortOrder
+    description?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    uploadedByName?: SortOrder
+    uploadedAt?: SortOrder
+    _count?: WorkOrderAttachmentCountOrderByAggregateInput
+    _avg?: WorkOrderAttachmentAvgOrderByAggregateInput
+    _max?: WorkOrderAttachmentMaxOrderByAggregateInput
+    _min?: WorkOrderAttachmentMinOrderByAggregateInput
+    _sum?: WorkOrderAttachmentSumOrderByAggregateInput
+  }
+
+  export type WorkOrderAttachmentScalarWhereWithAggregatesInput = {
+    AND?: WorkOrderAttachmentScalarWhereWithAggregatesInput | WorkOrderAttachmentScalarWhereWithAggregatesInput[]
+    OR?: WorkOrderAttachmentScalarWhereWithAggregatesInput[]
+    NOT?: WorkOrderAttachmentScalarWhereWithAggregatesInput | WorkOrderAttachmentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WorkOrderAttachment"> | string
+    workOrderId?: StringWithAggregatesFilter<"WorkOrderAttachment"> | string
+    kind?: StringWithAggregatesFilter<"WorkOrderAttachment"> | string
+    fileName?: StringWithAggregatesFilter<"WorkOrderAttachment"> | string
+    fileUrl?: StringWithAggregatesFilter<"WorkOrderAttachment"> | string
+    pathname?: StringWithAggregatesFilter<"WorkOrderAttachment"> | string
+    fileSize?: IntNullableWithAggregatesFilter<"WorkOrderAttachment"> | number | null
+    mimeType?: StringNullableWithAggregatesFilter<"WorkOrderAttachment"> | string | null
+    description?: StringWithAggregatesFilter<"WorkOrderAttachment"> | string
+    uploadedById?: StringNullableWithAggregatesFilter<"WorkOrderAttachment"> | string | null
+    uploadedByName?: StringWithAggregatesFilter<"WorkOrderAttachment"> | string
+    uploadedAt?: DateTimeWithAggregatesFilter<"WorkOrderAttachment"> | Date | string
   }
 
   export type WorkOrderEquipmentListWhereInput = {
@@ -115253,6 +116445,111 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type WorkOrderAttachmentCreateInput = {
+    id?: string
+    workOrderId: string
+    kind: string
+    fileName: string
+    fileUrl: string
+    pathname: string
+    fileSize?: number | null
+    mimeType?: string | null
+    description?: string
+    uploadedById?: string | null
+    uploadedByName?: string
+    uploadedAt?: Date | string
+  }
+
+  export type WorkOrderAttachmentUncheckedCreateInput = {
+    id?: string
+    workOrderId: string
+    kind: string
+    fileName: string
+    fileUrl: string
+    pathname: string
+    fileSize?: number | null
+    mimeType?: string | null
+    description?: string
+    uploadedById?: string | null
+    uploadedByName?: string
+    uploadedAt?: Date | string
+  }
+
+  export type WorkOrderAttachmentUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workOrderId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    fileUrl?: StringFieldUpdateOperationsInput | string
+    pathname?: StringFieldUpdateOperationsInput | string
+    fileSize?: NullableIntFieldUpdateOperationsInput | number | null
+    mimeType?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByName?: StringFieldUpdateOperationsInput | string
+    uploadedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WorkOrderAttachmentUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workOrderId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    fileUrl?: StringFieldUpdateOperationsInput | string
+    pathname?: StringFieldUpdateOperationsInput | string
+    fileSize?: NullableIntFieldUpdateOperationsInput | number | null
+    mimeType?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByName?: StringFieldUpdateOperationsInput | string
+    uploadedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WorkOrderAttachmentCreateManyInput = {
+    id?: string
+    workOrderId: string
+    kind: string
+    fileName: string
+    fileUrl: string
+    pathname: string
+    fileSize?: number | null
+    mimeType?: string | null
+    description?: string
+    uploadedById?: string | null
+    uploadedByName?: string
+    uploadedAt?: Date | string
+  }
+
+  export type WorkOrderAttachmentUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workOrderId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    fileUrl?: StringFieldUpdateOperationsInput | string
+    pathname?: StringFieldUpdateOperationsInput | string
+    fileSize?: NullableIntFieldUpdateOperationsInput | number | null
+    mimeType?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByName?: StringFieldUpdateOperationsInput | string
+    uploadedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WorkOrderAttachmentUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workOrderId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    fileUrl?: StringFieldUpdateOperationsInput | string
+    pathname?: StringFieldUpdateOperationsInput | string
+    fileSize?: NullableIntFieldUpdateOperationsInput | number | null
+    mimeType?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByName?: StringFieldUpdateOperationsInput | string
+    uploadedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type WorkOrderEquipmentListCreateInput = {
     facility: string
     version?: number
@@ -120954,6 +122251,59 @@ export namespace Prisma {
 
   export type WorkOrderEquipmentSumOrderByAggregateInput = {
     sortOrder?: SortOrder
+  }
+
+  export type WorkOrderAttachmentCountOrderByAggregateInput = {
+    id?: SortOrder
+    workOrderId?: SortOrder
+    kind?: SortOrder
+    fileName?: SortOrder
+    fileUrl?: SortOrder
+    pathname?: SortOrder
+    fileSize?: SortOrder
+    mimeType?: SortOrder
+    description?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByName?: SortOrder
+    uploadedAt?: SortOrder
+  }
+
+  export type WorkOrderAttachmentAvgOrderByAggregateInput = {
+    fileSize?: SortOrder
+  }
+
+  export type WorkOrderAttachmentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    workOrderId?: SortOrder
+    kind?: SortOrder
+    fileName?: SortOrder
+    fileUrl?: SortOrder
+    pathname?: SortOrder
+    fileSize?: SortOrder
+    mimeType?: SortOrder
+    description?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByName?: SortOrder
+    uploadedAt?: SortOrder
+  }
+
+  export type WorkOrderAttachmentMinOrderByAggregateInput = {
+    id?: SortOrder
+    workOrderId?: SortOrder
+    kind?: SortOrder
+    fileName?: SortOrder
+    fileUrl?: SortOrder
+    pathname?: SortOrder
+    fileSize?: SortOrder
+    mimeType?: SortOrder
+    description?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByName?: SortOrder
+    uploadedAt?: SortOrder
+  }
+
+  export type WorkOrderAttachmentSumOrderByAggregateInput = {
+    fileSize?: SortOrder
   }
 
   export type WorkOrderEquipmentListCountOrderByAggregateInput = {
@@ -166065,6 +167415,10 @@ export namespace Prisma {
      * @deprecated Use WorkOrderEquipmentDefaultArgs instead
      */
     export type WorkOrderEquipmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = WorkOrderEquipmentDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use WorkOrderAttachmentDefaultArgs instead
+     */
+    export type WorkOrderAttachmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = WorkOrderAttachmentDefaultArgs<ExtArgs>
     /**
      * @deprecated Use WorkOrderEquipmentListDefaultArgs instead
      */

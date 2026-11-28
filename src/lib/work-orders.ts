@@ -3,7 +3,7 @@
  * lists, the due date of each priority, validation of the request (Step 1) and of the action (Step 2),
  * the list filters and the task's label. Nothing here touches the database.
  */
-import { diffFields, formatDay, isIsoDay, type Change, type FieldValue } from "@/lib/quality";
+import { ATTACHMENT_MAX_BYTES, ATTACHMENT_TYPES, diffFields, formatDay, isIsoDay, type Change, type FieldValue } from "@/lib/quality";
 
 // ── Fixed lists (stored value → label) ──────────────────────────────────────────
 
@@ -43,7 +43,73 @@ export const workOrderCan = {
   cancel: (v: Viewer, wo: WorkOrderPeople) => isAdmin(v) || isRequester(v, wo),
   /** Edit the equipment / area list: supervisors and admins. */
   editEquipment: (v: Viewer) => v.role === "SUPERVISOR" || v.role === "ADMIN",
+  /**
+   * Add a file. Photos of the problem: the requester or the assignee, while the work order is open or in
+   * progress. Photos of the repair: the assignee, during Step 2 (in progress). Once the work order is
+   * Completed or Cancelled nothing more is added, except by an admin, who may always add.
+   */
+  addAttachment: (v: Viewer, wo: WorkOrderPeople & { status: string }, kind: string) =>
+    isAdmin(v) || (kind === "problem" ? isOpenStatus(wo.status) && (isRequester(v, wo) || isAssignee(v, wo)) : kind === "repair" ? wo.status === "in_progress" && isAssignee(v, wo) : false),
+  /** Remove a file: the person who added it, while the work order is open or in progress and they can still see it; an admin, always. */
+  removeAttachment: (v: Viewer, wo: WorkOrderPeople & { status: string }, attachment: { uploadedById: string | null }) =>
+    isAdmin(v) || (isOpenStatus(wo.status) && !!attachment.uploadedById && attachment.uploadedById === v.id && workOrderCan.view(v, wo)),
 };
+
+// ── Attachments ─────────────────────────────────────────────────────────────────
+
+export const WO_ATTACHMENT_KINDS: Record<string, string> = { problem: "Photos of the problem", repair: "Photos of the repair" };
+/** At most this many files of each kind on one work order. */
+export const WO_ATTACHMENT_MAX_PER_KIND = 10;
+/** Where a work order's files are stored. A recorded attachment must point inside its own work order's folder. */
+export const woAttachmentFolder = (workOrderId: string) => `work-orders/${workOrderId}/`;
+export function woAttachmentPathname(url: unknown, workOrderId: string): string | null {
+  if (typeof url !== "string") return null;
+  try {
+    const u = new URL(url);
+    const path = decodeURIComponent(u.pathname).replace(/^\//, "");
+    return u.protocol === "https:" && u.hostname.endsWith(".blob.vercel-storage.com") && path.startsWith(woAttachmentFolder(workOrderId)) ? path : null;
+  } catch { return null; }
+}
+export interface WoAttachmentInput { kind?: unknown; fileName?: unknown; fileSize?: unknown; mimeType?: unknown; description?: unknown }
+/**
+ * Why a file cannot be attached, in plain words; null when it can. Checked when the upload token is asked
+ * for and again when the attachment is recorded. `countOfKind` is how many of that kind the work order already has.
+ */
+export function woAttachmentProblem(a: WoAttachmentInput, countOfKind: number): string | null {
+  if (typeof a.kind !== "string" || !(a.kind in WO_ATTACHMENT_KINDS)) return "Choose what the file shows: the problem or the repair.";
+  if (typeof a.fileName !== "string" || !a.fileName.trim()) return "The file has no name.";
+  if (a.fileName.length > 200) return "The file name is too long (200 characters at most).";
+  if (typeof a.mimeType !== "string" || !(a.mimeType in ATTACHMENT_TYPES)) return "That file type is not allowed. Use JPEG, PNG, WebP, HEIC or PDF.";
+  if (typeof a.fileSize !== "number" || !Number.isInteger(a.fileSize) || a.fileSize <= 0) return "The file is empty.";
+  if (a.fileSize > ATTACHMENT_MAX_BYTES) return "The file is too large (15 MB at most).";
+  if (a.description !== undefined && a.description !== null && (typeof a.description !== "string" || a.description.length > 500)) return "The description is too long (500 characters at most).";
+  if (countOfKind >= WO_ATTACHMENT_MAX_PER_KIND) return `This work order already has ${WO_ATTACHMENT_MAX_PER_KIND} files of that kind, the most allowed. Remove one first.`;
+  return null;
+}
+export interface WorkOrderAttachmentRow {
+  id: string; kind: string; fileName: string; fileSize: number | null; mimeType: string | null; description: string; uploadedAt: string; uploadedByName: string;
+  /** Whether the person looking may remove it (decided on the server). */
+  canRemove: boolean;
+}
+/** Files are only ever reached through this route, which checks who is asking; no storage address is on the page. */
+export const woAttachmentHref = (workOrderId: string, attachmentId: string, download = false) => `/api/work-orders/${workOrderId}/attachments/${attachmentId}${download ? "?download=1" : ""}`;
+
+// ── Notifications ───────────────────────────────────────────────────────────────
+
+export const WO_NOTIFICATION_TYPES = ["WORK_ORDER_ASSIGNED", "WORK_ORDER_COMPLETED", "WORK_ORDER_CANCELLED"] as const;
+export type WoNotificationType = (typeof WO_NOTIFICATION_TYPES)[number];
+/**
+ * The key that makes a notification unique: the kind of event, the work order, and the change-log entry
+ * that caused it. A retry of the same event finds the key already there; a later reassignment to the
+ * same person is a new change-log entry, so it notifies again.
+ */
+export const woNotificationKey = (type: WoNotificationType, workOrderId: string, eventId: string) => `${type}:${workOrderId}:${eventId}`;
+/** Where a notification leads: a work order notification opens its work order; any other kind has no page of its own (null). */
+export function notificationHref(n: { type: string; dedupeKey?: string | null }): string | null {
+  if (!(WO_NOTIFICATION_TYPES as readonly string[]).includes(n.type)) return null;
+  const id = (n.dedupeKey ?? "").split(":")[1];
+  return id && /^[A-Za-z0-9_-]+$/.test(id) ? `/dashboard/work-orders/${id}` : "/dashboard/work-orders";
+}
 
 // ── Dates and times ─────────────────────────────────────────────────────────────
 
@@ -218,13 +284,14 @@ export function defaultFacility(lastWorkOrderFacility: string | null | undefined
 
 // ── The change log ──────────────────────────────────────────────────────────────
 
-export type WoEventAction = "created" | "started" | "draft_saved" | "completed" | "reassigned" | "cancelled" | "task_completed";
+export type WoEventAction = "created" | "started" | "draft_saved" | "completed" | "reassigned" | "cancelled" | "task_completed" | "attachment_added" | "attachment_removed";
 export const WO_ACTION_LABELS: Record<WoEventAction, string> = {
   created: "Created", started: "Started", draft_saved: "Step 2 saved", completed: "Completed", reassigned: "Reassigned", cancelled: "Cancelled / voided", task_completed: "Task completed",
+  attachment_added: "File added", attachment_removed: "File removed",
 };
 export const WO_FIELD_LABELS: Record<string, string> = {
   ...STEP2_LABELS, status: "Status", assignee: "Assigned to", priority: "Priority", dueDate: "Due date", cancelReason: "Reason", facility: "Facility", requestType: "Request type",
-  equipmentName: "Equipment or area", problem: "Problem", task: "Task",
+  equipmentName: "Equipment or area", problem: "Problem", task: "Task", attachment: "File",
 };
 /** A change as the log shows it: "Status: Open → In progress". */
 export function describeWoChange(c: Change, names: Record<string, string> = {}): string {

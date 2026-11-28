@@ -1394,6 +1394,21 @@ exports.Prisma.WorkOrderEquipmentScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.WorkOrderAttachmentScalarFieldEnum = {
+  id: 'id',
+  workOrderId: 'workOrderId',
+  kind: 'kind',
+  fileName: 'fileName',
+  fileUrl: 'fileUrl',
+  pathname: 'pathname',
+  fileSize: 'fileSize',
+  mimeType: 'mimeType',
+  description: 'description',
+  uploadedById: 'uploadedById',
+  uploadedByName: 'uploadedByName',
+  uploadedAt: 'uploadedAt'
+};
+
 exports.Prisma.WorkOrderEquipmentListScalarFieldEnum = {
   facility: 'facility',
   version: 'version',
@@ -1515,7 +1530,10 @@ exports.NotificationType = exports.$Enums.NotificationType = {
   TASK_DUE_TODAY: 'TASK_DUE_TODAY',
   TASK_OVERDUE: 'TASK_OVERDUE',
   TASK_ESCALATED: 'TASK_ESCALATED',
-  TASK_MISSED: 'TASK_MISSED'
+  TASK_MISSED: 'TASK_MISSED',
+  WORK_ORDER_ASSIGNED: 'WORK_ORDER_ASSIGNED',
+  WORK_ORDER_COMPLETED: 'WORK_ORDER_COMPLETED',
+  WORK_ORDER_CANCELLED: 'WORK_ORDER_CANCELLED'
 };
 
 exports.Prisma.ModelName = {
@@ -1598,6 +1616,7 @@ exports.Prisma.ModelName = {
   WorkOrder: 'WorkOrder',
   WorkOrderEvent: 'WorkOrderEvent',
   WorkOrderEquipment: 'WorkOrderEquipment',
+  WorkOrderAttachment: 'WorkOrderAttachment',
   WorkOrderEquipmentList: 'WorkOrderEquipmentList'
 };
 

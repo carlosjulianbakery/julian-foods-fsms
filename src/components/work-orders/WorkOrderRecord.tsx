@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, FileDown } from "lucide-react";
 import { DateInput } from "@/components/DateInput";
+import { WorkOrderAttachments } from "@/components/work-orders/WorkOrderAttachments";
 import { ChangeLog, Field, INPUT, PriorityBadge, Problems, ReadValue, StatusBadge, type WorkOrderEventRow } from "@/components/work-orders/WorkOrderParts";
 import { formatDay, formatMoment } from "@/lib/quality";
-import { STEP2_FIELDS, WO_REPAIRED_BY, WO_REQUEST_TYPES, completionProblems, diffFields, formatTime, isOpenStatus, isOverdue, type WoProblem } from "@/lib/work-orders";
+import { STEP2_FIELDS, WO_REPAIRED_BY, WO_REQUEST_TYPES, completionProblems, diffFields, formatTime, isOpenStatus, isOverdue, type WoProblem, type WorkOrderAttachmentRow } from "@/lib/work-orders";
 
 type Values = Record<string, string | boolean | null>;
 const text = (v: unknown) => (typeof v === "string" ? v : "");
+const nothing = () => {};
 
 export interface WorkOrderRecordProps {
   record: Values;
@@ -17,7 +19,14 @@ export interface WorkOrderRecordProps {
   /** The active users: who the work order can be given to, and who can be named as "repaired by". */
   users: { id: string; name: string }[];
   viewer: { id: string; name: string };
-  can: { work: boolean; reassign: boolean; cancel: boolean };
+  can: { work: boolean; reassign: boolean; cancel: boolean; addProblemFile?: boolean; addRepairFile?: boolean };
+  /** The work order's photos and PDFs, of the problem and of the repair. */
+  attachments?: WorkOrderAttachmentRow[];
+  onUpload?: (file: File, kind: "problem" | "repair", description: string) => void;
+  onRemoveAttachment?: (attachmentId: string) => void;
+  /** Downloads the work order as a PDF. The button is shown when this is given. */
+  onDownloadPdf?: () => void;
+  pdfBusy?: boolean;
   /** False when the person it is assigned to has been deactivated or removed. */
   assigneeActive: boolean;
   task?: { id: string; status: string; dueDate: string } | null;
@@ -41,6 +50,7 @@ export function WorkOrderRecord(p: WorkOrderRecordProps) {
   const status = text(r.status);
   const names = { ...Object.fromEntries(p.users.map((u) => [u.id, u.name])), ...(p.names ?? {}) };
   const overdue = isOverdue({ dueDate: text(r.dueDate), status }, p.today);
+  const attachments = p.attachments ?? [];
   const [panel, setPanel] = useState<"reassign" | "cancel" | null>(p.initialPanel ?? null);
   const [nextAssignee, setNextAssignee] = useState("");
   const [reason, setReason] = useState("");
@@ -55,7 +65,7 @@ export function WorkOrderRecord(p: WorkOrderRecordProps) {
   const dirty = Object.keys(changed).length > 0;
   const missing = completionProblems(draft);
   const editing = status === "in_progress" && p.can.work;
-  const showStep2 = status === "in_progress" || status === "completed" || STEP2_FIELDS.some((f) => f !== "signatureName" && r[f] !== null && r[f] !== "" && r[f] !== undefined);
+  const showStep2 = status === "in_progress" || status === "completed" || attachments.some((a) => a.kind === "repair") || STEP2_FIELDS.some((f) => f !== "signatureName" && r[f] !== null && r[f] !== "" && r[f] !== undefined);
   const repairedBy = text(r.repairedByKind) ? `${WO_REPAIRED_BY[text(r.repairedByKind)]}: ${text(r.repairedByName) || names[text(r.repairedByUserId)] || "—"}` : "";
 
   return (
@@ -66,6 +76,12 @@ export function WorkOrderRecord(p: WorkOrderRecordProps) {
         <PriorityBadge priority={text(r.priority)} />
         {overdue && <span className="text-xs font-bold text-red-700 bg-red-100 rounded px-2 py-0.5" data-overdue>OVERDUE</span>}
         <span className="text-xs text-gray-500">{text(r.facility)}</span>
+        {p.onDownloadPdf && (
+          <button type="button" data-download-pdf disabled={p.pdfBusy} onClick={p.onDownloadPdf} title={dirty ? "The PDF shows what is saved. Save your draft first to include your changes." : undefined}
+            className="ml-auto inline-flex items-center gap-1 text-sm px-3 min-h-[44px] rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 disabled:opacity-50">
+            <FileDown className="w-4 h-4" /> {p.pdfBusy ? "Preparing the PDF…" : "Download PDF"}
+          </button>
+        )}
       </div>
 
       {status === "cancelled" && (
@@ -93,6 +109,7 @@ export function WorkOrderRecord(p: WorkOrderRecordProps) {
         <Field label="Request type"><ReadValue value={WO_REQUEST_TYPES[text(r.requestType)] ?? text(r.requestType)} /></Field>
         <Field label="Equipment or area"><ReadValue value={text(r.equipmentName)} /></Field>
         <Field label="Description of the problem" wide><ReadValue value={text(r.problem)} /></Field>
+        <WorkOrderAttachments workOrderId={text(r.id)} kind="problem" attachments={attachments} canAdd={!!p.can.addProblemFile} busy={p.busy} onUpload={p.onUpload ?? nothing} onRemove={p.onRemoveAttachment ?? nothing} />
       </section>
 
       <section className="card p-4 space-y-3" data-section="assignment">
@@ -212,6 +229,7 @@ export function WorkOrderRecord(p: WorkOrderRecordProps) {
               <Field label="Complete name (signature)"><ReadValue value={status === "completed" ? `${text(r.signatureName)} · ${formatMoment(text(r.signedAt))}` : ""} /></Field>
             </>
           )}
+          <WorkOrderAttachments workOrderId={text(r.id)} kind="repair" attachments={attachments} canAdd={!!p.can.addRepairFile} busy={p.busy} onUpload={p.onUpload ?? nothing} onRemove={p.onRemoveAttachment ?? nothing} />
         </section>
       )}
 

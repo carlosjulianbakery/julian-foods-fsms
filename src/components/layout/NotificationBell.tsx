@@ -3,6 +3,7 @@
 import { Bell } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { notificationHref } from "@/lib/work-orders";
 
 interface Notification {
   id: string;
@@ -10,6 +11,7 @@ interface Notification {
   instanceId: string | null;
   title: string;
   body: string;
+  dedupeKey?: string;
   createdAt: string;
   readAt: string | null;
 }
@@ -92,7 +94,8 @@ export function NotificationBell() {
   async function handleNotificationClick(n: Notification) {
     if (!n.readAt) await markRead(n.id);
     setOpen(false);
-    router.push("/dashboard");
+    // A work order notification opens its work order; every other kind goes to the dashboard, as before
+    router.push(notificationHref(n) ?? "/dashboard");
   }
 
   return (

@@ -3,21 +3,26 @@
  * around these functions. Every write is one transaction that also writes its line in the change log.
  * Who may do what is decided only by `workOrderCan` (src/lib/work-orders.ts), here, on the server.
  */
+import { del } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import type { Prisma } from "@/generated/prisma";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { notifyUser } from "@/lib/notify";
 import { getPacificToday } from "@/lib/pacific-time";
-import { REFERENCE_KIND, formatReference, isDate } from "@/lib/quality";
+import { ATTACHMENT_MAX_BYTES, REFERENCE_KIND, formatDay, formatReference, isDate } from "@/lib/quality";
 import { QUALITY_NEXT_NUMBER_SQL } from "@/lib/quality-sql";
 import { completeRuleInstanceForSubmission } from "@/lib/task-completion";
 import { RANK_STEP } from "@/lib/task-order";
 import {
-  OTHER_EQUIPMENT, STEP2_FIELDS, WORK_ORDER_FORM_KEY, WO_FACILITIES, WO_RULE_TITLE, WO_STATUSES, completionProblems, defaultFacility, diffFields, dueDateFor, isOpenStatus,
-  parseRequest, parseStep2, step2OrderProblems, taskHasRealHistory, taskStatusForDue, workOrderCan, workOrderTaskKey, workOrderTaskLabel,
-  type Change, type FieldValue, type Viewer, type WoEventAction, type WoProblem, type WorkOrderRow,
+  OTHER_EQUIPMENT, STEP2_FIELDS, WORK_ORDER_FORM_KEY, WO_ATTACHMENT_KINDS, WO_FACILITIES, WO_RULE_TITLE, WO_STATUSES, completionProblems, defaultFacility, diffFields, dueDateFor,
+  filterWorkOrders, isOpenStatus, isOverdue, parseRequest, parseStep2, step2OrderProblems, taskHasRealHistory, taskStatusForDue, woAttachmentFolder, woAttachmentPathname,
+  woAttachmentProblem, woNotificationKey, workOrderCan, workOrderTaskKey, workOrderTaskLabel,
+  type Change, type FieldValue, type Viewer, type WoAttachmentInput, type WoEventAction, type WoProblem, type WorkOrderAttachmentRow, type WorkOrderFilters, type WorkOrderRow,
 } from "@/lib/work-orders";
+import { workOrderExportFileName, workOrdersCsv, type WorkOrderExportRow } from "@/lib/work-orders-export";
+import { buildWorkOrderPdfHtml } from "@/lib/work-orders-pdf";
 
 export type Tx = Prisma.TransactionClient;
 export interface Actor extends Viewer { id: string; name: string; role: string }
@@ -53,6 +58,20 @@ export async function workOrderRoute(fn: (actor: Actor) => Promise<unknown>, okS
   }
 }
 
+/** For routes that do not answer JSON (a file, a CSV): the person signed in, or the 401 / 403 answer to return. */
+export async function workOrderActor(): Promise<{ actor: Actor; response?: undefined } | { actor?: undefined; response: NextResponse }> {
+  const session = await getServerSession(authOptions);
+  if (!session) return { response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+  const actor = await currentActor(session);
+  return actor ? { actor } : { response: NextResponse.json({ error: "Forbidden — your account is not active" }, { status: 403 }) };
+}
+/** Turns an expected refusal into its JSON answer, for the routes that do not go through workOrderRoute. */
+export function refusalResponse(e: unknown, fallback: string): NextResponse {
+  if (e instanceof WorkOrderError) return NextResponse.json({ error: e.message, ...e.extra }, { status: e.status });
+  console.error("[work-orders]", e instanceof Error ? e.message : e);
+  return NextResponse.json({ error: fallback }, { status: 500 });
+}
+
 const write = <T,>(fn: (tx: Tx) => Promise<T>): Promise<T> => prisma.$transaction(fn);
 const toDate = (day: string) => new Date(`${day}T00:00:00Z`);
 const day = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
@@ -62,6 +81,47 @@ const serialize = (row: Record<string, unknown>) => Object.fromEntries(Object.en
 
 function recordEvent(tx: Tx, wo: { id: string; reference: string }, action: WoEventAction, actor: Actor, changes: Change[] = [], note?: string | null) {
   return tx.workOrderEvent.create({ data: { workOrderId: wo.id, reference: wo.reference, action, userId: actor.id, userName: actor.name, changes: changes as never, note: note?.trim() || null } });
+}
+
+// ── Notifications (in the app's bell). Nobody is ever notified of their own action. ──
+
+const brief = (text: string, max = 80) => { const t = text.replace(/\s+/g, " ").trim(); return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t; };
+interface NotifyAbout { id: string; reference: string; equipmentName: string; problem: string; dueDate: Date; taskInstanceId: string | null }
+
+/** Tells the assignee a work order is now theirs. `eventId` is the change-log entry of the assignment: one notification per entry, however often it is retried. */
+async function notifyAssigned(actor: Actor, wo: NotifyAbout, assigneeId: string | null, eventId: string, reassigned: boolean) {
+  if (!assigneeId || assigneeId === actor.id) return;
+  await notifyUser({
+    userId: assigneeId, type: "WORK_ORDER_ASSIGNED", instanceId: wo.taskInstanceId ?? undefined,
+    title: `${wo.reference} ${reassigned ? "reassigned" : "assigned"} to you`,
+    body: `${brief(wo.equipmentName, 50)} — ${brief(wo.problem)} Due ${formatDay(day(wo.dueDate))}. ${reassigned ? "Reassigned" : "Requested"} by ${actor.name}.`,
+    dedupeKey: woNotificationKey("WORK_ORDER_ASSIGNED", wo.id, eventId),
+  });
+}
+/** Tells the requester their work order was completed. */
+async function notifyCompleted(actor: Actor, wo: NotifyAbout, requesterId: string | null, eventId: string) {
+  if (!requesterId || requesterId === actor.id) return;
+  await notifyUser({
+    userId: requesterId, type: "WORK_ORDER_COMPLETED", instanceId: wo.taskInstanceId ?? undefined,
+    title: `${wo.reference} completed`,
+    body: `${brief(wo.equipmentName, 50)} — completed by ${actor.name}.`,
+    dedupeKey: woNotificationKey("WORK_ORDER_COMPLETED", wo.id, eventId),
+  });
+}
+
+/**
+ * Tells the assignee that a work order assigned to them was cancelled or voided by someone else. It is
+ * written after the cancellation has committed, and it is not tied to the task: cancelling removes an
+ * untouched task together with that task's notifications, and this one must outlive that cleanup.
+ */
+async function notifyCancelled(actor: Actor, wo: NotifyAbout, assigneeId: string | null, eventId: string, reason: string) {
+  if (!assigneeId || assigneeId === actor.id) return;
+  await notifyUser({
+    userId: assigneeId, type: "WORK_ORDER_CANCELLED",
+    title: `${wo.reference} cancelled`,
+    body: `${brief(wo.equipmentName, 50)} — cancelled by ${actor.name}. Reason: ${brief(reason, 120)}`,
+    dedupeKey: woNotificationKey("WORK_ORDER_CANCELLED", wo.id, eventId),
+  });
 }
 
 /** The work order, or 404. Someone who may not see it also gets 404: its existence is not given away. */
@@ -187,8 +247,8 @@ export async function findDuplicates(viewer: Viewer, facility: string, equipment
     .map((w) => ({ id: workOrderCan.view(viewer, w) ? w.id : null, reference: w.reference, status: w.status, priority: w.priority, requestedAt: w.requestedAt.toISOString(), requestedByName: w.requestedByName, assigneeName: w.assigneeName }));
 }
 
-export function createWorkOrder(actor: Actor, body: Record<string, unknown> | null) {
-  return write(async (tx) => {
+export async function createWorkOrder(actor: Actor, body: Record<string, unknown> | null) {
+  const made = await write(async (tx) => {
     if (!workOrderCan.create(actor)) throw refuse(403, "Forbidden");
     const { data, problems } = parseRequest(body);
     // The equipment comes from the facility's list, or is typed by hand ("Other")
@@ -216,10 +276,12 @@ export function createWorkOrder(actor: Actor, body: Record<string, unknown> | nu
         createdAt: now, updatedAt: now,
       },
     });
-    await recordEvent(tx, row, "created", actor, diffFields({}, { facility: data.facility, requestType: data.requestType, equipmentName: data.equipmentName, priority: data.priority, dueDate: day(dueDate), assignee: assignee!.name, status: "open" }));
-    await createTask(tx, actor, row);
-    return { id: row.id, reference, dueDate: day(dueDate) };
+    const event = await recordEvent(tx, row, "created", actor, diffFields({}, { facility: data.facility, requestType: data.requestType, equipmentName: data.equipmentName, priority: data.priority, dueDate: day(dueDate), assignee: assignee!.name, status: "open" }));
+    const taskInstanceId = await createTask(tx, actor, row);
+    return { row: { ...row, taskInstanceId }, eventId: event.id };
   });
+  await notifyAssigned(actor, made.row, made.row.assigneeId, made.eventId, false);
+  return { id: made.row.id, reference: made.row.reference, dueDate: day(made.row.dueDate) };
 }
 
 // ── Reads ───────────────────────────────────────────────────────────────────────
@@ -252,7 +314,11 @@ export async function getWorkOrder(viewer: Actor, id: string) {
     task: task ? { id: task.id, status: task.status as string, dueDate: day(task.dueDate)!, completedLate: task.completedLate, daysLate: task.daysLate } : null,
     // An assignee who was deactivated (or removed) can no longer do the work: the page says so until it is reassigned
     assigneeActive: !!assignee?.active,
-    can: { work: workOrderCan.work(viewer, row), reassign: workOrderCan.reassign(viewer, row), cancel: workOrderCan.cancel(viewer, row) },
+    attachments: await listAttachments(prisma, viewer, row),
+    can: {
+      work: workOrderCan.work(viewer, row), reassign: workOrderCan.reassign(viewer, row), cancel: workOrderCan.cancel(viewer, row),
+      addProblemFile: workOrderCan.addAttachment(viewer, row, "problem"), addRepairFile: workOrderCan.addAttachment(viewer, row, "repair"),
+    },
     viewer: { id: viewer.id, name: viewer.name }, today: getPacificToday(),
   };
 }
@@ -353,16 +419,17 @@ export async function completeWorkOrder(actor: Actor, id: string, body: Record<s
     if (problems.length) throw invalid(problems);
     const changes: Change[] = [{ field: "status", from: "in_progress", to: "completed" }, ...diffFields(current, data, [...STEP2_FIELDS])];
     const now = await save(tx, current, { ...step2ToDb(data), status: "completed", signedById: actor.id, signedAt: new Date() }, body?.expectedUpdatedAt, actor);
-    await recordEvent(tx, current, "completed", actor, changes);
-    return { status: "completed", updatedAt: now.toISOString(), taskId: current.taskInstanceId, facility: current.facility };
+    const event = await recordEvent(tx, current, "completed", actor, changes);
+    return { status: "completed", updatedAt: now.toISOString(), taskId: current.taskInstanceId, facility: current.facility, current, eventId: event.id };
   });
   const completedInstanceId = await completeTask(actor, { id, facility: out.facility }, out.taskId);
+  await notifyCompleted(actor, out.current, out.current.requestedById, out.eventId);
   return { status: out.status, updatedAt: out.updatedAt, completedInstanceId };
 }
 
 /** Gives the work order to someone else. An order in progress goes back to Open; the task moves to the new person and keeps its history. */
-export function reassignWorkOrder(actor: Actor, id: string, body: { assigneeId?: unknown; expectedUpdatedAt?: unknown } | null) {
-  return write(async (tx) => {
+export async function reassignWorkOrder(actor: Actor, id: string, body: { assigneeId?: unknown; expectedUpdatedAt?: unknown } | null) {
+  const out = await write(async (tx) => {
     const current = await load(tx, actor, id);
     if (!workOrderCan.reassign(actor, current)) throw refuse(403, "Only the requester, the person it is assigned to, or an admin can reassign this work order.");
     if (!isOpenStatus(current.status)) throw refuse(409, `This work order is ${WO_STATUSES[current.status].toLowerCase()} and cannot be reassigned.`, { code: "read_only" });
@@ -372,7 +439,8 @@ export function reassignWorkOrder(actor: Actor, id: string, body: { assigneeId?:
     const backToOpen = current.status === "in_progress";
     const changes: Change[] = [{ field: "assignee", from: current.assigneeName || null, to: next.name }, ...(backToOpen ? [{ field: "status", from: "in_progress", to: "open" } as Change] : [])];
     const now = await save(tx, current, { assigneeId: next.id, assigneeName: next.name, ...(backToOpen ? { status: "open", startedAt: null } : {}) }, body?.expectedUpdatedAt, actor);
-    await recordEvent(tx, current, "reassigned", actor, changes);
+    const event = await recordEvent(tx, current, "reassigned", actor, changes);
+    let taskInstanceId = current.taskInstanceId;
     const task = await taskOf(tx, current);
     if (task && TASK_OPEN.includes(task.status)) {
       await tx.ruleInstance.update({
@@ -382,22 +450,24 @@ export function reassignWorkOrder(actor: Actor, id: string, body: { assigneeId?:
       });
       await tx.taskInstanceAudit.create({ data: { instanceId: task.id, action: "updated", userId: actor.id, note: `${current.reference} reassigned from ${current.assigneeName || "nobody"} to ${next.name}` } });
     } else if (!task) {
-      await createTask(tx, actor, { ...current, assigneeId: next.id, assigneeName: next.name });
+      taskInstanceId = await createTask(tx, actor, { ...current, assigneeId: next.id, assigneeName: next.name });
     }
-    return { status: backToOpen ? "open" : current.status, assigneeId: next.id, updatedAt: now.toISOString() };
+    return { status: backToOpen ? "open" : current.status, assigneeId: next.id, updatedAt: now.toISOString(), about: { ...current, taskInstanceId }, eventId: event.id };
   });
+  await notifyAssigned(actor, out.about, out.assigneeId, out.eventId, true);
+  return { status: out.status, assigneeId: out.assigneeId, updatedAt: out.updatedAt };
 }
 
 /** Cancel / void, with a required reason. The work order is kept, read-only. */
-export function cancelWorkOrder(actor: Actor, id: string, body: { reason?: unknown; expectedUpdatedAt?: unknown } | null) {
-  return write(async (tx) => {
+export async function cancelWorkOrder(actor: Actor, id: string, body: { reason?: unknown; expectedUpdatedAt?: unknown } | null) {
+  const out = await write(async (tx) => {
     const current = await load(tx, actor, id);
     if (!workOrderCan.cancel(actor, current)) throw refuse(403, "Only the requester or an admin can cancel this work order.");
     if (current.status === "cancelled") throw refuse(409, "This work order is already cancelled.");
     const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
     if (reason.length < 3) throw invalid([{ field: "reason", message: "Reason: say why you are cancelling this work order." }]);
     const now = await save(tx, current, { status: "cancelled", cancelledAt: new Date(), cancelledById: actor.id, cancelReason: reason }, body?.expectedUpdatedAt, actor);
-    await recordEvent(tx, current, "cancelled", actor, [{ field: "status", from: current.status, to: "cancelled" }, { field: "cancelReason", from: null, to: reason }], reason);
+    const event = await recordEvent(tx, current, "cancelled", actor, [{ field: "status", from: current.status, to: "cancelled" }, { field: "cancelReason", from: null, to: reason }], reason);
     const task = await taskOf(tx, current);
     if (task && TASK_OPEN.includes(task.status)) {
       const actions = (await tx.taskInstanceAudit.findMany({ where: { instanceId: task.id }, select: { action: true } })).map((a) => a.action);
@@ -407,14 +477,17 @@ export function cancelWorkOrder(actor: Actor, id: string, body: { reason?: unkno
         await tx.ruleInstance.update({ where: { id: task.id }, data: { status: "SKIPPED", skippedAt: new Date(), skippedById: actor.id, skipReason: note } });
         await tx.taskInstanceAudit.create({ data: { instanceId: task.id, action: "skipped", userId: actor.id, note } });
       } else {
-        // Nobody acted on it: removed. Its creation row goes with it; notifications have no cascade.
+        // Nobody acted on it: removed. Its creation row goes with it; the notifications about that task (the reminder, the
+        // "assigned to you") go too. The "cancelled" notification is written after this, and is not tied to the task.
         await tx.notification.deleteMany({ where: { instanceId: task.id } });
         await tx.ruleInstance.delete({ where: { id: task.id } });
         await tx.workOrder.updateMany({ where: { id }, data: { taskInstanceId: null } });
       }
     }
-    return { status: "cancelled", updatedAt: now.toISOString() };
+    return { status: "cancelled", updatedAt: now.toISOString(), current, eventId: event.id, reason };
   });
+  await notifyCancelled(actor, out.current, out.current.assigneeId, out.eventId, out.reason);
+  return { status: out.status, updatedAt: out.updatedAt };
 }
 
 // ── The equipment / area list ───────────────────────────────────────────────────
@@ -480,4 +553,143 @@ export function updateEquipment(actor: Actor, id: string, body: { name?: unknown
     await bumpList(tx, item.facility, actor);
     return { changed: Object.keys(data).length };
   });
+}
+
+// ── Attachments: photos and PDFs of the problem and of the repair ───────────────
+// Files live in the private Blob store and are only ever reached through the download route, which checks
+// who is asking exactly as the record does. Adding and removing each write a line in the change log.
+
+type Attachment = NonNullable<Awaited<ReturnType<Tx["workOrderAttachment"]["findUnique"]>>>;
+const countOfKind = (tx: Tx, workOrderId: string, kind: string) => tx.workOrderAttachment.count({ where: { workOrderId, kind } });
+
+async function listAttachments(tx: Tx, viewer: Viewer, wo: Wo): Promise<WorkOrderAttachmentRow[]> {
+  const rows = await tx.workOrderAttachment.findMany({ where: { workOrderId: wo.id } });
+  // The storage address is never sent to the browser
+  return rows.sort((a, b) => a.uploadedAt.getTime() - b.uploadedAt.getTime()).map((a) => ({
+    id: a.id, kind: a.kind, fileName: a.fileName, fileSize: a.fileSize, mimeType: a.mimeType, description: a.description, uploadedAt: a.uploadedAt.toISOString(),
+    uploadedByName: a.uploadedByName, canRemove: workOrderCan.removeAttachment(viewer, wo, a),
+  }));
+}
+
+/** The checks shared by the token step and the recording step: the person may add this kind now, and the file is acceptable. */
+async function mayAttach(tx: Tx, actor: Actor, workOrderId: string, input: WoAttachmentInput | null): Promise<Wo> {
+  const wo = await load(tx, actor, workOrderId);
+  const kind = typeof input?.kind === "string" ? input.kind : "";
+  if (!(kind in WO_ATTACHMENT_KINDS)) throw refuse(400, "Choose what the file shows: the problem or the repair.");
+  if (!workOrderCan.addAttachment(actor, wo, kind)) {
+    throw refuse(403, !isOpenStatus(wo.status)
+      ? `This work order is ${WO_STATUSES[wo.status].toLowerCase()}: no more files can be added to it.`
+      : kind === "repair" ? "Photos of the repair are added by the person doing the work, once the work order is in progress." : "Only the requester or the person it is assigned to can add photos of the problem.");
+  }
+  const problem = woAttachmentProblem(input ?? {}, await countOfKind(tx, wo.id, kind));
+  if (problem) throw refuse(400, problem);
+  return wo;
+}
+
+/**
+ * First check, before the browser is given a short-lived upload token: the person may add this kind of
+ * file to this work order now, the type and size are allowed, the limit is not reached, and the file is
+ * going into that work order's own folder. Returns the limits the token itself enforces.
+ */
+export function attachmentTokenOptions(actor: Actor, workOrderId: string, pathname: string, clientPayload: string | null) {
+  let input: WoAttachmentInput | null = null;
+  try { input = clientPayload ? JSON.parse(clientPayload) : null; } catch { input = null; }
+  if (!input) throw refuse(400, "Missing upload details.");
+  return write(async (tx) => {
+    await mayAttach(tx, actor, workOrderId, input);
+    if (!pathname.startsWith(woAttachmentFolder(workOrderId))) throw refuse(400, "The file is not being stored with its work order.");
+    return { allowedContentTypes: [input!.mimeType as string], maximumSizeInBytes: ATTACHMENT_MAX_BYTES, addRandomSuffix: true };
+  });
+}
+
+/** Second check, when the uploaded file is recorded on its work order. Writes the "file added" line of the change log with it. */
+export function addAttachment(actor: Actor, workOrderId: string, body: (WoAttachmentInput & { fileUrl?: unknown }) | null) {
+  return write(async (tx) => {
+    const wo = await mayAttach(tx, actor, workOrderId, body);
+    const pathname = woAttachmentPathname(body!.fileUrl, wo.id);
+    if (!pathname) throw refuse(400, "That file was not uploaded for this work order.");
+    const fileUrl = body!.fileUrl as string;
+    if (await tx.workOrderAttachment.findUnique({ where: { fileUrl } })) throw refuse(409, "That file is already attached.");
+    const description = typeof body!.description === "string" ? body!.description.trim() : "";
+    const row = await tx.workOrderAttachment.create({
+      data: {
+        workOrderId: wo.id, kind: body!.kind as string, fileName: (body!.fileName as string).trim(), fileUrl, pathname, fileSize: body!.fileSize as number, mimeType: body!.mimeType as string,
+        description, uploadedById: actor.id, uploadedByName: actor.name, uploadedAt: new Date(),
+      },
+    });
+    await recordEvent(tx, wo, "attachment_added", actor, [{ field: "attachment", from: null, to: row.fileName }],
+      `${WO_ATTACHMENT_KINDS[row.kind]}${description ? `: ${description}` : ""}${isOpenStatus(wo.status) ? "" : ` (added after the work order was ${WO_STATUSES[wo.status].toLowerCase()})`}`);
+    return { id: row.id };
+  });
+}
+
+/**
+ * Removes a file: the person who added it (while the work order is open or in progress) or an admin.
+ * The row is deleted with a line in the change log, and then the stored file itself is deleted.
+ */
+export async function removeAttachment(actor: Actor, workOrderId: string, attachmentId: string) {
+  const removed = await write(async (tx) => {
+    const wo = await load(tx, actor, workOrderId);
+    const row = await tx.workOrderAttachment.findUnique({ where: { id: attachmentId } });
+    if (!row || row.workOrderId !== wo.id) throw refuse(404, "File not found.");
+    if (!workOrderCan.removeAttachment(actor, wo, row)) {
+      throw refuse(403, isOpenStatus(wo.status) ? "Only the person who added this file, or an admin, can remove it." : `This work order is ${WO_STATUSES[wo.status].toLowerCase()}: only an admin can remove its files.`);
+    }
+    await tx.workOrderAttachment.delete({ where: { id: row.id } });
+    await recordEvent(tx, wo, "attachment_removed", actor, [{ field: "attachment", from: row.fileName, to: null }], WO_ATTACHMENT_KINDS[row.kind] ?? row.kind);
+    return row;
+  });
+  // The stored file goes too. If the store cannot be reached the removal still stands; the failure is logged.
+  let fileDeleted = true;
+  try { await del(removed.fileUrl); } catch (e) { fileDeleted = false; console.error("[work-orders] could not delete the stored file:", e instanceof Error ? e.message : e); }
+  return { removed: removed.fileName, fileDeleted };
+}
+
+/** The stored file of an attachment, for the download route. 404 unless this person may see the work order it belongs to. */
+export async function attachmentFile(viewer: Actor, workOrderId: string, attachmentId: string): Promise<Pick<Attachment, "fileUrl" | "fileName" | "mimeType">> {
+  const wo = await load(prisma, viewer, workOrderId);
+  const row = await prisma.workOrderAttachment.findUnique({ where: { id: attachmentId } });
+  if (!row || row.workOrderId !== wo.id) throw refuse(404, "File not found.");
+  return { fileUrl: row.fileUrl, fileName: row.fileName, mimeType: row.mimeType };
+}
+
+// ── PDF and CSV ─────────────────────────────────────────────────────────────────
+
+/** The page layout of one work order's PDF and its file name. The browser turns the layout into the PDF file. Same visibility as the record. */
+export async function workOrderPdf(viewer: Actor, id: string): Promise<{ html: string; filename: string }> {
+  const row = await load(prisma, viewer, id);
+  const [events, attachments] = await Promise.all([prisma.workOrderEvent.findMany({ where: { workOrderId: id } }), prisma.workOrderAttachment.findMany({ where: { workOrderId: id } })]);
+  const ids = new Set<string>([row.signedById, row.repairedByUserId, row.cancelledById].filter((x): x is string => !!x));
+  for (const e of events) for (const c of e.changes as unknown as Change[]) if (c.field === "repairedByUserId") for (const v of [c.from, c.to]) if (typeof v === "string") ids.add(v);
+  const people = ids.size ? await prisma.user.findMany({ where: { id: { in: Array.from(ids) } }, select: { id: true, name: true } }) : [];
+  const html = buildWorkOrderPdfHtml({
+    record: serialize(row), names: Object.fromEntries(people.map((u) => [u.id, u.name])),
+    attachments: attachments.sort((a, b) => a.uploadedAt.getTime() - b.uploadedAt.getTime()).map((a) => ({ kind: a.kind, fileName: a.fileName, fileSize: a.fileSize, mimeType: a.mimeType, description: a.description, uploadedAt: a.uploadedAt.toISOString(), uploadedByName: a.uploadedByName })),
+    events: events.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).map((e) => ({ action: e.action, userName: e.userName, createdAt: e.createdAt.toISOString(), changes: e.changes as unknown as Change[], note: e.note })),
+    generatedAt: new Date().toISOString(), generatedBy: viewer.name,
+  });
+  return { html, filename: `${row.reference}.pdf` };
+}
+
+const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
+/**
+ * The CSV of the list. It starts from the work orders this person is allowed to see (the same query as
+ * the list) and applies the list's own filter function to them, here on the server.
+ */
+export async function workOrderExport(viewer: Actor, filters: WorkOrderFilters): Promise<{ csv: string; filename: string }> {
+  const today = getPacificToday();
+  const visible = await prisma.workOrder.findMany(workOrderCan.viewAll(viewer) ? undefined : { where: { OR: [{ requestedById: viewer.id }, { assigneeId: viewer.id }] } });
+  const allowed = visible.filter((w) => workOrderCan.view(viewer, w)).sort((a, b) => b.requestedAt.getTime() - a.requestedAt.getTime() || b.reference.localeCompare(a.reference));
+  const shown = new Set(filterWorkOrders(allowed.map(toRow), filters, viewer.id).map((r) => r.id));
+  const rows = allowed.filter((w) => shown.has(w.id));
+  const files = rows.length ? await prisma.workOrderAttachment.findMany({ where: { workOrderId: { in: rows.map((w) => w.id) } }, select: { workOrderId: true, kind: true } }) : [];
+  const count = (id: string, kind: string) => files.filter((f) => f.workOrderId === id && f.kind === kind).length;
+  const out: WorkOrderExportRow[] = rows.map((w) => ({
+    reference: w.reference, facility: w.facility, requestType: w.requestType, equipmentName: w.equipmentName, problem: w.problem, priority: w.priority, status: w.status, dueDate: day(w.dueDate)!,
+    overdue: isOverdue({ dueDate: day(w.dueDate)!, status: w.status }, today), requestedByName: w.requestedByName, requestedAt: w.requestedAt.toISOString(), assigneeName: w.assigneeName,
+    startedAt: iso(w.startedAt), startDate: day(w.startDate), startTime: w.startTime, stopTime: w.stopTime, repairedByKind: w.repairedByKind, repairedByName: w.repairedByName,
+    toolsAccounted: w.toolsAccounted, workDescription: w.workDescription, completedDate: day(w.completedDate), signatureName: w.signatureName, signedAt: iso(w.signedAt),
+    cancelledAt: iso(w.cancelledAt), cancelReason: w.cancelReason, problemFiles: count(w.id, "problem"), repairFiles: count(w.id, "repair"),
+  }));
+  return { csv: workOrdersCsv(out), filename: workOrderExportFileName(today) };
 }
