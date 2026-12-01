@@ -2045,3 +2045,20 @@ model ShippingEvent {
   @@index([recordId, createdAt], map: "shipping_events_record_idx")
   @@map("shipping_events")
 }
+
+model ShippingAttachment {
+  id             String   @id @default(cuid())
+  recordId       String
+  fileName       String
+  fileUrl        String   @unique(map: "shipping_attachments_url_key")
+  pathname       String
+  fileSize       Int?
+  mimeType       String?
+  description    String   @default("")
+  uploadedById   String?
+  uploadedByName String   @default("")
+  uploadedAt     DateTime @default(now())
+
+  @@index([recordId, uploadedAt], map: "shipping_attachments_record_idx")
+  @@map("shipping_attachments")
+}

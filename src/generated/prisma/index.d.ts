@@ -433,6 +433,11 @@ export type ShippingRecord = $Result.DefaultSelection<Prisma.$ShippingRecordPayl
  * 
  */
 export type ShippingEvent = $Result.DefaultSelection<Prisma.$ShippingEventPayload>
+/**
+ * Model ShippingAttachment
+ * 
+ */
+export type ShippingAttachment = $Result.DefaultSelection<Prisma.$ShippingAttachmentPayload>
 
 /**
  * Enums
@@ -1583,6 +1588,16 @@ export class PrismaClient<
     * ```
     */
   get shippingEvent(): Prisma.ShippingEventDelegate<ExtArgs>;
+
+  /**
+   * `prisma.shippingAttachment`: Exposes CRUD operations for the **ShippingAttachment** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ShippingAttachments
+    * const shippingAttachments = await prisma.shippingAttachment.findMany()
+    * ```
+    */
+  get shippingAttachment(): Prisma.ShippingAttachmentDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -2107,7 +2122,8 @@ export namespace Prisma {
     WorkOrderEquipmentList: 'WorkOrderEquipmentList',
     ShippingCarrier: 'ShippingCarrier',
     ShippingRecord: 'ShippingRecord',
-    ShippingEvent: 'ShippingEvent'
+    ShippingEvent: 'ShippingEvent',
+    ShippingAttachment: 'ShippingAttachment'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2123,7 +2139,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "user" | "form" | "formSubmission" | "record" | "preOpInspection" | "preOp624Inspection" | "dailyClean624Record" | "batchSheetTemplate" | "batchSheetSubmission" | "dailyCleaningChecklist" | "monthlyCleaningChecklist" | "material" | "supplier" | "supplierBrand" | "supplierMaterial" | "documentRequirement" | "formTemplate" | "supplierDocument" | "perDeliveryObligation" | "supplierStatusLog" | "product" | "purchaseOrder" | "purchaseOrderItem" | "receivingRecord" | "quarantineRecord" | "inventoryLot" | "inventoryMovement" | "cycleCount" | "initialStockEntry" | "auditLog" | "stockAlertAcknowledgment" | "forecastExclusion" | "inventoryAuditExclusion" | "shipstationProduct" | "shipstationBundleComponent" | "shipstationBundleConfig" | "shipstationShipment" | "shipstationShipmentItem" | "shipstationSyncLog" | "rdIngredient" | "rdProject" | "rdIteration" | "rdSensoryEvaluation" | "rdAttachment" | "rdNutritionProfile" | "monthlyCleaningDraft" | "inventoryAuditAcknowledgment" | "certification" | "sopDocument" | "sopCertificationScope" | "sopTag" | "sopDocumentTag" | "sopReviewLog" | "sopReminder" | "facility" | "taskRule" | "ruleInstance" | "taskInstanceAudit" | "monthlyClean624Record" | "verification624Equipment" | "verification624List" | "verification624Record" | "facilitiesChecklistItem" | "facilitiesChecklistList" | "facilitiesChecklistRecord" | "foreignMatterItem" | "foreignMatterList" | "foreignMatterRecord" | "qualityCounter" | "qualityIncident" | "qualityCapa" | "qualityIncidentCapa" | "qualityAttachment" | "qualityEvent" | "qualityReview" | "notification" | "workOrder" | "workOrderEvent" | "workOrderEquipment" | "workOrderAttachment" | "workOrderEquipmentList" | "shippingCarrier" | "shippingRecord" | "shippingEvent"
+      modelProps: "user" | "form" | "formSubmission" | "record" | "preOpInspection" | "preOp624Inspection" | "dailyClean624Record" | "batchSheetTemplate" | "batchSheetSubmission" | "dailyCleaningChecklist" | "monthlyCleaningChecklist" | "material" | "supplier" | "supplierBrand" | "supplierMaterial" | "documentRequirement" | "formTemplate" | "supplierDocument" | "perDeliveryObligation" | "supplierStatusLog" | "product" | "purchaseOrder" | "purchaseOrderItem" | "receivingRecord" | "quarantineRecord" | "inventoryLot" | "inventoryMovement" | "cycleCount" | "initialStockEntry" | "auditLog" | "stockAlertAcknowledgment" | "forecastExclusion" | "inventoryAuditExclusion" | "shipstationProduct" | "shipstationBundleComponent" | "shipstationBundleConfig" | "shipstationShipment" | "shipstationShipmentItem" | "shipstationSyncLog" | "rdIngredient" | "rdProject" | "rdIteration" | "rdSensoryEvaluation" | "rdAttachment" | "rdNutritionProfile" | "monthlyCleaningDraft" | "inventoryAuditAcknowledgment" | "certification" | "sopDocument" | "sopCertificationScope" | "sopTag" | "sopDocumentTag" | "sopReviewLog" | "sopReminder" | "facility" | "taskRule" | "ruleInstance" | "taskInstanceAudit" | "monthlyClean624Record" | "verification624Equipment" | "verification624List" | "verification624Record" | "facilitiesChecklistItem" | "facilitiesChecklistList" | "facilitiesChecklistRecord" | "foreignMatterItem" | "foreignMatterList" | "foreignMatterRecord" | "qualityCounter" | "qualityIncident" | "qualityCapa" | "qualityIncidentCapa" | "qualityAttachment" | "qualityEvent" | "qualityReview" | "notification" | "workOrder" | "workOrderEvent" | "workOrderEquipment" | "workOrderAttachment" | "workOrderEquipmentList" | "shippingCarrier" | "shippingRecord" | "shippingEvent" | "shippingAttachment"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8004,6 +8020,76 @@ export namespace Prisma {
           count: {
             args: Prisma.ShippingEventCountArgs<ExtArgs>
             result: $Utils.Optional<ShippingEventCountAggregateOutputType> | number
+          }
+        }
+      }
+      ShippingAttachment: {
+        payload: Prisma.$ShippingAttachmentPayload<ExtArgs>
+        fields: Prisma.ShippingAttachmentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ShippingAttachmentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingAttachmentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ShippingAttachmentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingAttachmentPayload>
+          }
+          findFirst: {
+            args: Prisma.ShippingAttachmentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingAttachmentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ShippingAttachmentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingAttachmentPayload>
+          }
+          findMany: {
+            args: Prisma.ShippingAttachmentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingAttachmentPayload>[]
+          }
+          create: {
+            args: Prisma.ShippingAttachmentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingAttachmentPayload>
+          }
+          createMany: {
+            args: Prisma.ShippingAttachmentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ShippingAttachmentCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingAttachmentPayload>[]
+          }
+          delete: {
+            args: Prisma.ShippingAttachmentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingAttachmentPayload>
+          }
+          update: {
+            args: Prisma.ShippingAttachmentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingAttachmentPayload>
+          }
+          deleteMany: {
+            args: Prisma.ShippingAttachmentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ShippingAttachmentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ShippingAttachmentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingAttachmentPayload>
+          }
+          aggregate: {
+            args: Prisma.ShippingAttachmentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateShippingAttachment>
+          }
+          groupBy: {
+            args: Prisma.ShippingAttachmentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ShippingAttachmentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ShippingAttachmentCountArgs<ExtArgs>
+            result: $Utils.Optional<ShippingAttachmentCountAggregateOutputType> | number
           }
         }
       }
@@ -100620,6 +100706,990 @@ export namespace Prisma {
 
 
   /**
+   * Model ShippingAttachment
+   */
+
+  export type AggregateShippingAttachment = {
+    _count: ShippingAttachmentCountAggregateOutputType | null
+    _avg: ShippingAttachmentAvgAggregateOutputType | null
+    _sum: ShippingAttachmentSumAggregateOutputType | null
+    _min: ShippingAttachmentMinAggregateOutputType | null
+    _max: ShippingAttachmentMaxAggregateOutputType | null
+  }
+
+  export type ShippingAttachmentAvgAggregateOutputType = {
+    fileSize: number | null
+  }
+
+  export type ShippingAttachmentSumAggregateOutputType = {
+    fileSize: number | null
+  }
+
+  export type ShippingAttachmentMinAggregateOutputType = {
+    id: string | null
+    recordId: string | null
+    fileName: string | null
+    fileUrl: string | null
+    pathname: string | null
+    fileSize: number | null
+    mimeType: string | null
+    description: string | null
+    uploadedById: string | null
+    uploadedByName: string | null
+    uploadedAt: Date | null
+  }
+
+  export type ShippingAttachmentMaxAggregateOutputType = {
+    id: string | null
+    recordId: string | null
+    fileName: string | null
+    fileUrl: string | null
+    pathname: string | null
+    fileSize: number | null
+    mimeType: string | null
+    description: string | null
+    uploadedById: string | null
+    uploadedByName: string | null
+    uploadedAt: Date | null
+  }
+
+  export type ShippingAttachmentCountAggregateOutputType = {
+    id: number
+    recordId: number
+    fileName: number
+    fileUrl: number
+    pathname: number
+    fileSize: number
+    mimeType: number
+    description: number
+    uploadedById: number
+    uploadedByName: number
+    uploadedAt: number
+    _all: number
+  }
+
+
+  export type ShippingAttachmentAvgAggregateInputType = {
+    fileSize?: true
+  }
+
+  export type ShippingAttachmentSumAggregateInputType = {
+    fileSize?: true
+  }
+
+  export type ShippingAttachmentMinAggregateInputType = {
+    id?: true
+    recordId?: true
+    fileName?: true
+    fileUrl?: true
+    pathname?: true
+    fileSize?: true
+    mimeType?: true
+    description?: true
+    uploadedById?: true
+    uploadedByName?: true
+    uploadedAt?: true
+  }
+
+  export type ShippingAttachmentMaxAggregateInputType = {
+    id?: true
+    recordId?: true
+    fileName?: true
+    fileUrl?: true
+    pathname?: true
+    fileSize?: true
+    mimeType?: true
+    description?: true
+    uploadedById?: true
+    uploadedByName?: true
+    uploadedAt?: true
+  }
+
+  export type ShippingAttachmentCountAggregateInputType = {
+    id?: true
+    recordId?: true
+    fileName?: true
+    fileUrl?: true
+    pathname?: true
+    fileSize?: true
+    mimeType?: true
+    description?: true
+    uploadedById?: true
+    uploadedByName?: true
+    uploadedAt?: true
+    _all?: true
+  }
+
+  export type ShippingAttachmentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ShippingAttachment to aggregate.
+     */
+    where?: ShippingAttachmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingAttachments to fetch.
+     */
+    orderBy?: ShippingAttachmentOrderByWithRelationInput | ShippingAttachmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ShippingAttachmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingAttachments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingAttachments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ShippingAttachments
+    **/
+    _count?: true | ShippingAttachmentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ShippingAttachmentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ShippingAttachmentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ShippingAttachmentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ShippingAttachmentMaxAggregateInputType
+  }
+
+  export type GetShippingAttachmentAggregateType<T extends ShippingAttachmentAggregateArgs> = {
+        [P in keyof T & keyof AggregateShippingAttachment]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateShippingAttachment[P]>
+      : GetScalarType<T[P], AggregateShippingAttachment[P]>
+  }
+
+
+
+
+  export type ShippingAttachmentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ShippingAttachmentWhereInput
+    orderBy?: ShippingAttachmentOrderByWithAggregationInput | ShippingAttachmentOrderByWithAggregationInput[]
+    by: ShippingAttachmentScalarFieldEnum[] | ShippingAttachmentScalarFieldEnum
+    having?: ShippingAttachmentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ShippingAttachmentCountAggregateInputType | true
+    _avg?: ShippingAttachmentAvgAggregateInputType
+    _sum?: ShippingAttachmentSumAggregateInputType
+    _min?: ShippingAttachmentMinAggregateInputType
+    _max?: ShippingAttachmentMaxAggregateInputType
+  }
+
+  export type ShippingAttachmentGroupByOutputType = {
+    id: string
+    recordId: string
+    fileName: string
+    fileUrl: string
+    pathname: string
+    fileSize: number | null
+    mimeType: string | null
+    description: string
+    uploadedById: string | null
+    uploadedByName: string
+    uploadedAt: Date
+    _count: ShippingAttachmentCountAggregateOutputType | null
+    _avg: ShippingAttachmentAvgAggregateOutputType | null
+    _sum: ShippingAttachmentSumAggregateOutputType | null
+    _min: ShippingAttachmentMinAggregateOutputType | null
+    _max: ShippingAttachmentMaxAggregateOutputType | null
+  }
+
+  type GetShippingAttachmentGroupByPayload<T extends ShippingAttachmentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ShippingAttachmentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ShippingAttachmentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ShippingAttachmentGroupByOutputType[P]>
+            : GetScalarType<T[P], ShippingAttachmentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ShippingAttachmentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    recordId?: boolean
+    fileName?: boolean
+    fileUrl?: boolean
+    pathname?: boolean
+    fileSize?: boolean
+    mimeType?: boolean
+    description?: boolean
+    uploadedById?: boolean
+    uploadedByName?: boolean
+    uploadedAt?: boolean
+  }, ExtArgs["result"]["shippingAttachment"]>
+
+  export type ShippingAttachmentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    recordId?: boolean
+    fileName?: boolean
+    fileUrl?: boolean
+    pathname?: boolean
+    fileSize?: boolean
+    mimeType?: boolean
+    description?: boolean
+    uploadedById?: boolean
+    uploadedByName?: boolean
+    uploadedAt?: boolean
+  }, ExtArgs["result"]["shippingAttachment"]>
+
+  export type ShippingAttachmentSelectScalar = {
+    id?: boolean
+    recordId?: boolean
+    fileName?: boolean
+    fileUrl?: boolean
+    pathname?: boolean
+    fileSize?: boolean
+    mimeType?: boolean
+    description?: boolean
+    uploadedById?: boolean
+    uploadedByName?: boolean
+    uploadedAt?: boolean
+  }
+
+
+  export type $ShippingAttachmentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ShippingAttachment"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      recordId: string
+      fileName: string
+      fileUrl: string
+      pathname: string
+      fileSize: number | null
+      mimeType: string | null
+      description: string
+      uploadedById: string | null
+      uploadedByName: string
+      uploadedAt: Date
+    }, ExtArgs["result"]["shippingAttachment"]>
+    composites: {}
+  }
+
+  type ShippingAttachmentGetPayload<S extends boolean | null | undefined | ShippingAttachmentDefaultArgs> = $Result.GetResult<Prisma.$ShippingAttachmentPayload, S>
+
+  type ShippingAttachmentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<ShippingAttachmentFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: ShippingAttachmentCountAggregateInputType | true
+    }
+
+  export interface ShippingAttachmentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ShippingAttachment'], meta: { name: 'ShippingAttachment' } }
+    /**
+     * Find zero or one ShippingAttachment that matches the filter.
+     * @param {ShippingAttachmentFindUniqueArgs} args - Arguments to find a ShippingAttachment
+     * @example
+     * // Get one ShippingAttachment
+     * const shippingAttachment = await prisma.shippingAttachment.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ShippingAttachmentFindUniqueArgs>(args: SelectSubset<T, ShippingAttachmentFindUniqueArgs<ExtArgs>>): Prisma__ShippingAttachmentClient<$Result.GetResult<Prisma.$ShippingAttachmentPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one ShippingAttachment that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {ShippingAttachmentFindUniqueOrThrowArgs} args - Arguments to find a ShippingAttachment
+     * @example
+     * // Get one ShippingAttachment
+     * const shippingAttachment = await prisma.shippingAttachment.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ShippingAttachmentFindUniqueOrThrowArgs>(args: SelectSubset<T, ShippingAttachmentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ShippingAttachmentClient<$Result.GetResult<Prisma.$ShippingAttachmentPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first ShippingAttachment that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingAttachmentFindFirstArgs} args - Arguments to find a ShippingAttachment
+     * @example
+     * // Get one ShippingAttachment
+     * const shippingAttachment = await prisma.shippingAttachment.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ShippingAttachmentFindFirstArgs>(args?: SelectSubset<T, ShippingAttachmentFindFirstArgs<ExtArgs>>): Prisma__ShippingAttachmentClient<$Result.GetResult<Prisma.$ShippingAttachmentPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first ShippingAttachment that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingAttachmentFindFirstOrThrowArgs} args - Arguments to find a ShippingAttachment
+     * @example
+     * // Get one ShippingAttachment
+     * const shippingAttachment = await prisma.shippingAttachment.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ShippingAttachmentFindFirstOrThrowArgs>(args?: SelectSubset<T, ShippingAttachmentFindFirstOrThrowArgs<ExtArgs>>): Prisma__ShippingAttachmentClient<$Result.GetResult<Prisma.$ShippingAttachmentPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more ShippingAttachments that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingAttachmentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ShippingAttachments
+     * const shippingAttachments = await prisma.shippingAttachment.findMany()
+     * 
+     * // Get first 10 ShippingAttachments
+     * const shippingAttachments = await prisma.shippingAttachment.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const shippingAttachmentWithIdOnly = await prisma.shippingAttachment.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ShippingAttachmentFindManyArgs>(args?: SelectSubset<T, ShippingAttachmentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShippingAttachmentPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a ShippingAttachment.
+     * @param {ShippingAttachmentCreateArgs} args - Arguments to create a ShippingAttachment.
+     * @example
+     * // Create one ShippingAttachment
+     * const ShippingAttachment = await prisma.shippingAttachment.create({
+     *   data: {
+     *     // ... data to create a ShippingAttachment
+     *   }
+     * })
+     * 
+     */
+    create<T extends ShippingAttachmentCreateArgs>(args: SelectSubset<T, ShippingAttachmentCreateArgs<ExtArgs>>): Prisma__ShippingAttachmentClient<$Result.GetResult<Prisma.$ShippingAttachmentPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many ShippingAttachments.
+     * @param {ShippingAttachmentCreateManyArgs} args - Arguments to create many ShippingAttachments.
+     * @example
+     * // Create many ShippingAttachments
+     * const shippingAttachment = await prisma.shippingAttachment.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ShippingAttachmentCreateManyArgs>(args?: SelectSubset<T, ShippingAttachmentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ShippingAttachments and returns the data saved in the database.
+     * @param {ShippingAttachmentCreateManyAndReturnArgs} args - Arguments to create many ShippingAttachments.
+     * @example
+     * // Create many ShippingAttachments
+     * const shippingAttachment = await prisma.shippingAttachment.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ShippingAttachments and only return the `id`
+     * const shippingAttachmentWithIdOnly = await prisma.shippingAttachment.createManyAndReturn({ 
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ShippingAttachmentCreateManyAndReturnArgs>(args?: SelectSubset<T, ShippingAttachmentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShippingAttachmentPayload<ExtArgs>, T, "createManyAndReturn">>
+
+    /**
+     * Delete a ShippingAttachment.
+     * @param {ShippingAttachmentDeleteArgs} args - Arguments to delete one ShippingAttachment.
+     * @example
+     * // Delete one ShippingAttachment
+     * const ShippingAttachment = await prisma.shippingAttachment.delete({
+     *   where: {
+     *     // ... filter to delete one ShippingAttachment
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ShippingAttachmentDeleteArgs>(args: SelectSubset<T, ShippingAttachmentDeleteArgs<ExtArgs>>): Prisma__ShippingAttachmentClient<$Result.GetResult<Prisma.$ShippingAttachmentPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one ShippingAttachment.
+     * @param {ShippingAttachmentUpdateArgs} args - Arguments to update one ShippingAttachment.
+     * @example
+     * // Update one ShippingAttachment
+     * const shippingAttachment = await prisma.shippingAttachment.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ShippingAttachmentUpdateArgs>(args: SelectSubset<T, ShippingAttachmentUpdateArgs<ExtArgs>>): Prisma__ShippingAttachmentClient<$Result.GetResult<Prisma.$ShippingAttachmentPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more ShippingAttachments.
+     * @param {ShippingAttachmentDeleteManyArgs} args - Arguments to filter ShippingAttachments to delete.
+     * @example
+     * // Delete a few ShippingAttachments
+     * const { count } = await prisma.shippingAttachment.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ShippingAttachmentDeleteManyArgs>(args?: SelectSubset<T, ShippingAttachmentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ShippingAttachments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingAttachmentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ShippingAttachments
+     * const shippingAttachment = await prisma.shippingAttachment.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ShippingAttachmentUpdateManyArgs>(args: SelectSubset<T, ShippingAttachmentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ShippingAttachment.
+     * @param {ShippingAttachmentUpsertArgs} args - Arguments to update or create a ShippingAttachment.
+     * @example
+     * // Update or create a ShippingAttachment
+     * const shippingAttachment = await prisma.shippingAttachment.upsert({
+     *   create: {
+     *     // ... data to create a ShippingAttachment
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ShippingAttachment we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ShippingAttachmentUpsertArgs>(args: SelectSubset<T, ShippingAttachmentUpsertArgs<ExtArgs>>): Prisma__ShippingAttachmentClient<$Result.GetResult<Prisma.$ShippingAttachmentPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of ShippingAttachments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingAttachmentCountArgs} args - Arguments to filter ShippingAttachments to count.
+     * @example
+     * // Count the number of ShippingAttachments
+     * const count = await prisma.shippingAttachment.count({
+     *   where: {
+     *     // ... the filter for the ShippingAttachments we want to count
+     *   }
+     * })
+    **/
+    count<T extends ShippingAttachmentCountArgs>(
+      args?: Subset<T, ShippingAttachmentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ShippingAttachmentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ShippingAttachment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingAttachmentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ShippingAttachmentAggregateArgs>(args: Subset<T, ShippingAttachmentAggregateArgs>): Prisma.PrismaPromise<GetShippingAttachmentAggregateType<T>>
+
+    /**
+     * Group by ShippingAttachment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingAttachmentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ShippingAttachmentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ShippingAttachmentGroupByArgs['orderBy'] }
+        : { orderBy?: ShippingAttachmentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ShippingAttachmentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetShippingAttachmentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ShippingAttachment model
+   */
+  readonly fields: ShippingAttachmentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ShippingAttachment.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ShippingAttachmentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ShippingAttachment model
+   */ 
+  interface ShippingAttachmentFieldRefs {
+    readonly id: FieldRef<"ShippingAttachment", 'String'>
+    readonly recordId: FieldRef<"ShippingAttachment", 'String'>
+    readonly fileName: FieldRef<"ShippingAttachment", 'String'>
+    readonly fileUrl: FieldRef<"ShippingAttachment", 'String'>
+    readonly pathname: FieldRef<"ShippingAttachment", 'String'>
+    readonly fileSize: FieldRef<"ShippingAttachment", 'Int'>
+    readonly mimeType: FieldRef<"ShippingAttachment", 'String'>
+    readonly description: FieldRef<"ShippingAttachment", 'String'>
+    readonly uploadedById: FieldRef<"ShippingAttachment", 'String'>
+    readonly uploadedByName: FieldRef<"ShippingAttachment", 'String'>
+    readonly uploadedAt: FieldRef<"ShippingAttachment", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ShippingAttachment findUnique
+   */
+  export type ShippingAttachmentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingAttachment
+     */
+    select?: ShippingAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingAttachment to fetch.
+     */
+    where: ShippingAttachmentWhereUniqueInput
+  }
+
+  /**
+   * ShippingAttachment findUniqueOrThrow
+   */
+  export type ShippingAttachmentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingAttachment
+     */
+    select?: ShippingAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingAttachment to fetch.
+     */
+    where: ShippingAttachmentWhereUniqueInput
+  }
+
+  /**
+   * ShippingAttachment findFirst
+   */
+  export type ShippingAttachmentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingAttachment
+     */
+    select?: ShippingAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingAttachment to fetch.
+     */
+    where?: ShippingAttachmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingAttachments to fetch.
+     */
+    orderBy?: ShippingAttachmentOrderByWithRelationInput | ShippingAttachmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ShippingAttachments.
+     */
+    cursor?: ShippingAttachmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingAttachments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingAttachments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ShippingAttachments.
+     */
+    distinct?: ShippingAttachmentScalarFieldEnum | ShippingAttachmentScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingAttachment findFirstOrThrow
+   */
+  export type ShippingAttachmentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingAttachment
+     */
+    select?: ShippingAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingAttachment to fetch.
+     */
+    where?: ShippingAttachmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingAttachments to fetch.
+     */
+    orderBy?: ShippingAttachmentOrderByWithRelationInput | ShippingAttachmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ShippingAttachments.
+     */
+    cursor?: ShippingAttachmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingAttachments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingAttachments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ShippingAttachments.
+     */
+    distinct?: ShippingAttachmentScalarFieldEnum | ShippingAttachmentScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingAttachment findMany
+   */
+  export type ShippingAttachmentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingAttachment
+     */
+    select?: ShippingAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingAttachments to fetch.
+     */
+    where?: ShippingAttachmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingAttachments to fetch.
+     */
+    orderBy?: ShippingAttachmentOrderByWithRelationInput | ShippingAttachmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ShippingAttachments.
+     */
+    cursor?: ShippingAttachmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingAttachments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingAttachments.
+     */
+    skip?: number
+    distinct?: ShippingAttachmentScalarFieldEnum | ShippingAttachmentScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingAttachment create
+   */
+  export type ShippingAttachmentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingAttachment
+     */
+    select?: ShippingAttachmentSelect<ExtArgs> | null
+    /**
+     * The data needed to create a ShippingAttachment.
+     */
+    data: XOR<ShippingAttachmentCreateInput, ShippingAttachmentUncheckedCreateInput>
+  }
+
+  /**
+   * ShippingAttachment createMany
+   */
+  export type ShippingAttachmentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ShippingAttachments.
+     */
+    data: ShippingAttachmentCreateManyInput | ShippingAttachmentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ShippingAttachment createManyAndReturn
+   */
+  export type ShippingAttachmentCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingAttachment
+     */
+    select?: ShippingAttachmentSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * The data used to create many ShippingAttachments.
+     */
+    data: ShippingAttachmentCreateManyInput | ShippingAttachmentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ShippingAttachment update
+   */
+  export type ShippingAttachmentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingAttachment
+     */
+    select?: ShippingAttachmentSelect<ExtArgs> | null
+    /**
+     * The data needed to update a ShippingAttachment.
+     */
+    data: XOR<ShippingAttachmentUpdateInput, ShippingAttachmentUncheckedUpdateInput>
+    /**
+     * Choose, which ShippingAttachment to update.
+     */
+    where: ShippingAttachmentWhereUniqueInput
+  }
+
+  /**
+   * ShippingAttachment updateMany
+   */
+  export type ShippingAttachmentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ShippingAttachments.
+     */
+    data: XOR<ShippingAttachmentUpdateManyMutationInput, ShippingAttachmentUncheckedUpdateManyInput>
+    /**
+     * Filter which ShippingAttachments to update
+     */
+    where?: ShippingAttachmentWhereInput
+  }
+
+  /**
+   * ShippingAttachment upsert
+   */
+  export type ShippingAttachmentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingAttachment
+     */
+    select?: ShippingAttachmentSelect<ExtArgs> | null
+    /**
+     * The filter to search for the ShippingAttachment to update in case it exists.
+     */
+    where: ShippingAttachmentWhereUniqueInput
+    /**
+     * In case the ShippingAttachment found by the `where` argument doesn't exist, create a new ShippingAttachment with this data.
+     */
+    create: XOR<ShippingAttachmentCreateInput, ShippingAttachmentUncheckedCreateInput>
+    /**
+     * In case the ShippingAttachment was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ShippingAttachmentUpdateInput, ShippingAttachmentUncheckedUpdateInput>
+  }
+
+  /**
+   * ShippingAttachment delete
+   */
+  export type ShippingAttachmentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingAttachment
+     */
+    select?: ShippingAttachmentSelect<ExtArgs> | null
+    /**
+     * Filter which ShippingAttachment to delete.
+     */
+    where: ShippingAttachmentWhereUniqueInput
+  }
+
+  /**
+   * ShippingAttachment deleteMany
+   */
+  export type ShippingAttachmentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ShippingAttachments to delete
+     */
+    where?: ShippingAttachmentWhereInput
+  }
+
+  /**
+   * ShippingAttachment without action
+   */
+  export type ShippingAttachmentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingAttachment
+     */
+    select?: ShippingAttachmentSelect<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -102247,6 +103317,23 @@ export namespace Prisma {
   };
 
   export type ShippingEventScalarFieldEnum = (typeof ShippingEventScalarFieldEnum)[keyof typeof ShippingEventScalarFieldEnum]
+
+
+  export const ShippingAttachmentScalarFieldEnum: {
+    id: 'id',
+    recordId: 'recordId',
+    fileName: 'fileName',
+    fileUrl: 'fileUrl',
+    pathname: 'pathname',
+    fileSize: 'fileSize',
+    mimeType: 'mimeType',
+    description: 'description',
+    uploadedById: 'uploadedById',
+    uploadedByName: 'uploadedByName',
+    uploadedAt: 'uploadedAt'
+  };
+
+  export type ShippingAttachmentScalarFieldEnum = (typeof ShippingAttachmentScalarFieldEnum)[keyof typeof ShippingAttachmentScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -111183,6 +112270,90 @@ export namespace Prisma {
     changes?: JsonWithAggregatesFilter<"ShippingEvent">
     note?: StringNullableWithAggregatesFilter<"ShippingEvent"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"ShippingEvent"> | Date | string
+  }
+
+  export type ShippingAttachmentWhereInput = {
+    AND?: ShippingAttachmentWhereInput | ShippingAttachmentWhereInput[]
+    OR?: ShippingAttachmentWhereInput[]
+    NOT?: ShippingAttachmentWhereInput | ShippingAttachmentWhereInput[]
+    id?: StringFilter<"ShippingAttachment"> | string
+    recordId?: StringFilter<"ShippingAttachment"> | string
+    fileName?: StringFilter<"ShippingAttachment"> | string
+    fileUrl?: StringFilter<"ShippingAttachment"> | string
+    pathname?: StringFilter<"ShippingAttachment"> | string
+    fileSize?: IntNullableFilter<"ShippingAttachment"> | number | null
+    mimeType?: StringNullableFilter<"ShippingAttachment"> | string | null
+    description?: StringFilter<"ShippingAttachment"> | string
+    uploadedById?: StringNullableFilter<"ShippingAttachment"> | string | null
+    uploadedByName?: StringFilter<"ShippingAttachment"> | string
+    uploadedAt?: DateTimeFilter<"ShippingAttachment"> | Date | string
+  }
+
+  export type ShippingAttachmentOrderByWithRelationInput = {
+    id?: SortOrder
+    recordId?: SortOrder
+    fileName?: SortOrder
+    fileUrl?: SortOrder
+    pathname?: SortOrder
+    fileSize?: SortOrderInput | SortOrder
+    mimeType?: SortOrderInput | SortOrder
+    description?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    uploadedByName?: SortOrder
+    uploadedAt?: SortOrder
+  }
+
+  export type ShippingAttachmentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    fileUrl?: string
+    AND?: ShippingAttachmentWhereInput | ShippingAttachmentWhereInput[]
+    OR?: ShippingAttachmentWhereInput[]
+    NOT?: ShippingAttachmentWhereInput | ShippingAttachmentWhereInput[]
+    recordId?: StringFilter<"ShippingAttachment"> | string
+    fileName?: StringFilter<"ShippingAttachment"> | string
+    pathname?: StringFilter<"ShippingAttachment"> | string
+    fileSize?: IntNullableFilter<"ShippingAttachment"> | number | null
+    mimeType?: StringNullableFilter<"ShippingAttachment"> | string | null
+    description?: StringFilter<"ShippingAttachment"> | string
+    uploadedById?: StringNullableFilter<"ShippingAttachment"> | string | null
+    uploadedByName?: StringFilter<"ShippingAttachment"> | string
+    uploadedAt?: DateTimeFilter<"ShippingAttachment"> | Date | string
+  }, "id" | "fileUrl">
+
+  export type ShippingAttachmentOrderByWithAggregationInput = {
+    id?: SortOrder
+    recordId?: SortOrder
+    fileName?: SortOrder
+    fileUrl?: SortOrder
+    pathname?: SortOrder
+    fileSize?: SortOrderInput | SortOrder
+    mimeType?: SortOrderInput | SortOrder
+    description?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    uploadedByName?: SortOrder
+    uploadedAt?: SortOrder
+    _count?: ShippingAttachmentCountOrderByAggregateInput
+    _avg?: ShippingAttachmentAvgOrderByAggregateInput
+    _max?: ShippingAttachmentMaxOrderByAggregateInput
+    _min?: ShippingAttachmentMinOrderByAggregateInput
+    _sum?: ShippingAttachmentSumOrderByAggregateInput
+  }
+
+  export type ShippingAttachmentScalarWhereWithAggregatesInput = {
+    AND?: ShippingAttachmentScalarWhereWithAggregatesInput | ShippingAttachmentScalarWhereWithAggregatesInput[]
+    OR?: ShippingAttachmentScalarWhereWithAggregatesInput[]
+    NOT?: ShippingAttachmentScalarWhereWithAggregatesInput | ShippingAttachmentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ShippingAttachment"> | string
+    recordId?: StringWithAggregatesFilter<"ShippingAttachment"> | string
+    fileName?: StringWithAggregatesFilter<"ShippingAttachment"> | string
+    fileUrl?: StringWithAggregatesFilter<"ShippingAttachment"> | string
+    pathname?: StringWithAggregatesFilter<"ShippingAttachment"> | string
+    fileSize?: IntNullableWithAggregatesFilter<"ShippingAttachment"> | number | null
+    mimeType?: StringNullableWithAggregatesFilter<"ShippingAttachment"> | string | null
+    description?: StringWithAggregatesFilter<"ShippingAttachment"> | string
+    uploadedById?: StringNullableWithAggregatesFilter<"ShippingAttachment"> | string | null
+    uploadedByName?: StringWithAggregatesFilter<"ShippingAttachment"> | string
+    uploadedAt?: DateTimeWithAggregatesFilter<"ShippingAttachment"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -121074,6 +122245,104 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ShippingAttachmentCreateInput = {
+    id?: string
+    recordId: string
+    fileName: string
+    fileUrl: string
+    pathname: string
+    fileSize?: number | null
+    mimeType?: string | null
+    description?: string
+    uploadedById?: string | null
+    uploadedByName?: string
+    uploadedAt?: Date | string
+  }
+
+  export type ShippingAttachmentUncheckedCreateInput = {
+    id?: string
+    recordId: string
+    fileName: string
+    fileUrl: string
+    pathname: string
+    fileSize?: number | null
+    mimeType?: string | null
+    description?: string
+    uploadedById?: string | null
+    uploadedByName?: string
+    uploadedAt?: Date | string
+  }
+
+  export type ShippingAttachmentUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recordId?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    fileUrl?: StringFieldUpdateOperationsInput | string
+    pathname?: StringFieldUpdateOperationsInput | string
+    fileSize?: NullableIntFieldUpdateOperationsInput | number | null
+    mimeType?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByName?: StringFieldUpdateOperationsInput | string
+    uploadedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingAttachmentUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recordId?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    fileUrl?: StringFieldUpdateOperationsInput | string
+    pathname?: StringFieldUpdateOperationsInput | string
+    fileSize?: NullableIntFieldUpdateOperationsInput | number | null
+    mimeType?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByName?: StringFieldUpdateOperationsInput | string
+    uploadedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingAttachmentCreateManyInput = {
+    id?: string
+    recordId: string
+    fileName: string
+    fileUrl: string
+    pathname: string
+    fileSize?: number | null
+    mimeType?: string | null
+    description?: string
+    uploadedById?: string | null
+    uploadedByName?: string
+    uploadedAt?: Date | string
+  }
+
+  export type ShippingAttachmentUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recordId?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    fileUrl?: StringFieldUpdateOperationsInput | string
+    pathname?: StringFieldUpdateOperationsInput | string
+    fileSize?: NullableIntFieldUpdateOperationsInput | number | null
+    mimeType?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByName?: StringFieldUpdateOperationsInput | string
+    uploadedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingAttachmentUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recordId?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    fileUrl?: StringFieldUpdateOperationsInput | string
+    pathname?: StringFieldUpdateOperationsInput | string
+    fileSize?: NullableIntFieldUpdateOperationsInput | number | null
+    mimeType?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByName?: StringFieldUpdateOperationsInput | string
+    uploadedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -127036,6 +128305,56 @@ export namespace Prisma {
     userName?: SortOrder
     note?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type ShippingAttachmentCountOrderByAggregateInput = {
+    id?: SortOrder
+    recordId?: SortOrder
+    fileName?: SortOrder
+    fileUrl?: SortOrder
+    pathname?: SortOrder
+    fileSize?: SortOrder
+    mimeType?: SortOrder
+    description?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByName?: SortOrder
+    uploadedAt?: SortOrder
+  }
+
+  export type ShippingAttachmentAvgOrderByAggregateInput = {
+    fileSize?: SortOrder
+  }
+
+  export type ShippingAttachmentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    recordId?: SortOrder
+    fileName?: SortOrder
+    fileUrl?: SortOrder
+    pathname?: SortOrder
+    fileSize?: SortOrder
+    mimeType?: SortOrder
+    description?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByName?: SortOrder
+    uploadedAt?: SortOrder
+  }
+
+  export type ShippingAttachmentMinOrderByAggregateInput = {
+    id?: SortOrder
+    recordId?: SortOrder
+    fileName?: SortOrder
+    fileUrl?: SortOrder
+    pathname?: SortOrder
+    fileSize?: SortOrder
+    mimeType?: SortOrder
+    description?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByName?: SortOrder
+    uploadedAt?: SortOrder
+  }
+
+  export type ShippingAttachmentSumOrderByAggregateInput = {
+    fileSize?: SortOrder
   }
 
   export type FormCreateNestedManyWithoutCreatedByInput = {
@@ -172138,6 +173457,10 @@ export namespace Prisma {
      * @deprecated Use ShippingEventDefaultArgs instead
      */
     export type ShippingEventArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ShippingEventDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ShippingAttachmentDefaultArgs instead
+     */
+    export type ShippingAttachmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ShippingAttachmentDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

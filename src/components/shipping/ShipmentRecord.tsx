@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, FileDown } from "lucide-react";
 import { Field, INPUT, Problems, ReadValue } from "@/components/work-orders/WorkOrderParts";
 import { ChangeLog, DuplicateWarning, Flags, StatusBadge, type ShipEventRow } from "@/components/shipping/ShippingParts";
+import { ShipmentAttachments } from "@/components/shipping/ShipmentAttachments";
 import { ShipmentFields } from "@/components/shipping/ShipmentFields";
 import { formatDay, formatMoment } from "@/lib/quality";
-import { DOCUMENT_CHECKS, PO_STATUSES, SHIP_FIELDS, TRANSPORT_TYPES, VEHICLE_CHECKS, diffFields, formValues, formatTemperature, submitProblems, type DuplicateRow, type FormValues, type ShipProblem } from "@/lib/shipping";
+import { DOCUMENT_CHECKS, PO_STATUSES, SHIP_FIELDS, TRANSPORT_TYPES, VEHICLE_CHECKS, diffFields, formValues, formatTemperature, attentionReasons, submitProblems, type DuplicateRow, type FormValues, type ShipAttachmentRow, type ShipProblem } from "@/lib/shipping";
 
 const text = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -26,7 +27,18 @@ export interface ShipmentRecordProps {
   onVoid: (reason: string) => void;
   /** For tests: which panel starts open. */
   initialPanel?: "correct" | "void" | null;
+  /** The shipment's photos and PDFs. When given, the files section is shown. */
+  attachments?: ShipAttachmentRow[];
+  /** Whether the person looking may add or remove files now (an admin on a submitted shipment; nobody on a void one). */
+  canChangeFiles?: boolean;
+  fileBusy?: boolean;
+  onUpload?: (file: File, description: string) => void;
+  onRemoveAttachment?: (attachmentId: string) => void;
+  /** Downloads the shipment as a PDF. The button is shown when this is given and the shipment is not a draft. */
+  onDownloadPdf?: () => void;
+  pdfBusy?: boolean;
 }
+const nothing = () => {};
 
 function CheckList({ title, name, items, record }: { title: string; name: string; items: readonly { field: string; label: string }[]; record: Record<string, unknown> }) {
   return (
@@ -54,6 +66,7 @@ export function ShipmentRecord(p: ShipmentRecordProps) {
   const changed = diffFields(formValues(r), draft, SHIP_FIELDS).length;
   const missing = panel === "correct" ? submitProblems(draft, p.today) : [];
   const row = { uncheckedCount: Number(r.uncheckedCount ?? 0), poStatus: (r.poStatus as string | null) ?? null, temperatureOutOfRange: r.temperatureOutOfRange === true };
+  const reasons = status === "draft" ? [] : attentionReasons({ ...row, temperatureF: r.temperatureF, temperatureLimitF: r.temperatureLimitF });
 
   return (
     <div className="space-y-4" data-record="shipment">
@@ -61,7 +74,14 @@ export function ShipmentRecord(p: ShipmentRecordProps) {
         <h1 className="text-xl font-bold font-mono text-gray-900">{text(r.reference) || "Draft"}</h1>
         <StatusBadge status={status} />
         <Flags row={row} />
+        {p.onDownloadPdf && status !== "draft" && (
+          <button type="button" data-download-pdf disabled={p.pdfBusy} onClick={p.onDownloadPdf}
+            className="ml-auto inline-flex items-center gap-1 text-sm px-3 min-h-[44px] rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 disabled:opacity-50">
+            <FileDown className="w-4 h-4" /> {p.pdfBusy ? "Preparing the PDF…" : "Download PDF"}
+          </button>
+        )}
       </div>
+      {reasons.length > 0 && <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2" data-attention>Needs attention: {reasons.join("; ")}.</p>}
       {status === "void" && (
         <div className="bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700" data-banner="void">
           <b>VOID</b> on {formatMoment(text(r.voidedAt))}. Reason: {text(r.voidReason) || "—"}. It is kept for the record and is read-only.
@@ -138,6 +158,13 @@ export function ShipmentRecord(p: ShipmentRecordProps) {
             </button>
           </section>
         </div>
+      )}
+
+      {p.attachments && (
+        <ShipmentAttachments
+          recordId={text(r.id)} attachments={p.attachments} canAdd={!!p.canChangeFiles} busy={p.fileBusy} onUpload={p.onUpload ?? nothing} onRemove={p.onRemoveAttachment ?? nothing}
+          lockedNote={status === "void" ? "This shipment is void: files can no longer be added or removed." : "This shipment is submitted and locked: only an admin can add or remove files."}
+        />
       )}
 
       <ChangeLog events={p.events} />

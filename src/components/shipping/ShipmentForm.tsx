@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Problems } from "@/components/work-orders/WorkOrderParts";
 import { DuplicateWarning, StatusBadge } from "@/components/shipping/ShippingParts";
+import { ShipmentAttachments } from "@/components/shipping/ShipmentAttachments";
 import { ShipmentFields } from "@/components/shipping/ShipmentFields";
 import { formatMoment } from "@/lib/quality";
-import { submitProblems, type DuplicateRow, type FormValues, type ShipProblem } from "@/lib/shipping";
+import { submitProblems, type DuplicateRow, type FormValues, type ShipAttachmentRow, type ShipProblem } from "@/lib/shipping";
 
 export interface ShipmentFormProps {
   values: FormValues;
@@ -28,7 +29,15 @@ export interface ShipmentFormProps {
   onDiscard: () => void;
   /** For tests: the "Discard?" confirmation starts open. */
   initialConfirmDiscard?: boolean;
+  /** The draft's id. With it the photos section is shown: files can be attached before submitting. */
+  recordId?: string;
+  attachments?: ShipAttachmentRow[];
+  canChangeFiles?: boolean;
+  fileBusy?: boolean;
+  onUpload?: (file: File, description: string) => void;
+  onRemoveAttachment?: (attachmentId: string) => void;
 }
+const nothing = () => {};
 
 /** A shipment while it is a draft: the fields (saved as you go), what is still missing, Submit and Discard. */
 export function ShipmentForm(p: ShipmentFormProps) {
@@ -46,6 +55,9 @@ export function ShipmentForm(p: ShipmentFormProps) {
       <Problems error={p.error} problems={p.problems} />
 
       <ShipmentFields values={p.values} onChange={p.onChange} carriers={p.carriers} customers={p.customers} today={p.today} />
+      {p.recordId && (
+        <ShipmentAttachments recordId={p.recordId} attachments={p.attachments ?? []} canAdd={!!p.canChangeFiles} busy={p.fileBusy} onUpload={p.onUpload ?? nothing} onRemove={p.onRemoveAttachment ?? nothing} />
+      )}
 
       {missing.length > 0 && (
         <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-sm text-amber-900" data-missing={missing.length}>
@@ -62,7 +74,7 @@ export function ShipmentForm(p: ShipmentFormProps) {
         )}
         {p.canDiscard && confirm && (
           <span className="inline-flex flex-wrap items-center gap-3 text-sm md:ml-auto" data-confirm-discard>
-            Discard this draft? It is deleted and cannot be brought back.
+            Discard this draft? It is deleted{(p.attachments?.length ?? 0) > 0 ? `, with its ${p.attachments!.length === 1 ? "file" : `${p.attachments!.length} files`},` : ""} and cannot be brought back.
             <button type="button" disabled={p.busy} className="font-semibold text-red-700 underline min-h-[44px]" onClick={p.onDiscard}>Yes, discard</button>
             <button type="button" className="underline text-gray-600 min-h-[44px]" onClick={() => setConfirm(false)}>Keep</button>
           </span>

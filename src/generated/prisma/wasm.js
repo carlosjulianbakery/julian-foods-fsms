@@ -1486,6 +1486,20 @@ exports.Prisma.ShippingEventScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.ShippingAttachmentScalarFieldEnum = {
+  id: 'id',
+  recordId: 'recordId',
+  fileName: 'fileName',
+  fileUrl: 'fileUrl',
+  pathname: 'pathname',
+  fileSize: 'fileSize',
+  mimeType: 'mimeType',
+  description: 'description',
+  uploadedById: 'uploadedById',
+  uploadedByName: 'uploadedByName',
+  uploadedAt: 'uploadedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1690,7 +1704,8 @@ exports.Prisma.ModelName = {
   WorkOrderEquipmentList: 'WorkOrderEquipmentList',
   ShippingCarrier: 'ShippingCarrier',
   ShippingRecord: 'ShippingRecord',
-  ShippingEvent: 'ShippingEvent'
+  ShippingEvent: 'ShippingEvent',
+  ShippingAttachment: 'ShippingAttachment'
 };
 
 /**

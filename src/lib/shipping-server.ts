@@ -7,19 +7,22 @@
  * that only an admin changes it, with a reason, and every change is in its change log. Nothing submitted
  * is ever deleted; a draft that is discarded is.
  */
+import { del } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import type { Prisma } from "@/generated/prisma";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getPacificToday } from "@/lib/pacific-time";
-import { formatReference, isDate } from "@/lib/quality";
+import { ATTACHMENT_MAX_BYTES, formatReference, isDate } from "@/lib/quality";
 import { QUALITY_NEXT_NUMBER_SQL } from "@/lib/quality-sql";
 import {
   DERIVED_FIELDS, FROZEN_MAX_F, LIST_DEFAULT_DAYS, LIST_PAGE_SIZE, OTHER_CARRIER, REFRIGERATED_MAX_F, SHIP_FIELDS, SHIP_REFERENCE_KIND, SHIP_STATUSES, TEMPERATURE_UNIT, customerSuggestions, defaultFrom,
-  derive, diffFields, matchKey, matchesShipFilters, parseShipFields, shippingCan, submitProblems,
-  type Change, type DuplicateRow, type FieldValue, type ShipEventAction, type ShipFilters, type ShipProblem, type ShipmentRow, type Viewer,
+  CHECK_FIELDS, derive, diffFields, matchKey, matchesShipFilters, parseShipFields, shipAttachmentFolder, shipAttachmentPathname, shipAttachmentProblem, shippingCan, submitProblems,
+  type Change, type DuplicateRow, type FieldValue, type ShipAttachmentInput, type ShipAttachmentRow, type ShipEventAction, type ShipFilters, type ShipProblem, type ShipmentRow, type Viewer,
 } from "@/lib/shipping";
+import { shipExportFileName, shipmentsCsv, type ShipExportRow } from "@/lib/shipping-export";
+import { buildShipmentPdfHtml } from "@/lib/shipping-pdf";
 
 export type Tx = Prisma.TransactionClient;
 export interface Actor extends Viewer { id: string; name: string; role: string }
@@ -57,6 +60,20 @@ export async function shippingRoute<T>(fn: (actor: Actor) => Promise<T>, okStatu
     console.error("[shipping]", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "Could not save. Nothing was changed." }, { status: 500 });
   }
+}
+
+/** For routes that do not answer JSON (a file, a CSV): the person signed in, or the 401 / 403 answer to return. */
+export async function shippingViewer(): Promise<{ actor: Actor; response?: undefined } | { actor?: undefined; response: NextResponse }> {
+  const session = await getServerSession(authOptions);
+  if (!session) return { response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+  const actor = await shippingActor(session);
+  return actor && shippingCan.use(actor) ? { actor } : { response: NextResponse.json({ error: "Forbidden — your account is not active" }, { status: 403 }) };
+}
+/** Turns an expected refusal into its JSON answer, for the routes that do not go through shippingRoute. */
+export function refusalResponse(e: unknown, fallback: string): NextResponse {
+  if (e instanceof ShippingError) return NextResponse.json({ error: e.message, ...e.extra }, { status: e.status });
+  console.error("[shipping]", e instanceof Error ? e.message : e);
+  return NextResponse.json({ error: fallback }, { status: 500 });
 }
 
 const write = <T,>(fn: (tx: Tx) => Promise<T>): Promise<T> => prisma.$transaction(fn);
@@ -133,7 +150,9 @@ export function createDraft(actor: Actor) {
     const now = new Date();
     const fresh = { dateShipped: toDate(getPacificToday()), employeeName: actor.name, createdAt: now, updatedAt: now, updatedById: actor.id };
     const mine = await tx.shippingRecord.findMany({ where: { status: "draft", createdById: actor.id } });
-    const untouched = mine.filter((r) => r.updatedAt.getTime() === r.createdAt.getTime()).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
+    // A photo does not change the draft's version, so a draft with files on it is looked at separately: it is not empty
+    const withFiles = new Set(mine.length ? (await tx.shippingAttachment.findMany({ where: { recordId: { in: mine.map((r) => r.id) } } })).map((a) => a.recordId) : []);
+    const untouched = mine.filter((r) => r.updatedAt.getTime() === r.createdAt.getTime() && !withFiles.has(r.id)).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
     if (untouched) {
       await tx.shippingRecord.updateMany({ where: { id: untouched.id }, data: fresh });
       return { id: untouched.id, reopened: true };
@@ -165,16 +184,27 @@ export function saveDraft(actor: Actor, id: string, body: Record<string, unknown
   });
 }
 
-/** Discards a draft: the row and its log lines are really deleted. Its creator or an admin; never a submitted shipment. */
-export function discardDraft(actor: Actor, id: string) {
-  return write(async (tx) => {
+/**
+ * Discards a draft: the row, its log lines and its attachment rows are really deleted, and then its stored
+ * files. Its creator or an admin; never a submitted shipment. If the store cannot delete a file the
+ * discard still stands, and the answer says which files were left behind.
+ */
+export async function discardDraft(actor: Actor, id: string) {
+  const files = await write(async (tx) => {
     const current = await load(tx, actor, id);
     if (current.status !== "draft") throw refuse(409, "Only a draft can be discarded. A submitted shipment is kept; an admin can void it.", { code: "locked" });
     if (!shippingCan.discardDraft(actor, current)) throw refuse(403, "Only the person who started this draft, or an admin, can discard it.");
+    const attached = await tx.shippingAttachment.findMany({ where: { recordId: id } });
+    if (attached.length) await tx.shippingAttachment.deleteMany({ where: { recordId: id } });
     await tx.shippingEvent.deleteMany({ where: { recordId: id } });
     await tx.shippingRecord.delete({ where: { id } });
-    return { discarded: true };
+    return attached;
   });
+  const filesRemaining: string[] = [];
+  for (const f of files) {
+    try { await del(f.fileUrl); } catch (e) { filesRemaining.push(f.pathname); console.error("[shipping] could not delete the stored file:", f.pathname, e instanceof Error ? e.message : e); }
+  }
+  return { discarded: true, filesDeleted: files.length - filesRemaining.length, filesRemaining };
 }
 
 // ── Submit, correct, void ───────────────────────────────────────────────────────
@@ -273,6 +303,8 @@ export async function getShipment(viewer: Actor, id: string) {
     record: serialize(row),
     events: events.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).map((e) => ({ id: e.id, action: e.action, userName: e.userName, createdAt: e.createdAt.toISOString(), changes: e.changes as unknown as Change[], note: e.note })),
     duplicates: await findDuplicates(viewer, row.invoiceNumber, id),
+    attachments: await listAttachments(prisma, viewer, row),
+    canChangeFiles: shippingCan.changeAttachments(viewer, row), canPdf: shippingCan.pdf(viewer, row),
     can: {
       edit: draft && shippingCan.editDraft(viewer), submit: draft && shippingCan.submit(viewer), discard: draft && shippingCan.discardDraft(viewer, row),
       correct: row.status === "submitted" && shippingCan.correct(viewer), void: row.status === "submitted" && shippingCan.void(viewer),
@@ -290,27 +322,39 @@ const toRow = (viewer: Viewer, r: Rec): ShipmentRow => ({
 });
 
 /**
- * The log. Everything is filtered here, on the server: submitted and void shipments by the date shipped
- * (the last 90 days unless a range is given), newest first, a page at a time; drafts, which are few and
- * may be old, are returned whole, oldest first, unless the status filter leaves them out.
+ * The ONE selection behind the list and the CSV export, so both always show the same shipments: the
+ * status and the date range go into the query; search, carrier and "needs attention" are applied to what
+ * comes back. `matching` = submitted and void shipments, newest first; `drafts` = the drafts, oldest first.
  */
-export async function listShipments(viewer: Actor, filters: ShipFilters) {
+async function selectShipments(viewer: Actor, filters: ShipFilters) {
   const today = getPacificToday();
   const from = filters.from ?? defaultFrom(today);
   const to = filters.to ?? null;
   const wanted = filters.status ? [filters.status] : ["draft", "submitted", "void"];
   const kept = wanted.filter((s) => s !== "draft");
-  const [filed, drafts] = await Promise.all([
+  const [filed, open] = await Promise.all([
     kept.length ? prisma.shippingRecord.findMany({ where: { status: { in: kept }, dateShipped: { gte: toDate(from), ...(to ? { lte: toDate(to) } : {}) } } }) : Promise.resolve([] as Rec[]),
     wanted.includes("draft") && shippingCan.viewAll(viewer) ? prisma.shippingRecord.findMany({ where: { status: "draft" } }) : Promise.resolve([] as Rec[]),
   ]);
+  const byId = new Map([...filed, ...open].map((r) => [r.id, r]));
   const matching = filed.map((r) => toRow(viewer, r)).filter((r) => matchesShipFilters(r, filters))
     .sort((a, b) => (b.dateShipped ?? "").localeCompare(a.dateShipped ?? "") || (b.submittedAt ?? "").localeCompare(a.submittedAt ?? "") || (b.reference ?? "").localeCompare(a.reference ?? ""));
+  const drafts = open.map((r) => toRow(viewer, r)).filter((r) => matchesShipFilters(r, filters)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return { today, from, to, matching, drafts, byId };
+}
+
+/**
+ * The log. Everything is filtered here, on the server: submitted and void shipments by the date shipped
+ * (the last 90 days unless a range is given), newest first, a page at a time; drafts, which are few and
+ * may be old, are returned whole, oldest first, unless the status filter leaves them out.
+ */
+export async function listShipments(viewer: Actor, filters: ShipFilters) {
+  const { today, from, to, matching, drafts } = await selectShipments(viewer, filters);
   const pages = Math.max(1, Math.ceil(matching.length / LIST_PAGE_SIZE));
   const page = Math.min(Math.max(1, filters.page ?? 1), pages);
   return {
     records: matching.slice((page - 1) * LIST_PAGE_SIZE, page * LIST_PAGE_SIZE), total: matching.length, page, pages, pageSize: LIST_PAGE_SIZE,
-    drafts: drafts.map((r) => toRow(viewer, r)).filter((r) => matchesShipFilters(r, filters)).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+    drafts,
     range: { from, to, defaultDays: LIST_DEFAULT_DAYS, isDefault: !filters.from && !filters.to },
     today, now: new Date().toISOString(), viewer: { id: viewer.id, name: viewer.name, canEditCarriers: shippingCan.editCarriers(viewer) },
   };
@@ -386,4 +430,133 @@ export function updateCarrier(actor: Actor, id: string, body: { name?: unknown; 
     await tx.shippingCarrier.update({ where: { id }, data: { ...data, updatedById: actor.id, updatedAt: new Date() } });
     return { changed: Object.keys(data).length };
   });
+}
+
+// ── Attachments: photos and PDFs of a shipment ──────────────────────────────────
+// Files live in the private Blob store, under shipping/<record id>/, and are only ever reached through the
+// download route, which checks who is asking. Adding and removing each write a line in the change log.
+// A file does not change the shipment's version: a photo taken while someone types never causes a conflict.
+
+type Attachment = NonNullable<Awaited<ReturnType<Tx["shippingAttachment"]["findUnique"]>>>;
+
+async function listAttachments(tx: Tx, viewer: Viewer, rec: Rec): Promise<ShipAttachmentRow[]> {
+  const rows = await tx.shippingAttachment.findMany({ where: { recordId: rec.id } });
+  const canRemove = shippingCan.changeAttachments(viewer, rec);
+  // The storage address is never sent to the browser
+  return rows.sort((a, b) => a.uploadedAt.getTime() - b.uploadedAt.getTime()).map((a) => ({
+    id: a.id, fileName: a.fileName, fileSize: a.fileSize, mimeType: a.mimeType, description: a.description, uploadedAt: a.uploadedAt.toISOString(), uploadedByName: a.uploadedByName, canRemove,
+  }));
+}
+
+const lockedFiles = (rec: Rec) =>
+  refuse(403, rec.status === "void" ? "This shipment is void: files can no longer be added or removed." : "This shipment is submitted and locked: only an admin can add or remove files.", { code: "locked" });
+
+/** The checks shared by the token step and the recording step: the person may add a file now, and the file is acceptable. */
+async function mayAttach(tx: Tx, actor: Actor, recordId: string, input: ShipAttachmentInput | null): Promise<Rec> {
+  const rec = await load(tx, actor, recordId);
+  if (!shippingCan.changeAttachments(actor, rec)) throw lockedFiles(rec);
+  const problem = shipAttachmentProblem(input ?? {}, await tx.shippingAttachment.count({ where: { recordId } }));
+  if (problem) throw refuse(400, problem);
+  return rec;
+}
+
+/**
+ * First check, before the browser is given a short-lived upload token: the person may add a file to this
+ * shipment now, the type and size are allowed, the limit is not reached, and the file is going into that
+ * shipment's own folder. Returns the limits the token itself enforces.
+ */
+export function attachmentTokenOptions(actor: Actor, recordId: string, pathname: string, clientPayload: string | null) {
+  let input: ShipAttachmentInput | null = null;
+  try { input = clientPayload ? JSON.parse(clientPayload) : null; } catch { input = null; }
+  if (!input) throw refuse(400, "Missing upload details.");
+  return write(async (tx) => {
+    await mayAttach(tx, actor, recordId, input);
+    if (!pathname.startsWith(shipAttachmentFolder(recordId))) throw refuse(400, "The file is not being stored with its shipment.");
+    return { allowedContentTypes: [input!.mimeType as string], maximumSizeInBytes: ATTACHMENT_MAX_BYTES, addRandomSuffix: true };
+  });
+}
+
+/** Second check, when the uploaded file is recorded on its shipment. Writes the "file added" line of the change log with it. */
+export function addAttachment(actor: Actor, recordId: string, body: (ShipAttachmentInput & { fileUrl?: unknown }) | null) {
+  return write(async (tx) => {
+    const rec = await mayAttach(tx, actor, recordId, body);
+    const pathname = shipAttachmentPathname(body!.fileUrl, rec.id);
+    if (!pathname) throw refuse(400, "That file was not uploaded for this shipment.");
+    const fileUrl = body!.fileUrl as string;
+    if (await tx.shippingAttachment.findUnique({ where: { fileUrl } })) throw refuse(409, "That file is already attached.");
+    const description = typeof body!.description === "string" ? body!.description.trim() : "";
+    const row = await tx.shippingAttachment.create({
+      data: { recordId: rec.id, fileName: (body!.fileName as string).trim(), fileUrl, pathname, fileSize: body!.fileSize as number, mimeType: body!.mimeType as string, description, uploadedById: actor.id, uploadedByName: actor.name, uploadedAt: new Date() },
+    });
+    await recordEvent(tx, rec, "attachment_added", actor, [{ field: "attachment", from: null, to: row.fileName }], `${description}${rec.status === "submitted" ? `${description ? " " : ""}(added by an admin after the shipment was submitted)` : ""}` || null);
+    return { id: row.id };
+  });
+}
+
+/**
+ * Removes a file: anyone while the shipment is a draft, only an admin once it is submitted, nobody once
+ * it is void. The row is deleted with a line in the change log, and then the stored file itself is deleted.
+ */
+export async function removeAttachment(actor: Actor, recordId: string, attachmentId: string) {
+  const removed = await write(async (tx) => {
+    const rec = await load(tx, actor, recordId);
+    const row = await tx.shippingAttachment.findUnique({ where: { id: attachmentId } });
+    if (!row || row.recordId !== rec.id) throw refuse(404, "File not found.");
+    if (!shippingCan.changeAttachments(actor, rec)) throw lockedFiles(rec);
+    await tx.shippingAttachment.delete({ where: { id: row.id } });
+    await recordEvent(tx, rec, "attachment_removed", actor, [{ field: "attachment", from: row.fileName, to: null }], rec.status === "submitted" ? "(removed by an admin after the shipment was submitted)" : null);
+    return row;
+  });
+  // The stored file goes too. If the store cannot be reached the removal still stands; the failure is logged and reported.
+  let fileDeleted = true;
+  try { await del(removed.fileUrl); } catch (e) { fileDeleted = false; console.error("[shipping] could not delete the stored file:", removed.pathname, e instanceof Error ? e.message : e); }
+  return { removed: removed.fileName, fileDeleted, ...(fileDeleted ? {} : { fileRemaining: removed.pathname }) };
+}
+
+/** The stored file of an attachment, for the download route. 404 unless the shipment exists and the file is its own. */
+export async function attachmentFile(viewer: Actor, recordId: string, attachmentId: string): Promise<Pick<Attachment, "fileUrl" | "fileName" | "mimeType">> {
+  const rec = await load(prisma, viewer, recordId);
+  const row = await prisma.shippingAttachment.findUnique({ where: { id: attachmentId } });
+  if (!row || row.recordId !== rec.id) throw refuse(404, "File not found.");
+  return { fileUrl: row.fileUrl, fileName: row.fileName, mimeType: row.mimeType };
+}
+
+// ── PDF and CSV ─────────────────────────────────────────────────────────────────
+
+/** The page layout of one shipment's PDF and its file name. The browser turns the layout into the PDF file. A draft has no PDF. */
+export async function shipmentPdf(viewer: Actor, id: string): Promise<{ html: string; filename: string }> {
+  const row = await load(prisma, viewer, id);
+  if (!shippingCan.pdf(viewer, row)) throw refuse(409, "A draft has no PDF. Submit the shipment first.", { code: "draft" });
+  const [events, attachments, voider] = await Promise.all([
+    prisma.shippingEvent.findMany({ where: { recordId: id } }), prisma.shippingAttachment.findMany({ where: { recordId: id } }),
+    row.voidedById ? prisma.user.findUnique({ where: { id: row.voidedById }, select: { id: true, name: true } }) : Promise.resolve(null),
+  ]);
+  const html = buildShipmentPdfHtml({
+    record: serialize(row), names: voider ? { [voider.id]: voider.name } : {},
+    attachments: attachments.sort((a, b) => a.uploadedAt.getTime() - b.uploadedAt.getTime()).map((a) => ({ fileName: a.fileName, fileSize: a.fileSize, mimeType: a.mimeType, description: a.description, uploadedAt: a.uploadedAt.toISOString(), uploadedByName: a.uploadedByName })),
+    events: events.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).map((e) => ({ action: e.action, userName: e.userName, createdAt: e.createdAt.toISOString(), changes: e.changes as unknown as Change[], note: e.note })),
+    generatedAt: new Date().toISOString(), generatedBy: viewer.name,
+  });
+  return { html, filename: `${row.reference}.pdf` };
+}
+
+/**
+ * The CSV of the log: the same selection as the list (same function, same filters, applied here on the
+ * server), every page of it. Drafts are left out unless the status filter asks for drafts.
+ */
+export async function shipmentExport(viewer: Actor, filters: ShipFilters): Promise<{ csv: string; filename: string }> {
+  if (!shippingCan.exportCsv(viewer)) throw refuse(403, "Forbidden");
+  const { today, matching, drafts, byId } = await selectShipments(viewer, filters);
+  const rows = [...matching, ...(filters.status === "draft" ? drafts : [])].map((r) => byId.get(r.id)!);
+  const files = rows.length ? await prisma.shippingAttachment.findMany({ where: { recordId: { in: rows.map((r) => r.id) } }, select: { recordId: true } }) : [];
+  const counts = new Map<string, number>();
+  for (const f of files) counts.set(f.recordId, (counts.get(f.recordId) ?? 0) + 1);
+  const out: ShipExportRow[] = rows.map((r) => ({
+    reference: r.reference, status: r.status, dateShipped: day(r.dateShipped), carrierName: r.carrierName, customerName: r.customerName, invoiceNumber: r.invoiceNumber, customerPo: r.customerPo, employeeName: r.employeeName,
+    transportType: r.transportType, temperatureF: r.temperatureF, temperatureLimitF: r.temperatureLimitF, temperatureOutOfRange: r.temperatureOutOfRange,
+    checks: Object.fromEntries(CHECK_FIELDS.map((f) => [f, (r as unknown as Record<string, unknown>)[f] === true])),
+    uncheckedCount: r.uncheckedCount, poStatus: r.poStatus, explanation: r.explanation, notes: r.notes, needsAttention: r.needsAttention, attachments: counts.get(r.id) ?? 0,
+    submittedByName: r.submittedByName, submittedAt: iso(r.submittedAt), correctedAt: iso(r.correctedAt), voidedAt: iso(r.voidedAt), voidReason: r.voidReason,
+  }));
+  return { csv: shipmentsCsv(out), filename: shipExportFileName(today) };
 }

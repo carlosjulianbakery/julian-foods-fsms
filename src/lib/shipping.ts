@@ -3,7 +3,7 @@
  * temperature limits, what a shipment needs before it can be submitted, the list filters and the change
  * log's wording. Nothing here touches the database. A shipment is a log entry: it has no task and no rule.
  */
-import { diffFields, formatDay, isIsoDay, type Change, type FieldValue } from "@/lib/quality";
+import { ATTACHMENT_MAX_BYTES, ATTACHMENT_TYPES, diffFields, formatDay, isIsoDay, type Change, type FieldValue } from "@/lib/quality";
 
 // ── Fixed lists (stored value → label) ──────────────────────────────────────────
 
@@ -82,7 +82,63 @@ export const shippingCan = {
   void: (v: Viewer) => isAdmin(v),
   /** Edit the carrier list: supervisors and admins. */
   editCarriers: (v: Viewer) => v.role === "SUPERVISOR" || v.role === "ADMIN",
+  /**
+   * Add or remove a photo or PDF. While the shipment is a draft: any user. Once it is submitted it is
+   * locked: only an admin. Once it is void: nobody, admins included.
+   */
+  changeAttachments: (v: Viewer, record: { status: string }) => (record.status === "draft" ? shippingCan.use(v) : record.status === "submitted" ? isAdmin(v) : false),
+  /** The PDF of a shipment: any user, once it is submitted (or void). A draft has no PDF. */
+  pdf: (v: Viewer, record: { status: string }) => shippingCan.use(v) && record.status !== "draft",
+  /** The CSV of the log: any user (they see every shipment anyway). */
+  exportCsv: (v: Viewer) => shippingCan.use(v),
 };
+
+// ── Attachments: photos and PDFs of a shipment ──────────────────────────────────
+
+/** At most this many files on one shipment. */
+export const SHIP_ATTACHMENT_MAX = 10;
+/** Where a shipment's files are stored. A recorded attachment must point inside its own shipment's folder. */
+export const shipAttachmentFolder = (recordId: string) => `shipping/${recordId}/`;
+export function shipAttachmentPathname(url: unknown, recordId: string): string | null {
+  if (typeof url !== "string") return null;
+  try {
+    const u = new URL(url);
+    const path = decodeURIComponent(u.pathname).replace(/^\//, "");
+    return u.protocol === "https:" && u.hostname.endsWith(".blob.vercel-storage.com") && path.startsWith(shipAttachmentFolder(recordId)) ? path : null;
+  } catch { return null; }
+}
+export interface ShipAttachmentInput { fileName?: unknown; fileSize?: unknown; mimeType?: unknown; description?: unknown }
+/**
+ * Why a file cannot be attached, in plain words; null when it can. Checked when the upload token is asked
+ * for and again when the attachment is recorded. `count` is how many files the shipment already has.
+ */
+export function shipAttachmentProblem(a: ShipAttachmentInput, count: number): string | null {
+  if (typeof a.fileName !== "string" || !a.fileName.trim()) return "The file has no name.";
+  if (a.fileName.length > 200) return "The file name is too long (200 characters at most).";
+  if (typeof a.mimeType !== "string" || !(a.mimeType in ATTACHMENT_TYPES)) return "That file type is not allowed. Use JPEG, PNG, WebP, HEIC or PDF.";
+  if (typeof a.fileSize !== "number" || !Number.isInteger(a.fileSize) || a.fileSize <= 0) return "The file is empty.";
+  if (a.fileSize > ATTACHMENT_MAX_BYTES) return "The file is too large (15 MB at most).";
+  if (a.description !== undefined && a.description !== null && (typeof a.description !== "string" || a.description.length > 500)) return "The description is too long (500 characters at most).";
+  if (count >= SHIP_ATTACHMENT_MAX) return `This shipment already has ${SHIP_ATTACHMENT_MAX} files, the most allowed. Remove one first.`;
+  return null;
+}
+export interface ShipAttachmentRow {
+  id: string; fileName: string; fileSize: number | null; mimeType: string | null; description: string; uploadedAt: string; uploadedByName: string;
+  /** Whether the person looking may remove it (decided on the server). */
+  canRemove: boolean;
+}
+/** Files are only ever reached through this route, which checks who is asking; no storage address is on the page. */
+export const shipAttachmentHref = (recordId: string, attachmentId: string, download = false) => `/api/shipping/${recordId}/attachments/${attachmentId}${download ? "?download=1" : ""}`;
+/** "Pictures taken and submitted" on the paper form: here it follows from the files attached. */
+export const picturesLabel = (count: number) => (count === 0 ? "Pictures: none attached" : `Pictures: ${count} attached`);
+/** Why a shipment needs attention, in words: for the record and the PDF. */
+export function attentionReasons(r: { uncheckedCount: number; poStatus: string | null; temperatureOutOfRange: boolean; temperatureF?: unknown; temperatureLimitF?: unknown }): string[] {
+  return [
+    ...(r.uncheckedCount > 0 ? [`${r.uncheckedCount} ${r.uncheckedCount === 1 ? "box is" : "boxes are"} not checked`] : []),
+    ...(r.temperatureOutOfRange ? [`Temperature out of range${r.temperatureF !== undefined && r.temperatureF !== null ? ` (${r.temperatureF}°F, limit ${r.temperatureLimitF}°F)` : ""}`] : []),
+    ...(r.poStatus === "partial" ? ["Partial PO shipped"] : []),
+  ];
+}
 
 // ── The fields ──────────────────────────────────────────────────────────────────
 
@@ -101,7 +157,7 @@ export const SHIP_LABELS: Record<string, string> = {
   dateShipped: "Date shipped", carrierId: "Carrier (from the list)", carrierName: "Freight carrier", customerName: "Customer name", invoiceNumber: "Customer invoice #", customerPo: "Customer PO #",
   employeeName: "Employee name", notes: "Notes", explanation: "Explanation", transportType: "Transport type", temperatureF: "Temperature", poStatus: "PO shipment status",
   temperatureLimitF: "Temperature limit used", temperatureOutOfRange: "Temperature out of range", uncheckedCount: "Boxes not ticked", needsAttention: "Needs attention",
-  status: "Status", reference: "Reference", voidReason: "Reason",
+  status: "Status", reference: "Reference", voidReason: "Reason", attachment: "File",
   ...Object.fromEntries([...VEHICLE_CHECKS, ...DOCUMENT_CHECKS].map((c) => [c.field, c.label])),
 };
 
@@ -271,8 +327,10 @@ export function draftAge(createdAt: string, now: string): string {
 
 // ── The change log ──────────────────────────────────────────────────────────────
 
-export type ShipEventAction = "created" | "draft_edited" | "submitted" | "corrected" | "voided";
-export const SHIP_ACTION_LABELS: Record<ShipEventAction, string> = { created: "Draft started", draft_edited: "Draft edited", submitted: "Submitted", corrected: "Corrected", voided: "Voided" };
+export type ShipEventAction = "created" | "draft_edited" | "submitted" | "corrected" | "voided" | "attachment_added" | "attachment_removed";
+export const SHIP_ACTION_LABELS: Record<ShipEventAction, string> = {
+  created: "Draft started", draft_edited: "Draft edited", submitted: "Submitted", corrected: "Corrected", voided: "Voided", attachment_added: "File added", attachment_removed: "File removed",
+};
 /** A change as the log shows it: "Temperature: 38°F → 43.5°F". */
 export function describeShipChange(c: Change): string {
   const show = (v: FieldValue): string => {

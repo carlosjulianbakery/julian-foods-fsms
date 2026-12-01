@@ -92,3 +92,27 @@ export const SHIPPING_TABLES_SQL: string[] = [
 )`,
   `CREATE INDEX IF NOT EXISTS shipping_events_record_idx ON shipping_events ("recordId", "createdAt")`,
 ];
+
+/**
+ * Phase 2: one new table for the photos and PDFs of a shipment. It only adds. Files themselves live in
+ * the private Blob store, under shipping/<record id>/; a row holds where, and who added it.
+ */
+export const SHIPPING_PHASE2_SQL: string[] = [
+  `CREATE TABLE IF NOT EXISTS shipping_attachments (
+  id               TEXT PRIMARY KEY,
+  "recordId"       TEXT NOT NULL,
+  "fileName"       TEXT NOT NULL,
+  "fileUrl"        TEXT NOT NULL,
+  pathname         TEXT NOT NULL,
+  "fileSize"       INTEGER,
+  "mimeType"       TEXT,
+  description      TEXT NOT NULL DEFAULT '',
+  "uploadedById"   TEXT,
+  "uploadedByName" TEXT NOT NULL DEFAULT '',
+  "uploadedAt"     TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT shipping_attachments_record_fkey   FOREIGN KEY ("recordId")     REFERENCES shipping_records(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT shipping_attachments_uploaded_fkey FOREIGN KEY ("uploadedById") REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+)`,
+  `CREATE INDEX IF NOT EXISTS shipping_attachments_record_idx ON shipping_attachments ("recordId", "uploadedAt")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS shipping_attachments_url_key ON shipping_attachments ("fileUrl")`,
+];

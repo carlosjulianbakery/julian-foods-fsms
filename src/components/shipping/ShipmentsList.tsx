@@ -5,6 +5,7 @@ import { DateInput } from "@/components/DateInput";
 import { Flags, StatusBadge } from "@/components/shipping/ShippingParts";
 import { formatDay, formatMomentDay } from "@/lib/quality";
 import { SHIP_STATUSES, draftAge, type ShipFilters, type ShipmentRow } from "@/lib/shipping";
+import { shipExportHref } from "@/lib/shipping-export";
 
 const INPUT = "input text-base md:text-sm min-h-[44px] block mt-0.5 w-full";
 
@@ -57,6 +58,8 @@ export function ShipmentsList({ data, filters: f, onFilters, carriers, onOpen, o
           <label className="inline-flex items-center gap-2 text-sm text-gray-700 min-h-[44px]">
             <input type="checkbox" className="w-5 h-5" checked={!!f.attention} onChange={(e) => onFilters({ attention: e.target.checked, page: 1 })} data-filter="attention" /> Needs attention
           </label>
+          {/* The file holds what these filters show, every page of it: the same filters are applied again on the server. Drafts are left out unless Status is Draft. */}
+          <a href={shipExportHref(f)} data-export="shipping" className="btn-secondary text-sm inline-flex items-center min-h-[44px]">Export CSV</a>
           <span className="text-xs text-gray-500 ml-auto" data-range>
             {data.range.isDefault ? `Shipped in the last ${data.range.defaultDays} days (since ${formatDay(data.range.from)}). Set the dates to see older shipments.` : `Shipped ${formatDay(data.range.from)} to ${data.range.to ? formatDay(data.range.to) : "today"}.`}
           </span>

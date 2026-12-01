@@ -295,7 +295,7 @@ describe("the log", () => {
     expect(text(html)).toContain("Shipped in the last 90 days (since 09/02/2026). Set the dates to see older shipments.");
     expect(text(render(data({ range: { from: "2026-01-01", to: "2026-03-31", defaultDays: 90, isDefault: false } })))).toContain("Shipped 01/01/2026 to 03/31/2026.");
     expect(text(html)).not.toMatch(/facility/i);
-    expect(html).not.toMatch(/export/i); // the CSV comes with Phase 2
+    expect(html).toContain('data-export="shipping"'); // the CSV export arrived with Phase 2
   });
 
   it("pages, and an empty result", () => {

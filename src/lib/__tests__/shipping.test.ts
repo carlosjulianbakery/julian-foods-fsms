@@ -228,7 +228,8 @@ describe("the database setup", () => {
       expect(modelColumns, model).toEqual(sqlColumns);
     }
     expect(schema).toMatch(/reference +String\? +@unique\(map: "shipping_records_reference_key"\)/);
-    expect(schema).not.toContain("ShippingAttachment");
+    // Phase 2 added the photo table as its own statements; the Phase 1 statements are as they were applied
+    expect(schema).toContain("model ShippingAttachment {");
   });
 });
 

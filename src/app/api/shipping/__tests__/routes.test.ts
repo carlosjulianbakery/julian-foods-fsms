@@ -49,7 +49,8 @@ const ctx = (id: string) => ({ params: { id } });
 const rec = (id: string) => table("shippingRecord").find((r) => r.id === id)!;
 const stamp = (id: string) => rec(id).updatedAt.toISOString();
 const events = (id: string) => table("shippingEvent").filter((e) => e.recordId === id);
-const state = () => JSON.stringify(db.tables);
+// Tables that hold nothing are left out: merely looking into an empty table is not a write
+const state = () => JSON.stringify(Object.fromEntries(Object.entries(db.tables).filter(([, rows]) => rows.length > 0)));
 
 const TICKED = Object.fromEntries(CHECK_FIELDS.map((f) => [f, true]));
 /** A shipment with nothing to explain: every box ticked, Room Temperature, full PO. */

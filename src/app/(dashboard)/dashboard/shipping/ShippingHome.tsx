@@ -54,7 +54,9 @@ export function ShippingHome() {
     setBusy(true); setError("");
     try {
       const res = await fetch(`/api/shipping/${id}`, { method: "DELETE" });
-      if (!res.ok) setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Could not discard the draft.");
+      const out = (await res.json().catch(() => ({}))) as { error?: string; filesRemaining?: string[] };
+      if (!res.ok) setError(out.error ?? "Could not discard the draft.");
+      else if (out.filesRemaining?.length) setError(`The draft was discarded, but ${out.filesRemaining.length === 1 ? "one stored file" : `${out.filesRemaining.length} stored files`} could not be deleted: ${out.filesRemaining.join(", ")}. Tell an admin.`);
       await load(filters);
       router.refresh();
     } catch { setError("Could not discard the draft. Check your connection."); }
