@@ -41,7 +41,7 @@ function inst(over: Partial<TaskInstance>): TaskInstance {
 const periodTask = (status = "UPCOMING") =>
   inst({ id: "monthly", ruleTitle: "Monthly Cleaning", dueDate: "2026-11-30", windowStart: "2026-11-01", status });
 
-/** Renders the dashboard and returns only the "Open this period" section's markup. */
+/** Renders the dashboard and returns only the "Open now" section's markup. */
 function periodSection(role: string, userId: string, windowInstances: TaskInstance[], instances: TaskInstance[] = []): string {
   const html = renderToStaticMarkup(
     <MyTasksClient
@@ -58,7 +58,7 @@ function periodSection(role: string, userId: string, windowInstances: TaskInstan
       facilitySyncInfo={[]}
     />,
   );
-  const start = html.indexOf("Open this period");
+  const start = html.indexOf("Open now");
   const end = html.indexOf("Task Schedule");
   return start === -1 ? "" : html.slice(start, end);
 }
@@ -67,7 +67,7 @@ function periodSection(role: string, userId: string, windowInstances: TaskInstan
 const MENU = 'aria-label="More options"';
 const count = (html: string, needle: string) => html.split(needle).length - 1;
 
-describe('"Open this period" card — Skip menu', () => {
+describe('"Open now" card — Skip menu', () => {
   it("admin sees the Skip menu on an open-period card (Everyone view: a non-admin owner's task)", () => {
     const html = periodSection("ADMIN", "user-ivan", [periodTask()]);
     expect(html).toContain("Monthly Cleaning");

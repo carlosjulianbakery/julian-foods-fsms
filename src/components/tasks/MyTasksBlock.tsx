@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma";
-import { getPacificToday, addDaysToDateStr } from "@/lib/pacific-time";
+import { getPacificToday, addDaysToDateStr, toPacificDateStr } from "@/lib/pacific-time";
 import { computeWindowStart, isInWindow, windowOverlapsRange } from "@/lib/window-tasks";
 import { doneTaskBelongsInRange, doneWindowCandidatesWhere } from "@/lib/calendar-window";
 import { sortTasks } from "@/lib/task-order";
@@ -69,7 +69,7 @@ export async function MyTasksBlock() {
       { status: "IN_PROGRESS", dueDate: { gt: new Date(today + "T23:59:59Z") }, rule: { windowMode: "NONE" } },
       // UPCOMING due today (regardless of window mode — will show as DUE_TODAY)
       { status: "UPCOMING", dueDate: { lte: new Date(today + "T23:59:59Z") } },
-      // UPCOMING future, non-window tasks only (window tasks go to "Open this period")
+      // UPCOMING future, non-window tasks only (window tasks go to "Open now")
       {
         status: "UPCOMING",
         dueDate: { gt: new Date(today + "T23:59:59Z"), lte: new Date(sevenDaysOut + "T23:59:59Z") },
@@ -144,7 +144,7 @@ export async function MyTasksBlock() {
       orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
     }),
     // Calendar only — done window tasks not due this week (green line, or their chip on the completion day).
-    // Never used for "Open this period".
+    // Never used for "Open now".
     prisma.ruleInstance.findMany({
       where: { AND: [calendarVisibilityFilter, doneWindowCandidatesWhere(calendarWeekStart, calendarWeekEnd)] },
       include: instanceInclude,
@@ -160,6 +160,8 @@ export async function MyTasksBlock() {
         recurrenceUnit: inst.rule.recurrenceUnit,
       },
       inst.dueDate.toISOString().slice(0, 10),
+      // Read only by the work order rules' mode: their window opens on the day the task was created
+      toPacificDateStr(inst.createdAt),
     );
   }
 
@@ -183,7 +185,7 @@ export async function MyTasksBlock() {
     ),
   );
 
-  // Progress for "Open this period" cards, for any form that registers a provider
+  // Progress for "Open now" cards, for any form that registers a provider
   const progressByInstanceId = await fetchTaskProgress(openWindowInstances, prisma);
 
   function serializeInst(inst: typeof instances[number]): TaskInstance {

@@ -16,7 +16,7 @@ import { QUALITY_NEXT_NUMBER_SQL } from "@/lib/quality-sql";
 import { completeRuleInstanceForSubmission } from "@/lib/task-completion";
 import { RANK_STEP } from "@/lib/task-order";
 import {
-  OTHER_EQUIPMENT, STEP2_FIELDS, WORK_ORDER_FORM_KEY, WO_ATTACHMENT_KINDS, WO_FACILITIES, WO_PRIORITIES, WO_RULE_TITLE, WO_STATUSES, completionProblems, defaultFacility, diffFields, dueDateFor,
+  OTHER_EQUIPMENT, STEP2_FIELDS, WORK_ORDER_FORM_KEY, WORK_ORDER_WINDOW_MODE, WO_ATTACHMENT_KINDS, WO_FACILITIES, WO_PRIORITIES, WO_RULE_TITLE, WO_STATUSES, completionProblems, defaultFacility, diffFields, dueDateFor,
   editNeedsReason, filterWorkOrders, isOpenStatus, isOverdue, parseRequest, parseRequestEdit, parseStep2, priorityDueDate, step2OrderProblems, taskHasRealHistory, taskStatusForDue, woAttachmentFolder,
   woAttachmentPathname, woAttachmentProblem, woNotificationKey, workOrderCan, workOrderTaskKey, workOrderTaskLabel,
   type Change, type FieldValue, type RequestEditState, type Viewer, type WoAttachmentInput, type WoEventAction, type WoProblem, type WorkOrderAttachmentRow, type WorkOrderFilters, type WorkOrderRow,
@@ -170,7 +170,7 @@ export async function ensureWorkOrderRule(tx: Tx, facilityName: string, actor: A
     data: {
       title: ruleTitle(facilityName), description: "Managed by the system: one task per maintenance work order, for the person it is assigned to. Change the work order to change its task.",
       facilityId: facility.id, ownerId, triggerType: "ONE_OFF", recurrenceUnit: null, recurrenceEvery: 1, recurrenceStart: new Date("2026-01-01T00:00:00Z"),
-      formKey: WORK_ORDER_FORM_KEY, windowMode: "NONE", isActive: true, sortOrder: lastRank + RANK_STEP,
+      formKey: WORK_ORDER_FORM_KEY, windowMode: WORK_ORDER_WINDOW_MODE, isActive: true, sortOrder: lastRank + RANK_STEP,
     },
     select: { id: true },
   });

@@ -7,6 +7,17 @@ export interface WindowRuleSpec {
 }
 
 /**
+ * The window of a task opens on the day the task itself was created and closes on its due date.
+ * Used only by the system-managed work order rules: every order has its own start, so the rule alone
+ * cannot say when the window opens. It is never a choice for an ordinary rule.
+ */
+export const WINDOW_MODE_FROM_CREATION = "FROM_CREATION";
+/** Window modes only a system-managed rule may have: refused by the Task Rules API for any rule made or edited by hand. */
+export const SYSTEM_ONLY_WINDOW_MODES: readonly string[] = [WINDOW_MODE_FROM_CREATION];
+/** How a window mode reads on the Task Rules page. */
+export const WINDOW_MODE_LABELS: Record<string, string> = { [WINDOW_MODE_FROM_CREATION]: "Open: from creation date" };
+
+/**
  * Returns the ISO date string (YYYY-MM-DD) when this instance's window opens,
  * or null if no window (windowMode=NONE) or unrecognised configuration.
  *
@@ -17,9 +28,20 @@ export interface WindowRuleSpec {
  *
  * DAYS_BEFORE n:
  *   - dueDate minus n calendar days
+ *
+ * FROM_CREATION (work order tasks only):
+ *   - the Pacific date the task was created (`createdDate`), when that is before the due date.
+ *     Created and due the same day (a High priority order), or no creation date given: no window.
+ *
+ * `createdDate` is read by FROM_CREATION alone. The other modes never look at it, so passing it changes
+ * nothing for them.
  */
-export function computeWindowStart(rule: WindowRuleSpec, dueDate: string): string | null {
+export function computeWindowStart(rule: WindowRuleSpec, dueDate: string, createdDate?: string | null): string | null {
   if (!rule.windowMode || rule.windowMode === "NONE") return null;
+
+  if (rule.windowMode === WINDOW_MODE_FROM_CREATION) {
+    return createdDate && createdDate < dueDate ? createdDate : null;
+  }
 
   if (rule.windowMode === "PERIOD_START") {
     const unit = rule.recurrenceUnit;

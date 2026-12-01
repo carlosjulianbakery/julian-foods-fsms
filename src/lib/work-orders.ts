@@ -17,6 +17,12 @@ export const WO_REPAIRED_BY: Record<string, string> = { internal: "Internal", ex
 export const OTHER_EQUIPMENT = "other";
 
 export const WORK_ORDER_FORM_KEY = "work_order";
+/**
+ * The window of a work order's task: open from the day the task is created (the day the order is opened)
+ * until its due date. So a Medium or Low order shows on the calendar and in the assignee's My Tasks from
+ * day one. A High order is created and due the same day: no window, exactly as before.
+ */
+export const WORK_ORDER_WINDOW_MODE = "FROM_CREATION";
 export const WO_RULE_TITLE = "Maintenance work order";
 export const isOpenStatus = (status: string) => status === "open" || status === "in_progress";
 

@@ -7,6 +7,7 @@ import { sortTasks } from "@/lib/task-order";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { toPacificDateStr } from "@/lib/pacific-time";
 import type { Prisma } from "@/generated/prisma";
 
 export async function GET(req: NextRequest) {
@@ -126,6 +127,8 @@ export async function GET(req: NextRequest) {
         recurrenceUnit: inst.rule.recurrenceUnit,
       },
       inst.dueDate.toISOString().slice(0, 10),
+      // Read only by the work order rules' mode: their window opens on the day the task was created
+      toPacificDateStr(inst.createdAt),
     );
 
   const instances = [

@@ -1090,11 +1090,11 @@ export function MyTasksClient({
 
         {/* Completed tasks are not listed here — the banner says when the day is done, and details are in the Task Schedule day panel. */}
 
-        {/* Open this period — window tasks whose window has opened but due date is future */}
+        {/* Open now — window tasks whose window has opened but due date is future */}
         {filteredWindowInstances.length > 0 && (
           <div className="mt-4">
             <div className="mb-2 px-1 flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wide text-gray-400">Open this period</span>
+              <span className="text-xs font-bold uppercase tracking-wide text-gray-400">Open now</span>
               <span className="text-[11px] text-gray-400">({filteredWindowInstances.length})</span>
             </div>
             <div className="space-y-3">

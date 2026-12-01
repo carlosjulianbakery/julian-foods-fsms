@@ -113,14 +113,14 @@ describe("completing a task removes its card at once", () => {
 });
 
 describe("everything else in the list stays", () => {
-  it("overdue from an earlier day, due today, in progress and 'Open this period' are all still shown", () => {
+  it("overdue from an earlier day, due today, in progress and 'Open now' are all still shown", () => {
     const overdue = inst("y-cleaning", "Daily Cleaning", 30, { dueDate: "2026-11-17", status: "OVERDUE", label: "yesterday-cleaning" });
     const started = { ...PREMIX, status: "IN_PROGRESS" };
     const monthly = inst("monthly", "Monthly Cleaning", 90, { dueDate: "2026-11-30", status: "UPCOMING", windowStart: "2026-11-01" });
     const { above } = dashboard([overdue, done(PREOP), started, CLEANING], { windowInstances: [monthly] });
 
-    expect(order(above, ["yesterday-cleaning", "PreMix Powder - Egg Chocolate", "Open this period", "Monthly Cleaning"]))
-      .toEqual(["yesterday-cleaning", "PreMix Powder - Egg Chocolate", "Open this period", "Monthly Cleaning"]);
+    expect(order(above, ["yesterday-cleaning", "PreMix Powder - Egg Chocolate", "Open now", "Monthly Cleaning"]))
+      .toEqual(["yesterday-cleaning", "PreMix Powder - Egg Chocolate", "Open now", "Monthly Cleaning"]);
     expect(above).toContain("1 day overdue");
     expect(above).toContain("Continue");
     expect(above).toContain("12 days left");
@@ -130,7 +130,7 @@ describe("everything else in the list stays", () => {
     const monthly = inst("monthly", "Monthly Cleaning", 90, { dueDate: "2026-11-30", status: "UPCOMING", windowStart: "2026-11-01" });
     const { above } = dashboard([done(PREOP)], { windowInstances: [monthly] });
     expect(above).toContain("All done for today.");
-    expect(above).toContain("Open this period");
+    expect(above).toContain("Open now");
     expect(above).toContain("Monthly Cleaning");
   });
 });

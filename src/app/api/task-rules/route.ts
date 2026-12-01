@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { generateCalendarInstances } from "@/lib/calendar-generator";
 import { TASK_FORM_REGISTRY, isSystemManagedFormKey } from "@/lib/task-form-registry";
+import { SYSTEM_ONLY_WINDOW_MODES } from "@/lib/window-tasks";
 import { generateInstances, updateStatuses } from "@/lib/task-generator";
 import { resolveEndOfMonth } from "@/lib/task-rule-update";
 import { RANK_STEP } from "@/lib/task-order";
@@ -75,6 +76,8 @@ export async function POST(req: NextRequest) {
     if (!recurrenceStart) return NextResponse.json({ error: "Start date is required" }, { status: 400 });
     // System-managed rules are created by the system only
     if (isSystemManagedFormKey(formKey)) return NextResponse.json({ error: "This kind of rule is created by the system and cannot be added here." }, { status: 403 });
+    // A window mode the system keeps for its own rules (work orders: open from the creation date) is never accepted by hand
+    if (SYSTEM_ONLY_WINDOW_MODES.includes(windowMode)) return NextResponse.json({ error: "This window mode is set by the system on its own rules and cannot be chosen here." }, { status: 400 });
     if (formKey && !TASK_FORM_REGISTRY[formKey]) {
       return NextResponse.json({ error: `Unknown formKey: "${formKey}". Add it to the registry first.` }, { status: 400 });
     }

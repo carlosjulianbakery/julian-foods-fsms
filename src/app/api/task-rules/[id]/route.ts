@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SYSTEM_MANAGED_RULE_MESSAGE, isSystemManagedFormKey } from "@/lib/task-form-registry";
+import { SYSTEM_ONLY_WINDOW_MODES } from "@/lib/window-tasks";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -24,6 +25,9 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     if (!before) return NextResponse.json({ error: "Not found" }, { status: 404 });
     // A system-managed rule (e.g. CAPA follow-up) is never edited, rescheduled, activated or deactivated by hand
     if (isSystemManagedFormKey(before.formKey)) return NextResponse.json({ error: SYSTEM_MANAGED_RULE_MESSAGE }, { status: 403 });
+    // A window mode the system keeps for its own rules (work orders: open from the creation date) is never accepted by hand.
+    // System-managed rules were refused just above, so any rule that reaches this line is an ordinary one.
+    if (SYSTEM_ONLY_WINDOW_MODES.includes(body.windowMode)) return NextResponse.json({ error: "This window mode is set by the system on its own rules and cannot be chosen here." }, { status: 400 });
 
     // Block facility change if rule has any instances (would rewrite all history)
     if (facilityId !== undefined) {

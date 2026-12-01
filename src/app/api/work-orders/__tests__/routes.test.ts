@@ -351,7 +351,7 @@ describe("the task: one per work order, always the assignee's", () => {
     const { id, reference } = await open();
     const rules = table("taskRule").filter((r) => r.formKey === "work_order");
     expect(rules).toHaveLength(1);
-    expect(rules[0]).toMatchObject({ title: "Maintenance work order — 624", facilityId: "fac-624", triggerType: "ONE_OFF", windowMode: "NONE", isActive: true, sortOrder: 160, ownerId: "carlos" });
+    expect(rules[0]).toMatchObject({ title: "Maintenance work order — 624", facilityId: "fac-624", triggerType: "ONE_OFF", windowMode: "FROM_CREATION", isActive: true, sortOrder: 160, ownerId: "carlos" });
     expect(day(rules[0].recurrenceStart)).toBe("2026-01-01");
     const task = taskOf(id)!;
     expect(task).toMatchObject({ ruleId: rules[0].id, status: "UPCOMING", ownerUserId: "eric", label: `${reference}: Mixer 2 — The belt slips under load.`, calendarKey: `wo:${id}`, source: "MANUAL" });

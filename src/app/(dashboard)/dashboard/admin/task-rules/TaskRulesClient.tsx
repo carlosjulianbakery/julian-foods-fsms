@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { TASK_FORM_REGISTRY, getFormKeyOptions, getFormLabel, isSystemManagedFormKey } from "@/lib/task-form-registry";
+import { WINDOW_MODE_LABELS } from "@/lib/window-tasks";
 import { buildRulePayload, ruleToFormState, showEndOfMonthOption, showEveryOption, recurrenceLabel, RECURRENCE_UNITS, type TaskRuleFormState } from "@/lib/task-rule-form";
 
 interface Rule {
@@ -456,7 +457,7 @@ export function TaskRulesClient({ rules: initialRules, facilities, users, syncSt
                             ? "Open: start of period"
                             : rule.windowMode === "DAYS_BEFORE"
                             ? `Open: ${rule.windowDaysBefore}d before`
-                            : rule.windowMode}
+                            : WINDOW_MODE_LABELS[rule.windowMode] ?? rule.windowMode}
                         </span>
                       </div>
                     )}
