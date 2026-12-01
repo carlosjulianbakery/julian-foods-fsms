@@ -1500,6 +1500,19 @@ exports.Prisma.ShippingAttachmentScalarFieldEnum = {
   uploadedAt: 'uploadedAt'
 };
 
+exports.Prisma.CronRunScalarFieldEnum = {
+  id: 'id',
+  job: 'job',
+  pacificDate: 'pacificDate',
+  slot: 'slot',
+  outcome: 'outcome',
+  reason: 'reason',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  summary: 'summary',
+  error: 'error'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1705,7 +1718,8 @@ exports.Prisma.ModelName = {
   ShippingCarrier: 'ShippingCarrier',
   ShippingRecord: 'ShippingRecord',
   ShippingEvent: 'ShippingEvent',
-  ShippingAttachment: 'ShippingAttachment'
+  ShippingAttachment: 'ShippingAttachment',
+  CronRun: 'CronRun'
 };
 
 /**

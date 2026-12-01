@@ -2062,3 +2062,22 @@ model ShippingAttachment {
   @@index([recordId, uploadedAt], map: "shipping_attachments_record_idx")
   @@map("shipping_attachments")
 }
+
+// ── Run log of the scheduled jobs ────────────────────────────────────────────────
+// One row per firing of a cron entry. The table and its indexes are created by src/lib/cron-runs-sql.ts;
+// the rule "one run per job and Pacific date" is a partial unique index that lives in the database only.
+model CronRun {
+  id          String    @id @default(uuid())
+  job         String
+  pacificDate DateTime  @db.Date
+  slot        String?
+  outcome     String // 'running' | 'ok' | 'failed' | 'skipped'
+  reason      String?
+  startedAt   DateTime  @default(now()) @db.Timestamptz(6)
+  finishedAt  DateTime? @db.Timestamptz(6)
+  summary     Json?
+  error       String?
+
+  @@index([job, startedAt], map: "cron_runs_job_idx")
+  @@map("cron_runs")
+}

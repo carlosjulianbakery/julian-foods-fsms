@@ -74,17 +74,16 @@ describe("GET /api/cron/task-generator", () => {
     expect(m.reminders).toHaveBeenCalledTimes(1);
   });
 
-  it("the slot outside Pacific hour 0 is acknowledged and does nothing", async () => {
+  // The hour no longer decides whether the job runs: the run log does (see once-per-date.test.ts, where the log
+  // is present). In this file the database is an empty stand-in, so the log cannot be written at all.
+  it("the Pacific hour is not a gate any more, and a run log that cannot be written never stops the job", async () => {
     vi.setSystemTime(new Date("2026-11-20T07:05:00Z")); // 23:05 Pacific in winter
     const res = await call();
-    expect(await res.json()).toMatchObject({ skipped: true });
-    expect(m.status).not.toHaveBeenCalled();
-  });
-
-  it("force=1 with the secret runs at any hour", async () => {
-    vi.setSystemTime(new Date("2026-11-19T20:00:00Z"));
-    expect((await call(undefined, "?force=1")).status).toBe(200);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, statusUpdates: 4 });
     expect(m.status).toHaveBeenCalledTimes(1);
+    const logged = (console.error as unknown as { mock: { calls: unknown[][] } }).mock.calls.map((c) => String(c[0]));
+    expect(logged.some((l) => l.includes("the run log could not be written, running anyway"))).toBe(true);
   });
 
   it("dryRun writes nothing: no status update, no recurring generation", async () => {

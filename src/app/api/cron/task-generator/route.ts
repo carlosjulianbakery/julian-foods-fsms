@@ -3,6 +3,7 @@ import { generateInstances, updateStatuses, generateCalendarInstances } from "@/
 import { sendReminders } from "@/lib/task-reminders";
 import { sendEscalations } from "@/lib/task-escalation";
 import { cronGate } from "@/lib/cron-auth";
+import { oncePerPacificDate } from "@/lib/cron-runs";
 import { reconcileBatchSheetTasks } from "@/lib/batch-sheet-reconcile";
 import { prisma } from "@/lib/prisma";
 
@@ -10,9 +11,10 @@ export const dynamic = "force-dynamic";
 // The calendar generator fetches the production sheet; leave room for a slow fetch.
 export const maxDuration = 300;
 
-// Scheduled for 07:00 and 08:00 UTC; only the call that lands in Pacific hour 0 does the work.
+// Scheduled for 07:00 and 08:00 UTC. The first call of a Pacific date does the work; a later call of the same
+// date is recorded in the run log and skipped.
 export async function GET(req: NextRequest) {
-  const denied = cronGate(req, { pacificHour: 0 });
+  const denied = cronGate(req);
   if (denied) return denied;
 
   const { searchParams } = new URL(req.url);
@@ -26,6 +28,11 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  // A dry run writes nothing, so it neither claims the date nor leaves a row
+  return dryRun ? runTaskGenerator(true) : oncePerPacificDate(req, "task-generator", () => runTaskGenerator(false));
+}
+
+async function runTaskGenerator(dryRun: boolean): Promise<NextResponse> {
   try {
     const errors: string[] = [];
 

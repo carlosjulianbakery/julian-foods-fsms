@@ -3,12 +3,13 @@ import { prisma } from "@/lib/prisma";
 import { notifyUser } from "@/lib/notify";
 import { getPacificToday, toPacificDateStr } from "@/lib/pacific-time";
 import { cronGate } from "@/lib/cron-auth";
+import { oncePerPacificDate } from "@/lib/cron-runs";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 export async function GET(req: NextRequest) {
-  const denied = cronGate(req, { pacificHour: 0 });
+  const denied = cronGate(req);
   if (denied) return denied;
   const dryRun = req.nextUrl.searchParams.get("dryRun") === "1";
 
@@ -17,6 +18,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ skipped: true, reason: "not production" });
   }
 
+  // The first call of a Pacific date does the work; a dry run writes nothing and leaves no row
+  return dryRun ? runSopReviewReminders(true) : oncePerPacificDate(req, "sop-review-reminders", () => runSopReviewReminders(false));
+}
+
+async function runSopReviewReminders(dryRun: boolean): Promise<NextResponse> {
   try {
     const sopRule = await prisma.taskRule.findFirst({
       where: { formKey: "sop_review" },

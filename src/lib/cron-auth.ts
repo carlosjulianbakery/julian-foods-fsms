@@ -1,6 +1,5 @@
 import { timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
-import { getPacificHour } from "@/lib/pacific-time";
 
 /**
  * The only accepted credential for cron routes: `Authorization: Bearer ${CRON_SECRET}`.
@@ -15,20 +14,16 @@ export function isAuthorizedCron(req: Request): boolean {
 }
 
 /**
- * Gate for a cron route. Returns the response to send when the call must not proceed, otherwise null.
- * With `pacificHour`, an authorized call outside that Pacific hour is acknowledged and skipped —
- * Vercel schedules are UTC, so each job is scheduled for both UTC hours that can be that Pacific hour.
- * `?force=1` (still authorized) runs regardless of the hour.
+ * Gate for a cron route: the secret, and nothing else. Returns the response to send when the call must
+ * not proceed, otherwise null.
+ *
+ * WHEN a nightly job does its work is no longer decided here by the hour. It is decided by
+ * `oncePerPacificDate` (src/lib/cron-runs.ts): the first authorized firing of a Pacific date runs,
+ * later ones of the same date are recorded and skipped.
  */
-export function cronGate(req: Request, opts: { pacificHour?: number } = {}): NextResponse | null {
+export function cronGate(req: Request): NextResponse | null {
   if (!isAuthorizedCron(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  if (opts.pacificHour !== undefined && new URL(req.url).searchParams.get("force") !== "1") {
-    const hour = getPacificHour();
-    if (hour !== opts.pacificHour) {
-      return NextResponse.json({ skipped: true, reason: `Pacific hour is ${hour}, runs at ${opts.pacificHour}` });
-    }
   }
   return null;
 }

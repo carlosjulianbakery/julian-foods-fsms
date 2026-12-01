@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getPacificMonthKey, lastDayOfMonth } from "@/lib/pacific-time";
 import { completeRuleInstanceForSubmission } from "@/lib/task-completion";
 import { cronGate } from "@/lib/cron-auth";
+import { withHeartbeat } from "@/lib/cron-runs";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,11 @@ export async function POST(req: NextRequest) {
   const denied = cronGate(req);
   if (denied) return denied;
 
+  // What the job does, and when, is unchanged; each call also leaves a row in the run log
+  return withHeartbeat(req, "monthly-cleaning-624-auto-submit", autoSubmitStartedDrafts);
+}
+
+async function autoSubmitStartedDrafts(): Promise<NextResponse> {
   const currentMonth = getPacificMonthKey();
   const now = new Date();
 

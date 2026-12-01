@@ -38,44 +38,21 @@ describe("cron guard", () => {
   });
 });
 
-describe("Pacific-hour gate (jobs are scheduled at 07:xx and 08:xx UTC)", () => {
+describe("the gate no longer looks at the hour (WHEN a job runs is decided by the run log: src/lib/cron-runs.ts)", () => {
   const auth = { authorization: `Bearer ${SECRET}` };
   const at = (iso: string) => vi.setSystemTime(new Date(iso));
 
-  it("winter (PST): 08:05 UTC is Pacific hour 0 → runs; 07:05 UTC is 23:05 → skipped", async () => {
-    at("2026-11-20T08:05:00Z");
-    expect(getPacificHour()).toBe(0);
-    expect(cronGate(req(auth), { pacificHour: 0 })).toBeNull();
-
-    at("2026-11-20T07:05:00Z");
-    expect(getPacificHour()).toBe(23);
-    const skipped = cronGate(req(auth), { pacificHour: 0 });
-    expect(skipped?.status).toBe(200);
-    expect(await skipped?.json()).toMatchObject({ skipped: true });
-  });
-
-  it("summer (PDT): 07:05 UTC is Pacific hour 0 → runs; 08:05 UTC is 01:05 → skipped", () => {
-    at("2026-07-15T07:05:00Z");
-    expect(cronGate(req(auth), { pacificHour: 0 })).toBeNull();
-    at("2026-07-15T08:05:00Z");
-    expect(cronGate(req(auth), { pacificHour: 0 })?.status).toBe(200);
-  });
-
-  it("exactly one of the two daily slots runs on every day of the year, including both DST changes", () => {
-    for (let d = new Date("2026-01-01T00:00:00Z"); d < new Date("2027-01-01T00:00:00Z"); d = new Date(d.getTime() + 86400000)) {
-      const day = d.toISOString().slice(0, 10);
-      const runs = ["07:59", "08:00"].filter((t) => getPacificHour(new Date(`${day}T${t}:00Z`)) === 0).length
-        + 0;
-      const slot7 = getPacificHour(new Date(`${day}T07:30:00Z`)) === 0;
-      const slot8 = getPacificHour(new Date(`${day}T08:30:00Z`)) === 0;
-      expect(Number(slot7) + Number(slot8), day).toBe(1);
-      expect(runs, day).toBe(1);
+  it("with the secret it lets the call through at any Pacific hour, in winter and in summer", () => {
+    for (const iso of ["2026-11-20T08:05:00Z", "2026-11-20T07:05:00Z", "2026-11-19T20:00:00Z", "2026-07-15T07:05:00Z", "2026-07-15T08:05:00Z", "2027-03-15T08:01:59Z"]) {
+      at(iso);
+      expect(cronGate(req(auth)), `${iso} (Pacific hour ${getPacificHour()})`).toBeNull();
     }
   });
 
-  it("force=1 runs outside the hour, but never without the secret", () => {
-    at("2026-11-19T20:00:00Z"); // noon Pacific
-    expect(cronGate(req(auth, "http://localhost/api/cron/x?force=1"), { pacificHour: 0 })).toBeNull();
-    expect(cronGate(req({}, "http://localhost/api/cron/x?force=1"), { pacificHour: 0 })?.status).toBe(401);
+  it("without the secret it is 401 at any hour, and ?force=1 changes nothing either way", () => {
+    at("2026-11-20T08:05:00Z");
+    expect(cronGate(req({}))?.status).toBe(401);
+    expect(cronGate(req({}, "http://localhost/api/cron/x?force=1"))?.status).toBe(401);
+    expect(cronGate(req(auth, "http://localhost/api/cron/x?force=1"))).toBeNull();
   });
 });

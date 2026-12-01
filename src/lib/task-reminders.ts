@@ -2,9 +2,10 @@ import { prisma } from "@/lib/prisma";
 import { getPacificToday, addDaysToDateStr } from "@/lib/pacific-time";
 import { notifyUser } from "@/lib/notify";
 
-// Daily Cleaning and Pre-Op only get DUE_TODAY reminders, not day-before.
+// Daily Cleaning and Pre-Op (Julian Bakery and 624) only get DUE_TODAY reminders, not day-before:
+// they happen every production day, so a "due tomorrow" for each would be daily noise.
 // sop_review reminders are handled by the sop-review-reminders cron; skip here.
-const DUE_SOON_EXCLUDED_FORM_KEYS = new Set(["daily_cleaning", "preop", "sop_review"]);
+export const DUE_SOON_EXCLUDED_FORM_KEYS = new Set(["daily_cleaning", "preop", "sop_review", "daily_cleaning_624", "preop_624"]);
 
 /** Tasks overdue by more than this many days are still promoted, but nobody is notified about them. */
 export const NOTIFY_MAX_OVERDUE_DAYS = 3;
@@ -26,9 +27,12 @@ export async function sendReminders({ dryRun = false }: { dryRun?: boolean } = {
     where: {
       status: { in: ["UPCOMING", "DUE_TODAY", "IN_PROGRESS"] },
       dueDate: new Date(`${tomorrow}T12:00:00Z`),
-      rule: {
-        formKey: { notIn: Array.from(DUE_SOON_EXCLUDED_FORM_KEYS) },
-      },
+      // A rule with no linked form has no form key. "Not in the list" alone drops those rows in the
+      // database (an empty value is neither in nor out of a list), so they are named explicitly.
+      OR: [
+        { rule: { formKey: null } },
+        { rule: { formKey: { notIn: Array.from(DUE_SOON_EXCLUDED_FORM_KEYS) } } },
+      ],
     },
     include: {
       rule: { select: { title: true, ownerId: true, formKey: true } },

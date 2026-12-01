@@ -2,14 +2,20 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkMaterialStockLevel } from "@/lib/inventoryUtils";
 import { cronGate } from "@/lib/cron-auth";
+import { oncePerPacificDate } from "@/lib/cron-runs";
 
 export const dynamic = "force-dynamic";
 
 // Daily cron: scan all materials with minimumStockQuantity set and update lot statuses
 export async function GET(req: Request) {
-  const denied = cronGate(req, { pacificHour: 0 });
+  const denied = cronGate(req);
   if (denied) return denied;
 
+  // The first call of a Pacific date does the work; a later call of the same date is recorded and skipped
+  return oncePerPacificDate(req, "check-stock-levels", checkStockLevels);
+}
+
+async function checkStockLevels(): Promise<NextResponse> {
   try {
     // Mark newly-expired lots
     const today = new Date();

@@ -438,6 +438,11 @@ export type ShippingEvent = $Result.DefaultSelection<Prisma.$ShippingEventPayloa
  * 
  */
 export type ShippingAttachment = $Result.DefaultSelection<Prisma.$ShippingAttachmentPayload>
+/**
+ * Model CronRun
+ * 
+ */
+export type CronRun = $Result.DefaultSelection<Prisma.$CronRunPayload>
 
 /**
  * Enums
@@ -1598,6 +1603,16 @@ export class PrismaClient<
     * ```
     */
   get shippingAttachment(): Prisma.ShippingAttachmentDelegate<ExtArgs>;
+
+  /**
+   * `prisma.cronRun`: Exposes CRUD operations for the **CronRun** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CronRuns
+    * const cronRuns = await prisma.cronRun.findMany()
+    * ```
+    */
+  get cronRun(): Prisma.CronRunDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -2123,7 +2138,8 @@ export namespace Prisma {
     ShippingCarrier: 'ShippingCarrier',
     ShippingRecord: 'ShippingRecord',
     ShippingEvent: 'ShippingEvent',
-    ShippingAttachment: 'ShippingAttachment'
+    ShippingAttachment: 'ShippingAttachment',
+    CronRun: 'CronRun'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2139,7 +2155,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "user" | "form" | "formSubmission" | "record" | "preOpInspection" | "preOp624Inspection" | "dailyClean624Record" | "batchSheetTemplate" | "batchSheetSubmission" | "dailyCleaningChecklist" | "monthlyCleaningChecklist" | "material" | "supplier" | "supplierBrand" | "supplierMaterial" | "documentRequirement" | "formTemplate" | "supplierDocument" | "perDeliveryObligation" | "supplierStatusLog" | "product" | "purchaseOrder" | "purchaseOrderItem" | "receivingRecord" | "quarantineRecord" | "inventoryLot" | "inventoryMovement" | "cycleCount" | "initialStockEntry" | "auditLog" | "stockAlertAcknowledgment" | "forecastExclusion" | "inventoryAuditExclusion" | "shipstationProduct" | "shipstationBundleComponent" | "shipstationBundleConfig" | "shipstationShipment" | "shipstationShipmentItem" | "shipstationSyncLog" | "rdIngredient" | "rdProject" | "rdIteration" | "rdSensoryEvaluation" | "rdAttachment" | "rdNutritionProfile" | "monthlyCleaningDraft" | "inventoryAuditAcknowledgment" | "certification" | "sopDocument" | "sopCertificationScope" | "sopTag" | "sopDocumentTag" | "sopReviewLog" | "sopReminder" | "facility" | "taskRule" | "ruleInstance" | "taskInstanceAudit" | "monthlyClean624Record" | "verification624Equipment" | "verification624List" | "verification624Record" | "facilitiesChecklistItem" | "facilitiesChecklistList" | "facilitiesChecklistRecord" | "foreignMatterItem" | "foreignMatterList" | "foreignMatterRecord" | "qualityCounter" | "qualityIncident" | "qualityCapa" | "qualityIncidentCapa" | "qualityAttachment" | "qualityEvent" | "qualityReview" | "notification" | "workOrder" | "workOrderEvent" | "workOrderEquipment" | "workOrderAttachment" | "workOrderEquipmentList" | "shippingCarrier" | "shippingRecord" | "shippingEvent" | "shippingAttachment"
+      modelProps: "user" | "form" | "formSubmission" | "record" | "preOpInspection" | "preOp624Inspection" | "dailyClean624Record" | "batchSheetTemplate" | "batchSheetSubmission" | "dailyCleaningChecklist" | "monthlyCleaningChecklist" | "material" | "supplier" | "supplierBrand" | "supplierMaterial" | "documentRequirement" | "formTemplate" | "supplierDocument" | "perDeliveryObligation" | "supplierStatusLog" | "product" | "purchaseOrder" | "purchaseOrderItem" | "receivingRecord" | "quarantineRecord" | "inventoryLot" | "inventoryMovement" | "cycleCount" | "initialStockEntry" | "auditLog" | "stockAlertAcknowledgment" | "forecastExclusion" | "inventoryAuditExclusion" | "shipstationProduct" | "shipstationBundleComponent" | "shipstationBundleConfig" | "shipstationShipment" | "shipstationShipmentItem" | "shipstationSyncLog" | "rdIngredient" | "rdProject" | "rdIteration" | "rdSensoryEvaluation" | "rdAttachment" | "rdNutritionProfile" | "monthlyCleaningDraft" | "inventoryAuditAcknowledgment" | "certification" | "sopDocument" | "sopCertificationScope" | "sopTag" | "sopDocumentTag" | "sopReviewLog" | "sopReminder" | "facility" | "taskRule" | "ruleInstance" | "taskInstanceAudit" | "monthlyClean624Record" | "verification624Equipment" | "verification624List" | "verification624Record" | "facilitiesChecklistItem" | "facilitiesChecklistList" | "facilitiesChecklistRecord" | "foreignMatterItem" | "foreignMatterList" | "foreignMatterRecord" | "qualityCounter" | "qualityIncident" | "qualityCapa" | "qualityIncidentCapa" | "qualityAttachment" | "qualityEvent" | "qualityReview" | "notification" | "workOrder" | "workOrderEvent" | "workOrderEquipment" | "workOrderAttachment" | "workOrderEquipmentList" | "shippingCarrier" | "shippingRecord" | "shippingEvent" | "shippingAttachment" | "cronRun"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8090,6 +8106,76 @@ export namespace Prisma {
           count: {
             args: Prisma.ShippingAttachmentCountArgs<ExtArgs>
             result: $Utils.Optional<ShippingAttachmentCountAggregateOutputType> | number
+          }
+        }
+      }
+      CronRun: {
+        payload: Prisma.$CronRunPayload<ExtArgs>
+        fields: Prisma.CronRunFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CronRunFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CronRunPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CronRunFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CronRunPayload>
+          }
+          findFirst: {
+            args: Prisma.CronRunFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CronRunPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CronRunFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CronRunPayload>
+          }
+          findMany: {
+            args: Prisma.CronRunFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CronRunPayload>[]
+          }
+          create: {
+            args: Prisma.CronRunCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CronRunPayload>
+          }
+          createMany: {
+            args: Prisma.CronRunCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CronRunCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CronRunPayload>[]
+          }
+          delete: {
+            args: Prisma.CronRunDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CronRunPayload>
+          }
+          update: {
+            args: Prisma.CronRunUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CronRunPayload>
+          }
+          deleteMany: {
+            args: Prisma.CronRunDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CronRunUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.CronRunUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CronRunPayload>
+          }
+          aggregate: {
+            args: Prisma.CronRunAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCronRun>
+          }
+          groupBy: {
+            args: Prisma.CronRunGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CronRunGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CronRunCountArgs<ExtArgs>
+            result: $Utils.Optional<CronRunCountAggregateOutputType> | number
           }
         }
       }
@@ -101690,6 +101776,940 @@ export namespace Prisma {
 
 
   /**
+   * Model CronRun
+   */
+
+  export type AggregateCronRun = {
+    _count: CronRunCountAggregateOutputType | null
+    _min: CronRunMinAggregateOutputType | null
+    _max: CronRunMaxAggregateOutputType | null
+  }
+
+  export type CronRunMinAggregateOutputType = {
+    id: string | null
+    job: string | null
+    pacificDate: Date | null
+    slot: string | null
+    outcome: string | null
+    reason: string | null
+    startedAt: Date | null
+    finishedAt: Date | null
+    error: string | null
+  }
+
+  export type CronRunMaxAggregateOutputType = {
+    id: string | null
+    job: string | null
+    pacificDate: Date | null
+    slot: string | null
+    outcome: string | null
+    reason: string | null
+    startedAt: Date | null
+    finishedAt: Date | null
+    error: string | null
+  }
+
+  export type CronRunCountAggregateOutputType = {
+    id: number
+    job: number
+    pacificDate: number
+    slot: number
+    outcome: number
+    reason: number
+    startedAt: number
+    finishedAt: number
+    summary: number
+    error: number
+    _all: number
+  }
+
+
+  export type CronRunMinAggregateInputType = {
+    id?: true
+    job?: true
+    pacificDate?: true
+    slot?: true
+    outcome?: true
+    reason?: true
+    startedAt?: true
+    finishedAt?: true
+    error?: true
+  }
+
+  export type CronRunMaxAggregateInputType = {
+    id?: true
+    job?: true
+    pacificDate?: true
+    slot?: true
+    outcome?: true
+    reason?: true
+    startedAt?: true
+    finishedAt?: true
+    error?: true
+  }
+
+  export type CronRunCountAggregateInputType = {
+    id?: true
+    job?: true
+    pacificDate?: true
+    slot?: true
+    outcome?: true
+    reason?: true
+    startedAt?: true
+    finishedAt?: true
+    summary?: true
+    error?: true
+    _all?: true
+  }
+
+  export type CronRunAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CronRun to aggregate.
+     */
+    where?: CronRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CronRuns to fetch.
+     */
+    orderBy?: CronRunOrderByWithRelationInput | CronRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CronRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CronRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CronRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CronRuns
+    **/
+    _count?: true | CronRunCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CronRunMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CronRunMaxAggregateInputType
+  }
+
+  export type GetCronRunAggregateType<T extends CronRunAggregateArgs> = {
+        [P in keyof T & keyof AggregateCronRun]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCronRun[P]>
+      : GetScalarType<T[P], AggregateCronRun[P]>
+  }
+
+
+
+
+  export type CronRunGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CronRunWhereInput
+    orderBy?: CronRunOrderByWithAggregationInput | CronRunOrderByWithAggregationInput[]
+    by: CronRunScalarFieldEnum[] | CronRunScalarFieldEnum
+    having?: CronRunScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CronRunCountAggregateInputType | true
+    _min?: CronRunMinAggregateInputType
+    _max?: CronRunMaxAggregateInputType
+  }
+
+  export type CronRunGroupByOutputType = {
+    id: string
+    job: string
+    pacificDate: Date
+    slot: string | null
+    outcome: string
+    reason: string | null
+    startedAt: Date
+    finishedAt: Date | null
+    summary: JsonValue | null
+    error: string | null
+    _count: CronRunCountAggregateOutputType | null
+    _min: CronRunMinAggregateOutputType | null
+    _max: CronRunMaxAggregateOutputType | null
+  }
+
+  type GetCronRunGroupByPayload<T extends CronRunGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CronRunGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CronRunGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CronRunGroupByOutputType[P]>
+            : GetScalarType<T[P], CronRunGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CronRunSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    job?: boolean
+    pacificDate?: boolean
+    slot?: boolean
+    outcome?: boolean
+    reason?: boolean
+    startedAt?: boolean
+    finishedAt?: boolean
+    summary?: boolean
+    error?: boolean
+  }, ExtArgs["result"]["cronRun"]>
+
+  export type CronRunSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    job?: boolean
+    pacificDate?: boolean
+    slot?: boolean
+    outcome?: boolean
+    reason?: boolean
+    startedAt?: boolean
+    finishedAt?: boolean
+    summary?: boolean
+    error?: boolean
+  }, ExtArgs["result"]["cronRun"]>
+
+  export type CronRunSelectScalar = {
+    id?: boolean
+    job?: boolean
+    pacificDate?: boolean
+    slot?: boolean
+    outcome?: boolean
+    reason?: boolean
+    startedAt?: boolean
+    finishedAt?: boolean
+    summary?: boolean
+    error?: boolean
+  }
+
+
+  export type $CronRunPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CronRun"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      job: string
+      pacificDate: Date
+      slot: string | null
+      outcome: string
+      reason: string | null
+      startedAt: Date
+      finishedAt: Date | null
+      summary: Prisma.JsonValue | null
+      error: string | null
+    }, ExtArgs["result"]["cronRun"]>
+    composites: {}
+  }
+
+  type CronRunGetPayload<S extends boolean | null | undefined | CronRunDefaultArgs> = $Result.GetResult<Prisma.$CronRunPayload, S>
+
+  type CronRunCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<CronRunFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: CronRunCountAggregateInputType | true
+    }
+
+  export interface CronRunDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CronRun'], meta: { name: 'CronRun' } }
+    /**
+     * Find zero or one CronRun that matches the filter.
+     * @param {CronRunFindUniqueArgs} args - Arguments to find a CronRun
+     * @example
+     * // Get one CronRun
+     * const cronRun = await prisma.cronRun.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CronRunFindUniqueArgs>(args: SelectSubset<T, CronRunFindUniqueArgs<ExtArgs>>): Prisma__CronRunClient<$Result.GetResult<Prisma.$CronRunPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one CronRun that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {CronRunFindUniqueOrThrowArgs} args - Arguments to find a CronRun
+     * @example
+     * // Get one CronRun
+     * const cronRun = await prisma.cronRun.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CronRunFindUniqueOrThrowArgs>(args: SelectSubset<T, CronRunFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CronRunClient<$Result.GetResult<Prisma.$CronRunPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first CronRun that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CronRunFindFirstArgs} args - Arguments to find a CronRun
+     * @example
+     * // Get one CronRun
+     * const cronRun = await prisma.cronRun.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CronRunFindFirstArgs>(args?: SelectSubset<T, CronRunFindFirstArgs<ExtArgs>>): Prisma__CronRunClient<$Result.GetResult<Prisma.$CronRunPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first CronRun that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CronRunFindFirstOrThrowArgs} args - Arguments to find a CronRun
+     * @example
+     * // Get one CronRun
+     * const cronRun = await prisma.cronRun.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CronRunFindFirstOrThrowArgs>(args?: SelectSubset<T, CronRunFindFirstOrThrowArgs<ExtArgs>>): Prisma__CronRunClient<$Result.GetResult<Prisma.$CronRunPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more CronRuns that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CronRunFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CronRuns
+     * const cronRuns = await prisma.cronRun.findMany()
+     * 
+     * // Get first 10 CronRuns
+     * const cronRuns = await prisma.cronRun.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const cronRunWithIdOnly = await prisma.cronRun.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CronRunFindManyArgs>(args?: SelectSubset<T, CronRunFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CronRunPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a CronRun.
+     * @param {CronRunCreateArgs} args - Arguments to create a CronRun.
+     * @example
+     * // Create one CronRun
+     * const CronRun = await prisma.cronRun.create({
+     *   data: {
+     *     // ... data to create a CronRun
+     *   }
+     * })
+     * 
+     */
+    create<T extends CronRunCreateArgs>(args: SelectSubset<T, CronRunCreateArgs<ExtArgs>>): Prisma__CronRunClient<$Result.GetResult<Prisma.$CronRunPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many CronRuns.
+     * @param {CronRunCreateManyArgs} args - Arguments to create many CronRuns.
+     * @example
+     * // Create many CronRuns
+     * const cronRun = await prisma.cronRun.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CronRunCreateManyArgs>(args?: SelectSubset<T, CronRunCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CronRuns and returns the data saved in the database.
+     * @param {CronRunCreateManyAndReturnArgs} args - Arguments to create many CronRuns.
+     * @example
+     * // Create many CronRuns
+     * const cronRun = await prisma.cronRun.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CronRuns and only return the `id`
+     * const cronRunWithIdOnly = await prisma.cronRun.createManyAndReturn({ 
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CronRunCreateManyAndReturnArgs>(args?: SelectSubset<T, CronRunCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CronRunPayload<ExtArgs>, T, "createManyAndReturn">>
+
+    /**
+     * Delete a CronRun.
+     * @param {CronRunDeleteArgs} args - Arguments to delete one CronRun.
+     * @example
+     * // Delete one CronRun
+     * const CronRun = await prisma.cronRun.delete({
+     *   where: {
+     *     // ... filter to delete one CronRun
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CronRunDeleteArgs>(args: SelectSubset<T, CronRunDeleteArgs<ExtArgs>>): Prisma__CronRunClient<$Result.GetResult<Prisma.$CronRunPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one CronRun.
+     * @param {CronRunUpdateArgs} args - Arguments to update one CronRun.
+     * @example
+     * // Update one CronRun
+     * const cronRun = await prisma.cronRun.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CronRunUpdateArgs>(args: SelectSubset<T, CronRunUpdateArgs<ExtArgs>>): Prisma__CronRunClient<$Result.GetResult<Prisma.$CronRunPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more CronRuns.
+     * @param {CronRunDeleteManyArgs} args - Arguments to filter CronRuns to delete.
+     * @example
+     * // Delete a few CronRuns
+     * const { count } = await prisma.cronRun.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CronRunDeleteManyArgs>(args?: SelectSubset<T, CronRunDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CronRuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CronRunUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CronRuns
+     * const cronRun = await prisma.cronRun.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CronRunUpdateManyArgs>(args: SelectSubset<T, CronRunUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one CronRun.
+     * @param {CronRunUpsertArgs} args - Arguments to update or create a CronRun.
+     * @example
+     * // Update or create a CronRun
+     * const cronRun = await prisma.cronRun.upsert({
+     *   create: {
+     *     // ... data to create a CronRun
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CronRun we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CronRunUpsertArgs>(args: SelectSubset<T, CronRunUpsertArgs<ExtArgs>>): Prisma__CronRunClient<$Result.GetResult<Prisma.$CronRunPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of CronRuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CronRunCountArgs} args - Arguments to filter CronRuns to count.
+     * @example
+     * // Count the number of CronRuns
+     * const count = await prisma.cronRun.count({
+     *   where: {
+     *     // ... the filter for the CronRuns we want to count
+     *   }
+     * })
+    **/
+    count<T extends CronRunCountArgs>(
+      args?: Subset<T, CronRunCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CronRunCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CronRun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CronRunAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CronRunAggregateArgs>(args: Subset<T, CronRunAggregateArgs>): Prisma.PrismaPromise<GetCronRunAggregateType<T>>
+
+    /**
+     * Group by CronRun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CronRunGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CronRunGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CronRunGroupByArgs['orderBy'] }
+        : { orderBy?: CronRunGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CronRunGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCronRunGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CronRun model
+   */
+  readonly fields: CronRunFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CronRun.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CronRunClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CronRun model
+   */ 
+  interface CronRunFieldRefs {
+    readonly id: FieldRef<"CronRun", 'String'>
+    readonly job: FieldRef<"CronRun", 'String'>
+    readonly pacificDate: FieldRef<"CronRun", 'DateTime'>
+    readonly slot: FieldRef<"CronRun", 'String'>
+    readonly outcome: FieldRef<"CronRun", 'String'>
+    readonly reason: FieldRef<"CronRun", 'String'>
+    readonly startedAt: FieldRef<"CronRun", 'DateTime'>
+    readonly finishedAt: FieldRef<"CronRun", 'DateTime'>
+    readonly summary: FieldRef<"CronRun", 'Json'>
+    readonly error: FieldRef<"CronRun", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CronRun findUnique
+   */
+  export type CronRunFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CronRun
+     */
+    select?: CronRunSelect<ExtArgs> | null
+    /**
+     * Filter, which CronRun to fetch.
+     */
+    where: CronRunWhereUniqueInput
+  }
+
+  /**
+   * CronRun findUniqueOrThrow
+   */
+  export type CronRunFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CronRun
+     */
+    select?: CronRunSelect<ExtArgs> | null
+    /**
+     * Filter, which CronRun to fetch.
+     */
+    where: CronRunWhereUniqueInput
+  }
+
+  /**
+   * CronRun findFirst
+   */
+  export type CronRunFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CronRun
+     */
+    select?: CronRunSelect<ExtArgs> | null
+    /**
+     * Filter, which CronRun to fetch.
+     */
+    where?: CronRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CronRuns to fetch.
+     */
+    orderBy?: CronRunOrderByWithRelationInput | CronRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CronRuns.
+     */
+    cursor?: CronRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CronRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CronRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CronRuns.
+     */
+    distinct?: CronRunScalarFieldEnum | CronRunScalarFieldEnum[]
+  }
+
+  /**
+   * CronRun findFirstOrThrow
+   */
+  export type CronRunFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CronRun
+     */
+    select?: CronRunSelect<ExtArgs> | null
+    /**
+     * Filter, which CronRun to fetch.
+     */
+    where?: CronRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CronRuns to fetch.
+     */
+    orderBy?: CronRunOrderByWithRelationInput | CronRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CronRuns.
+     */
+    cursor?: CronRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CronRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CronRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CronRuns.
+     */
+    distinct?: CronRunScalarFieldEnum | CronRunScalarFieldEnum[]
+  }
+
+  /**
+   * CronRun findMany
+   */
+  export type CronRunFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CronRun
+     */
+    select?: CronRunSelect<ExtArgs> | null
+    /**
+     * Filter, which CronRuns to fetch.
+     */
+    where?: CronRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CronRuns to fetch.
+     */
+    orderBy?: CronRunOrderByWithRelationInput | CronRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CronRuns.
+     */
+    cursor?: CronRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CronRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CronRuns.
+     */
+    skip?: number
+    distinct?: CronRunScalarFieldEnum | CronRunScalarFieldEnum[]
+  }
+
+  /**
+   * CronRun create
+   */
+  export type CronRunCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CronRun
+     */
+    select?: CronRunSelect<ExtArgs> | null
+    /**
+     * The data needed to create a CronRun.
+     */
+    data: XOR<CronRunCreateInput, CronRunUncheckedCreateInput>
+  }
+
+  /**
+   * CronRun createMany
+   */
+  export type CronRunCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CronRuns.
+     */
+    data: CronRunCreateManyInput | CronRunCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CronRun createManyAndReturn
+   */
+  export type CronRunCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CronRun
+     */
+    select?: CronRunSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * The data used to create many CronRuns.
+     */
+    data: CronRunCreateManyInput | CronRunCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CronRun update
+   */
+  export type CronRunUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CronRun
+     */
+    select?: CronRunSelect<ExtArgs> | null
+    /**
+     * The data needed to update a CronRun.
+     */
+    data: XOR<CronRunUpdateInput, CronRunUncheckedUpdateInput>
+    /**
+     * Choose, which CronRun to update.
+     */
+    where: CronRunWhereUniqueInput
+  }
+
+  /**
+   * CronRun updateMany
+   */
+  export type CronRunUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CronRuns.
+     */
+    data: XOR<CronRunUpdateManyMutationInput, CronRunUncheckedUpdateManyInput>
+    /**
+     * Filter which CronRuns to update
+     */
+    where?: CronRunWhereInput
+  }
+
+  /**
+   * CronRun upsert
+   */
+  export type CronRunUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CronRun
+     */
+    select?: CronRunSelect<ExtArgs> | null
+    /**
+     * The filter to search for the CronRun to update in case it exists.
+     */
+    where: CronRunWhereUniqueInput
+    /**
+     * In case the CronRun found by the `where` argument doesn't exist, create a new CronRun with this data.
+     */
+    create: XOR<CronRunCreateInput, CronRunUncheckedCreateInput>
+    /**
+     * In case the CronRun was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CronRunUpdateInput, CronRunUncheckedUpdateInput>
+  }
+
+  /**
+   * CronRun delete
+   */
+  export type CronRunDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CronRun
+     */
+    select?: CronRunSelect<ExtArgs> | null
+    /**
+     * Filter which CronRun to delete.
+     */
+    where: CronRunWhereUniqueInput
+  }
+
+  /**
+   * CronRun deleteMany
+   */
+  export type CronRunDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CronRuns to delete
+     */
+    where?: CronRunWhereInput
+  }
+
+  /**
+   * CronRun without action
+   */
+  export type CronRunDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CronRun
+     */
+    select?: CronRunSelect<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -103334,6 +104354,22 @@ export namespace Prisma {
   };
 
   export type ShippingAttachmentScalarFieldEnum = (typeof ShippingAttachmentScalarFieldEnum)[keyof typeof ShippingAttachmentScalarFieldEnum]
+
+
+  export const CronRunScalarFieldEnum: {
+    id: 'id',
+    job: 'job',
+    pacificDate: 'pacificDate',
+    slot: 'slot',
+    outcome: 'outcome',
+    reason: 'reason',
+    startedAt: 'startedAt',
+    finishedAt: 'finishedAt',
+    summary: 'summary',
+    error: 'error'
+  };
+
+  export type CronRunScalarFieldEnum = (typeof CronRunScalarFieldEnum)[keyof typeof CronRunScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -112354,6 +113390,83 @@ export namespace Prisma {
     uploadedById?: StringNullableWithAggregatesFilter<"ShippingAttachment"> | string | null
     uploadedByName?: StringWithAggregatesFilter<"ShippingAttachment"> | string
     uploadedAt?: DateTimeWithAggregatesFilter<"ShippingAttachment"> | Date | string
+  }
+
+  export type CronRunWhereInput = {
+    AND?: CronRunWhereInput | CronRunWhereInput[]
+    OR?: CronRunWhereInput[]
+    NOT?: CronRunWhereInput | CronRunWhereInput[]
+    id?: StringFilter<"CronRun"> | string
+    job?: StringFilter<"CronRun"> | string
+    pacificDate?: DateTimeFilter<"CronRun"> | Date | string
+    slot?: StringNullableFilter<"CronRun"> | string | null
+    outcome?: StringFilter<"CronRun"> | string
+    reason?: StringNullableFilter<"CronRun"> | string | null
+    startedAt?: DateTimeFilter<"CronRun"> | Date | string
+    finishedAt?: DateTimeNullableFilter<"CronRun"> | Date | string | null
+    summary?: JsonNullableFilter<"CronRun">
+    error?: StringNullableFilter<"CronRun"> | string | null
+  }
+
+  export type CronRunOrderByWithRelationInput = {
+    id?: SortOrder
+    job?: SortOrder
+    pacificDate?: SortOrder
+    slot?: SortOrderInput | SortOrder
+    outcome?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrderInput | SortOrder
+    summary?: SortOrderInput | SortOrder
+    error?: SortOrderInput | SortOrder
+  }
+
+  export type CronRunWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: CronRunWhereInput | CronRunWhereInput[]
+    OR?: CronRunWhereInput[]
+    NOT?: CronRunWhereInput | CronRunWhereInput[]
+    job?: StringFilter<"CronRun"> | string
+    pacificDate?: DateTimeFilter<"CronRun"> | Date | string
+    slot?: StringNullableFilter<"CronRun"> | string | null
+    outcome?: StringFilter<"CronRun"> | string
+    reason?: StringNullableFilter<"CronRun"> | string | null
+    startedAt?: DateTimeFilter<"CronRun"> | Date | string
+    finishedAt?: DateTimeNullableFilter<"CronRun"> | Date | string | null
+    summary?: JsonNullableFilter<"CronRun">
+    error?: StringNullableFilter<"CronRun"> | string | null
+  }, "id">
+
+  export type CronRunOrderByWithAggregationInput = {
+    id?: SortOrder
+    job?: SortOrder
+    pacificDate?: SortOrder
+    slot?: SortOrderInput | SortOrder
+    outcome?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrderInput | SortOrder
+    summary?: SortOrderInput | SortOrder
+    error?: SortOrderInput | SortOrder
+    _count?: CronRunCountOrderByAggregateInput
+    _max?: CronRunMaxOrderByAggregateInput
+    _min?: CronRunMinOrderByAggregateInput
+  }
+
+  export type CronRunScalarWhereWithAggregatesInput = {
+    AND?: CronRunScalarWhereWithAggregatesInput | CronRunScalarWhereWithAggregatesInput[]
+    OR?: CronRunScalarWhereWithAggregatesInput[]
+    NOT?: CronRunScalarWhereWithAggregatesInput | CronRunScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CronRun"> | string
+    job?: StringWithAggregatesFilter<"CronRun"> | string
+    pacificDate?: DateTimeWithAggregatesFilter<"CronRun"> | Date | string
+    slot?: StringNullableWithAggregatesFilter<"CronRun"> | string | null
+    outcome?: StringWithAggregatesFilter<"CronRun"> | string
+    reason?: StringNullableWithAggregatesFilter<"CronRun"> | string | null
+    startedAt?: DateTimeWithAggregatesFilter<"CronRun"> | Date | string
+    finishedAt?: DateTimeNullableWithAggregatesFilter<"CronRun"> | Date | string | null
+    summary?: JsonNullableWithAggregatesFilter<"CronRun">
+    error?: StringNullableWithAggregatesFilter<"CronRun"> | string | null
   }
 
   export type UserCreateInput = {
@@ -122343,6 +123456,97 @@ export namespace Prisma {
     uploadedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type CronRunCreateInput = {
+    id?: string
+    job: string
+    pacificDate: Date | string
+    slot?: string | null
+    outcome: string
+    reason?: string | null
+    startedAt?: Date | string
+    finishedAt?: Date | string | null
+    summary?: NullableJsonNullValueInput | InputJsonValue
+    error?: string | null
+  }
+
+  export type CronRunUncheckedCreateInput = {
+    id?: string
+    job: string
+    pacificDate: Date | string
+    slot?: string | null
+    outcome: string
+    reason?: string | null
+    startedAt?: Date | string
+    finishedAt?: Date | string | null
+    summary?: NullableJsonNullValueInput | InputJsonValue
+    error?: string | null
+  }
+
+  export type CronRunUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    job?: StringFieldUpdateOperationsInput | string
+    pacificDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    slot?: NullableStringFieldUpdateOperationsInput | string | null
+    outcome?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    summary?: NullableJsonNullValueInput | InputJsonValue
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type CronRunUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    job?: StringFieldUpdateOperationsInput | string
+    pacificDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    slot?: NullableStringFieldUpdateOperationsInput | string | null
+    outcome?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    summary?: NullableJsonNullValueInput | InputJsonValue
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type CronRunCreateManyInput = {
+    id?: string
+    job: string
+    pacificDate: Date | string
+    slot?: string | null
+    outcome: string
+    reason?: string | null
+    startedAt?: Date | string
+    finishedAt?: Date | string | null
+    summary?: NullableJsonNullValueInput | InputJsonValue
+    error?: string | null
+  }
+
+  export type CronRunUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    job?: StringFieldUpdateOperationsInput | string
+    pacificDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    slot?: NullableStringFieldUpdateOperationsInput | string | null
+    outcome?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    summary?: NullableJsonNullValueInput | InputJsonValue
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type CronRunUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    job?: StringFieldUpdateOperationsInput | string
+    pacificDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    slot?: NullableStringFieldUpdateOperationsInput | string | null
+    outcome?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    summary?: NullableJsonNullValueInput | InputJsonValue
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -128355,6 +129559,43 @@ export namespace Prisma {
 
   export type ShippingAttachmentSumOrderByAggregateInput = {
     fileSize?: SortOrder
+  }
+
+  export type CronRunCountOrderByAggregateInput = {
+    id?: SortOrder
+    job?: SortOrder
+    pacificDate?: SortOrder
+    slot?: SortOrder
+    outcome?: SortOrder
+    reason?: SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrder
+    summary?: SortOrder
+    error?: SortOrder
+  }
+
+  export type CronRunMaxOrderByAggregateInput = {
+    id?: SortOrder
+    job?: SortOrder
+    pacificDate?: SortOrder
+    slot?: SortOrder
+    outcome?: SortOrder
+    reason?: SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrder
+    error?: SortOrder
+  }
+
+  export type CronRunMinOrderByAggregateInput = {
+    id?: SortOrder
+    job?: SortOrder
+    pacificDate?: SortOrder
+    slot?: SortOrder
+    outcome?: SortOrder
+    reason?: SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrder
+    error?: SortOrder
   }
 
   export type FormCreateNestedManyWithoutCreatedByInput = {
@@ -173461,6 +174702,10 @@ export namespace Prisma {
      * @deprecated Use ShippingAttachmentDefaultArgs instead
      */
     export type ShippingAttachmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ShippingAttachmentDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use CronRunDefaultArgs instead
+     */
+    export type CronRunArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = CronRunDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany
