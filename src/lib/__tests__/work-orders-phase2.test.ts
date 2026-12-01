@@ -65,8 +65,9 @@ describe("attachments: the rules", () => {
 
 describe("notifications: the three new kinds", () => {
   it("the generated type list has the five original values unchanged, in order, plus the three new ones", () => {
-    expect(Object.keys(NotificationType)).toEqual(["TASK_DUE_SOON", "TASK_DUE_TODAY", "TASK_OVERDUE", "TASK_ESCALATED", "TASK_MISSED", "WORK_ORDER_ASSIGNED", "WORK_ORDER_COMPLETED", "WORK_ORDER_CANCELLED"]);
-    expect([...WO_NOTIFICATION_TYPES]).toEqual(["WORK_ORDER_ASSIGNED", "WORK_ORDER_COMPLETED", "WORK_ORDER_CANCELLED"]);
+    // …and, since editing a request was added, WORK_ORDER_UPDATED after them
+    expect(Object.keys(NotificationType)).toEqual(["TASK_DUE_SOON", "TASK_DUE_TODAY", "TASK_OVERDUE", "TASK_ESCALATED", "TASK_MISSED", "WORK_ORDER_ASSIGNED", "WORK_ORDER_COMPLETED", "WORK_ORDER_CANCELLED", "WORK_ORDER_UPDATED"]);
+    expect([...WO_NOTIFICATION_TYPES]).toEqual(["WORK_ORDER_ASSIGNED", "WORK_ORDER_COMPLETED", "WORK_ORDER_CANCELLED", "WORK_ORDER_UPDATED"]);
     for (const t of WO_NOTIFICATION_TYPES) expect(Object.keys(NotificationType)).toContain(t);
   });
   it("a work order notification links to its work order; every other kind keeps going to the dashboard", () => {

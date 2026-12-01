@@ -44,6 +44,15 @@ export const workOrderCan = {
   /** Edit the equipment / area list: supervisors and admins. */
   editEquipment: (v: Viewer) => v.role === "SUPERVISOR" || v.role === "ADMIN",
   /**
+   * Edit the request (problem, equipment, request type). While the work order is Open or In progress: the
+   * person who requested it, or an admin. Once it is Completed or Cancelled it is locked: only an admin
+   * may correct it, with a reason. The assignee never edits the request; a requester whose account was
+   * deleted leaves only admins. The facility is not editable by anyone.
+   */
+  editRequest: (v: Viewer, wo: WorkOrderPeople & { status: string }) => (isOpenStatus(wo.status) ? isAdmin(v) || isRequester(v, wo) : isAdmin(v)),
+  /** Change the priority (which moves the due date): an admin only, with a reason, while the work order is Open or In progress. */
+  changePriority: (v: Viewer, wo: { status: string }) => isAdmin(v) && isOpenStatus(wo.status),
+  /**
    * Add a file. Photos of the problem: the requester or the assignee, while the work order is open or in
    * progress. Photos of the repair: the assignee, during Step 2 (in progress). Once the work order is
    * Completed or Cancelled nothing more is added, except by an admin, who may always add.
@@ -96,7 +105,7 @@ export const woAttachmentHref = (workOrderId: string, attachmentId: string, down
 
 // ── Notifications ───────────────────────────────────────────────────────────────
 
-export const WO_NOTIFICATION_TYPES = ["WORK_ORDER_ASSIGNED", "WORK_ORDER_COMPLETED", "WORK_ORDER_CANCELLED"] as const;
+export const WO_NOTIFICATION_TYPES = ["WORK_ORDER_ASSIGNED", "WORK_ORDER_COMPLETED", "WORK_ORDER_CANCELLED", "WORK_ORDER_UPDATED"] as const;
 export type WoNotificationType = (typeof WO_NOTIFICATION_TYPES)[number];
 /**
  * The key that makes a notification unique: the kind of event, the work order, and the change-log entry
@@ -133,6 +142,16 @@ export function formatTime(t: string | null | undefined): string {
 }
 /** Overdue: past its due date (Pacific) and still open or in progress. */
 export const isOverdue = (wo: { dueDate: string; status: string }, today: string) => isOpenStatus(wo.status) && wo.dueDate < today;
+
+/**
+ * The due date after an admin changes the priority: counted from the day the work order was requested
+ * (High = that day, Medium = 7 days later, Low = 30 days later), but never earlier than the day of the
+ * change — raising the priority of last week's order makes it due today, not overdue since last week.
+ */
+export function priorityDueDate(priority: string, requestDay: string, today: string): string {
+  const fromRequest = dueDateFor(priority, requestDay);
+  return fromRequest < today ? today : fromRequest;
+}
 
 // ── The task ────────────────────────────────────────────────────────────────────
 
@@ -174,6 +193,60 @@ export function parseRequest(body: Record<string, unknown> | null | undefined): 
   if (!(data.priority in WO_PRIORITIES)) problems.push({ field: "priority", message: "Priority: choose High, Medium or Low." });
   if (!data.assigneeId) problems.push({ field: "assigneeId", message: "Assigned to: choose who will do the work (it can be you)." });
   return { data, problems };
+}
+
+// ── Editing the request after it was opened ─────────────────────────────────────
+
+/** What an edit of the request may carry. The facility is not among them: it is never editable. */
+export const REQUEST_EDIT_FIELDS = ["requestType", "equipmentId", "equipmentName", "problem", "priority"] as const;
+export interface RequestEdit { requestType?: string; equipmentId?: string | null; equipmentName?: string; problem?: string; priority?: string }
+/** Whether an edit must carry a written reason: always on a locked work order, and whenever the priority changes. */
+export const editNeedsReason = (wo: { status: string }, changesPriority: boolean) => !isOpenStatus(wo.status) || changesPriority;
+
+/**
+ * Reads the request fields present in an edit. Only what was sent is read, so an edit of the problem
+ * alone leaves the rest untouched. "other" or nothing as the equipment means a name typed by hand.
+ */
+export function parseRequestEdit(body: Record<string, unknown> | null | undefined): { data: RequestEdit; problems: WoProblem[] } {
+  const b = body ?? {};
+  const data: RequestEdit = {};
+  const problems: WoProblem[] = [];
+  if ("requestType" in b) {
+    const v = str(b.requestType, 40);
+    if (v in WO_REQUEST_TYPES) data.requestType = v; else problems.push({ field: "requestType", message: "Request type: choose Machinery / Equipment or Facility." });
+  }
+  if ("equipmentId" in b || "equipmentName" in b) {
+    const picked = str(b.equipmentId, 60);
+    if (picked && picked !== OTHER_EQUIPMENT) data.equipmentId = picked;
+    else {
+      const name = typeof b.equipmentName === "string" ? b.equipmentName.replace(/\s+/g, " ").trim() : "";
+      if (!name) problems.push({ field: "equipmentName", message: "Equipment or area: choose one from the list, or choose Other and type its name." });
+      else if (name.length > 200) problems.push({ field: "equipmentName", message: "Equipment or area: the name is too long (200 characters at most)." });
+      else { data.equipmentId = null; data.equipmentName = name; }
+    }
+  }
+  if ("problem" in b) {
+    const v = typeof b.problem === "string" ? b.problem.trim() : "";
+    if (!v) problems.push({ field: "problem", message: "Description of the problem: describe it." });
+    else if (v.length > 5000) problems.push({ field: "problem", message: "Description of the problem: too long (5000 characters at most)." });
+    else data.problem = v;
+  }
+  if ("priority" in b) {
+    const v = str(b.priority, 20);
+    if (v in WO_PRIORITIES) data.priority = v; else problems.push({ field: "priority", message: "Priority: choose High, Medium or Low." });
+  }
+  return { data, problems };
+}
+/** What the record page needs to offer the edit: decided on the server. */
+export interface RequestEditState {
+  /** This person may edit the request now. */
+  allowed: boolean;
+  /** This person may also change the priority (an admin, while the order is open). */
+  priority: boolean;
+  /** The work order is Completed or Cancelled: the edit is an admin's correction and needs a reason. */
+  locked: boolean;
+  /** The version of the request, sent back with the edit. Separate from the version Step 2 saves use. */
+  version: string;
 }
 
 /** The fields of Step 2, the action. */
@@ -284,14 +357,17 @@ export function defaultFacility(lastWorkOrderFacility: string | null | undefined
 
 // ── The change log ──────────────────────────────────────────────────────────────
 
-export type WoEventAction = "created" | "started" | "draft_saved" | "completed" | "reassigned" | "cancelled" | "task_completed" | "attachment_added" | "attachment_removed";
+export type WoEventAction = "created" | "started" | "draft_saved" | "completed" | "reassigned" | "cancelled" | "task_completed" | "attachment_added" | "attachment_removed"
+  | "request_edited" | "priority_changed" | "corrected";
 export const WO_ACTION_LABELS: Record<WoEventAction, string> = {
   created: "Created", started: "Started", draft_saved: "Step 2 saved", completed: "Completed", reassigned: "Reassigned", cancelled: "Cancelled / voided", task_completed: "Task completed",
-  attachment_added: "File added", attachment_removed: "File removed",
+  attachment_added: "File added", attachment_removed: "File removed", request_edited: "Request edited", priority_changed: "Priority changed", corrected: "Corrected by an admin",
 };
+/** The actions that are an edit of the request after it was opened. */
+export const REQUEST_EDIT_ACTIONS: readonly string[] = ["request_edited", "priority_changed", "corrected"];
 export const WO_FIELD_LABELS: Record<string, string> = {
   ...STEP2_LABELS, status: "Status", assignee: "Assigned to", priority: "Priority", dueDate: "Due date", cancelReason: "Reason", facility: "Facility", requestType: "Request type",
-  equipmentName: "Equipment or area", problem: "Problem", task: "Task", attachment: "File",
+  equipmentName: "Equipment or area", problem: "Problem", task: "Task", attachment: "File", equipmentSource: "Equipment chosen",
 };
 /** A change as the log shows it: "Status: Open → In progress". */
 export function describeWoChange(c: Change, names: Record<string, string> = {}): string {

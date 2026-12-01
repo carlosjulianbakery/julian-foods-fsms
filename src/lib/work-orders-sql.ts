@@ -121,3 +121,14 @@ export const WORK_ORDER_PHASE2_SQL: string[] = [
   `ALTER TYPE "NotificationType" ADD VALUE IF NOT EXISTS 'WORK_ORDER_COMPLETED'`,
   `ALTER TYPE "NotificationType" ADD VALUE IF NOT EXISTS 'WORK_ORDER_CANCELLED'`,
 ];
+
+/**
+ * Editing a request after it was opened: one additive column on work_orders — the request's own version,
+ * so an edit of the request and a Step 2 save never make each other stale — and one new value on the
+ * existing "NotificationType" enum. Nothing is taken away. Postgres 12 and later accept ADD VALUE inside a
+ * transaction; the new value is simply not usable until that transaction has committed.
+ */
+export const WORK_ORDER_REQUEST_EDIT_SQL: string[] = [
+  `ALTER TABLE work_orders ADD COLUMN IF NOT EXISTS "requestUpdatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`,
+  `ALTER TYPE "NotificationType" ADD VALUE IF NOT EXISTS 'WORK_ORDER_UPDATED'`,
+];

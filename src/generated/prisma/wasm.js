@@ -1366,7 +1366,8 @@ exports.Prisma.WorkOrderScalarFieldEnum = {
   taskInstanceId: 'taskInstanceId',
   updatedById: 'updatedById',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  requestUpdatedAt: 'requestUpdatedAt'
 };
 
 exports.Prisma.WorkOrderEventScalarFieldEnum = {
@@ -1630,7 +1631,8 @@ exports.NotificationType = exports.$Enums.NotificationType = {
   TASK_MISSED: 'TASK_MISSED',
   WORK_ORDER_ASSIGNED: 'WORK_ORDER_ASSIGNED',
   WORK_ORDER_COMPLETED: 'WORK_ORDER_COMPLETED',
-  WORK_ORDER_CANCELLED: 'WORK_ORDER_CANCELLED'
+  WORK_ORDER_CANCELLED: 'WORK_ORDER_CANCELLED',
+  WORK_ORDER_UPDATED: 'WORK_ORDER_UPDATED'
 };
 
 exports.Prisma.ModelName = {

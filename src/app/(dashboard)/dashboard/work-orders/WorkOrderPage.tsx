@@ -1,18 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ChevronLeft } from "lucide-react";
-import { WorkOrderRecord } from "@/components/work-orders/WorkOrderRecord";
+import { WorkOrderRecord, type DuplicateRow } from "@/components/work-orders/WorkOrderRecord";
 import type { WorkOrderEventRow } from "@/components/work-orders/WorkOrderParts";
 import { ATTACHMENT_TYPES } from "@/lib/quality";
-import { woAttachmentFolder, type WoProblem, type WorkOrderAttachmentRow } from "@/lib/work-orders";
+import { woAttachmentFolder, type RequestEditState, type WoProblem, type WorkOrderAttachmentRow } from "@/lib/work-orders";
 
 type Values = Record<string, string | boolean | null>;
 interface Loaded {
   record: Values; events: WorkOrderEventRow[]; names: Record<string, string>; task: { id: string; status: string; dueDate: string } | null; assigneeActive: boolean;
   can: { work: boolean; reassign: boolean; cancel: boolean; addProblemFile: boolean; addRepairFile: boolean }; viewer: { id: string; name: string }; today: string;
   attachments: WorkOrderAttachmentRow[];
+  requestEdit?: RequestEditState;
 }
 /** Some phones give HEIC photos no type: fall back to the file's extension. */
 const mimeOf = (file: File) => file.type || ({ heic: "image/heic", heif: "image/heif", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", pdf: "application/pdf" } as Record<string, string>)[file.name.split(".").pop()?.toLowerCase() ?? ""] || "";
@@ -24,6 +25,10 @@ export function WorkOrderPage({ id }: { id: string }) {
   const api = `/api/work-orders/${id}`;
   const [data, setData] = useState<Loaded | null>(null);
   const [users, setUsers] = useState<{ id: string; name: string }[]>([]);
+  const [equipment, setEquipment] = useState<{ id: string; facility: string; name: string }[]>([]);
+  const [editDuplicates, setEditDuplicates] = useState<DuplicateRow[]>([]);
+  // What is typed in Step 2 and not saved yet. It survives every reload of the record, so it is never discarded.
+  const unsavedStep2 = useRef<Values | null>(null);
   const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState("");
@@ -33,7 +38,8 @@ export function WorkOrderPage({ id }: { id: string }) {
     try {
       const [r, o] = await Promise.all([fetch(api, { cache: "no-store" }), fetch("/api/work-orders/options", { cache: "no-store" })]);
       if (!r.ok || !o.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "Could not load this work order.");
-      setData(await r.json()); setUsers(((await o.json()) as { users: { id: string; name: string }[] }).users); setVersion((v) => v + 1);
+      const options = (await o.json()) as { users: { id: string; name: string }[]; equipment?: { id: string; facility: string; name: string }[] };
+      setData(await r.json()); setUsers(options.users); setEquipment(options.equipment ?? []); setVersion((v) => v + 1);
     } catch (e) { setLoadError(e instanceof Error ? e.message : "Could not load this work order."); }
   }, [api]);
   useEffect(() => { void load(); }, [load]);
@@ -71,18 +77,46 @@ export function WorkOrderPage({ id }: { id: string }) {
     finally { setPdfBusy(false); }
   }
 
-  async function send(url: string, method: "PATCH" | "POST" | "DELETE", body: Record<string, unknown>) {
+  /** `savesStep2`: this call stores what is typed in Step 2, so once it succeeds nothing is unsaved any more. */
+  async function send(url: string, method: "PATCH" | "POST" | "DELETE", body: Record<string, unknown>, savesStep2 = false) {
     setBusy(true); setFailure({});
     try {
       const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, expectedUpdatedAt: data?.record.updatedAt }) });
       const out = (await res.json().catch(() => ({}))) as { error?: string; problems?: WoProblem[] };
+      // On a refusal the record is reloaded if it was stale; what was typed in Step 2 is kept either way (unsavedStep2)
       if (!res.ok) { setFailure({ error: out.error ?? "Could not save.", problems: out.problems }); if (res.status === 409) await load(); return; }
+      if (savesStep2) unsavedStep2.current = null;
       // The task changed with the work order: let the dashboard and the sidebar badge catch up
       window.dispatchEvent(new CustomEvent("task-action"));
       await load();
       router.refresh();
     } catch { setFailure({ error: "Could not save. Check your connection." }); }
     finally { setBusy(false); }
+  }
+
+  /** Saves an edit of the request. It carries the request's own version, so a Step 2 save in between never makes it stale. */
+  async function editRequest(changed: Record<string, string>, reason: string) {
+    setBusy(true); setFailure({});
+    try {
+      const res = await fetch(`${api}/request`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...changed, ...(reason ? { reason } : {}), expectedRequestUpdatedAt: data?.requestEdit?.version }) });
+      const out = (await res.json().catch(() => ({}))) as { error?: string; problems?: WoProblem[]; code?: string };
+      if (!res.ok) { setFailure({ error: out.error ?? "Could not save.", problems: out.problems }); if (res.status === 409 && out.code !== "no_change") await load(); return; }
+      // The task's label or due date may have changed with it
+      window.dispatchEvent(new CustomEvent("task-action"));
+      setEditDuplicates([]);
+      await load();
+      router.refresh();
+    } catch { setFailure({ error: "Could not save. Check your connection." }); }
+    finally { setBusy(false); }
+  }
+
+  /** Other open work orders for the equipment being chosen in the edit, this one left out. Only a warning. */
+  async function lookUpDuplicates(equipmentId: string, equipmentName: string) {
+    if (!equipmentId && !equipmentName.trim()) { setEditDuplicates([]); return; }
+    try {
+      const res = await fetch(`${api}/request?equipmentId=${encodeURIComponent(equipmentId)}&equipmentName=${encodeURIComponent(equipmentName)}`, { cache: "no-store" });
+      if (res.ok) setEditDuplicates(((await res.json()) as { duplicates: DuplicateRow[] }).duplicates);
+    } catch { /* the warning is only a help */ }
   }
 
   const back = (
@@ -99,14 +133,18 @@ export function WorkOrderPage({ id }: { id: string }) {
         key={version} record={data.record} events={data.events} names={data.names} users={users} viewer={data.viewer} can={data.can} assigneeActive={data.assigneeActive} task={data.task}
         today={data.today} busy={busy} error={failure.error} problems={failure.problems}
         onStart={() => void send(`${api}/start`, "POST", {})}
-        onSaveDraft={(changed) => void send(api, "PATCH", changed)}
-        onComplete={(values) => void send(`${api}/complete`, "POST", values)}
+        onSaveDraft={(changed) => void send(api, "PATCH", changed, true)}
+        onComplete={(values) => void send(`${api}/complete`, "POST", values, true)}
         onReassign={(assigneeId) => void send(`${api}/assign`, "POST", { assigneeId })}
         onCancel={(reason) => void send(`${api}/cancel`, "POST", { reason })}
         attachments={data.attachments ?? []}
         onUpload={(file, kind, description) => void uploadFile(file, kind, description)}
         onRemoveAttachment={(attachmentId) => void send(`${api}/attachments/${attachmentId}`, "DELETE", {})}
         onDownloadPdf={() => void downloadPdf()} pdfBusy={pdfBusy}
+        requestEdit={data.requestEdit} equipment={equipment.filter((e) => e.facility === data.record.facility)} editDuplicates={editDuplicates}
+        onEditEquipmentChange={(equipmentId, equipmentName) => void lookUpDuplicates(equipmentId, equipmentName)}
+        onEditRequest={(changed, reason) => void editRequest(changed, reason)}
+        initialStep2={unsavedStep2.current} onStep2Change={(unsaved) => { unsavedStep2.current = unsaved; }}
       />
     </div>
   );

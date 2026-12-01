@@ -572,7 +572,8 @@ export const NotificationType: {
   TASK_MISSED: 'TASK_MISSED',
   WORK_ORDER_ASSIGNED: 'WORK_ORDER_ASSIGNED',
   WORK_ORDER_COMPLETED: 'WORK_ORDER_COMPLETED',
-  WORK_ORDER_CANCELLED: 'WORK_ORDER_CANCELLED'
+  WORK_ORDER_CANCELLED: 'WORK_ORDER_CANCELLED',
+  WORK_ORDER_UPDATED: 'WORK_ORDER_UPDATED'
 };
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
@@ -92551,6 +92552,7 @@ export namespace Prisma {
     updatedById: string | null
     createdAt: Date | null
     updatedAt: Date | null
+    requestUpdatedAt: Date | null
   }
 
   export type WorkOrderMaxAggregateOutputType = {
@@ -92589,6 +92591,7 @@ export namespace Prisma {
     updatedById: string | null
     createdAt: Date | null
     updatedAt: Date | null
+    requestUpdatedAt: Date | null
   }
 
   export type WorkOrderCountAggregateOutputType = {
@@ -92627,6 +92630,7 @@ export namespace Prisma {
     updatedById: number
     createdAt: number
     updatedAt: number
+    requestUpdatedAt: number
     _all: number
   }
 
@@ -92667,6 +92671,7 @@ export namespace Prisma {
     updatedById?: true
     createdAt?: true
     updatedAt?: true
+    requestUpdatedAt?: true
   }
 
   export type WorkOrderMaxAggregateInputType = {
@@ -92705,6 +92710,7 @@ export namespace Prisma {
     updatedById?: true
     createdAt?: true
     updatedAt?: true
+    requestUpdatedAt?: true
   }
 
   export type WorkOrderCountAggregateInputType = {
@@ -92743,6 +92749,7 @@ export namespace Prisma {
     updatedById?: true
     createdAt?: true
     updatedAt?: true
+    requestUpdatedAt?: true
     _all?: true
   }
 
@@ -92854,6 +92861,7 @@ export namespace Prisma {
     updatedById: string | null
     createdAt: Date
     updatedAt: Date
+    requestUpdatedAt: Date
     _count: WorkOrderCountAggregateOutputType | null
     _min: WorkOrderMinAggregateOutputType | null
     _max: WorkOrderMaxAggregateOutputType | null
@@ -92909,6 +92917,7 @@ export namespace Prisma {
     updatedById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    requestUpdatedAt?: boolean
   }, ExtArgs["result"]["workOrder"]>
 
   export type WorkOrderSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -92947,6 +92956,7 @@ export namespace Prisma {
     updatedById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    requestUpdatedAt?: boolean
   }, ExtArgs["result"]["workOrder"]>
 
   export type WorkOrderSelectScalar = {
@@ -92985,6 +92995,7 @@ export namespace Prisma {
     updatedById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    requestUpdatedAt?: boolean
   }
 
 
@@ -93027,6 +93038,7 @@ export namespace Prisma {
       updatedById: string | null
       createdAt: Date
       updatedAt: Date
+      requestUpdatedAt: Date
     }, ExtArgs["result"]["workOrder"]>
     composites: {}
   }
@@ -93455,6 +93467,7 @@ export namespace Prisma {
     readonly updatedById: FieldRef<"WorkOrder", 'String'>
     readonly createdAt: FieldRef<"WorkOrder", 'DateTime'>
     readonly updatedAt: FieldRef<"WorkOrder", 'DateTime'>
+    readonly requestUpdatedAt: FieldRef<"WorkOrder", 'DateTime'>
   }
     
 
@@ -104195,7 +104208,8 @@ export namespace Prisma {
     taskInstanceId: 'taskInstanceId',
     updatedById: 'updatedById',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    requestUpdatedAt: 'requestUpdatedAt'
   };
 
   export type WorkOrderScalarFieldEnum = (typeof WorkOrderScalarFieldEnum)[keyof typeof WorkOrderScalarFieldEnum]
@@ -112466,6 +112480,7 @@ export namespace Prisma {
     updatedById?: StringNullableFilter<"WorkOrder"> | string | null
     createdAt?: DateTimeFilter<"WorkOrder"> | Date | string
     updatedAt?: DateTimeFilter<"WorkOrder"> | Date | string
+    requestUpdatedAt?: DateTimeFilter<"WorkOrder"> | Date | string
   }
 
   export type WorkOrderOrderByWithRelationInput = {
@@ -112504,6 +112519,7 @@ export namespace Prisma {
     updatedById?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    requestUpdatedAt?: SortOrder
   }
 
   export type WorkOrderWhereUniqueInput = Prisma.AtLeast<{
@@ -112545,6 +112561,7 @@ export namespace Prisma {
     updatedById?: StringNullableFilter<"WorkOrder"> | string | null
     createdAt?: DateTimeFilter<"WorkOrder"> | Date | string
     updatedAt?: DateTimeFilter<"WorkOrder"> | Date | string
+    requestUpdatedAt?: DateTimeFilter<"WorkOrder"> | Date | string
   }, "id" | "reference">
 
   export type WorkOrderOrderByWithAggregationInput = {
@@ -112583,6 +112600,7 @@ export namespace Prisma {
     updatedById?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    requestUpdatedAt?: SortOrder
     _count?: WorkOrderCountOrderByAggregateInput
     _max?: WorkOrderMaxOrderByAggregateInput
     _min?: WorkOrderMinOrderByAggregateInput
@@ -112627,6 +112645,7 @@ export namespace Prisma {
     updatedById?: StringNullableWithAggregatesFilter<"WorkOrder"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"WorkOrder"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"WorkOrder"> | Date | string
+    requestUpdatedAt?: DateTimeWithAggregatesFilter<"WorkOrder"> | Date | string
   }
 
   export type WorkOrderEventWhereInput = {
@@ -122309,6 +122328,7 @@ export namespace Prisma {
     updatedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    requestUpdatedAt?: Date | string
   }
 
   export type WorkOrderUncheckedCreateInput = {
@@ -122347,6 +122367,7 @@ export namespace Prisma {
     updatedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    requestUpdatedAt?: Date | string
   }
 
   export type WorkOrderUpdateInput = {
@@ -122385,6 +122406,7 @@ export namespace Prisma {
     updatedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    requestUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WorkOrderUncheckedUpdateInput = {
@@ -122423,6 +122445,7 @@ export namespace Prisma {
     updatedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    requestUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WorkOrderCreateManyInput = {
@@ -122461,6 +122484,7 @@ export namespace Prisma {
     updatedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    requestUpdatedAt?: Date | string
   }
 
   export type WorkOrderUpdateManyMutationInput = {
@@ -122499,6 +122523,7 @@ export namespace Prisma {
     updatedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    requestUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WorkOrderUncheckedUpdateManyInput = {
@@ -122537,6 +122562,7 @@ export namespace Prisma {
     updatedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    requestUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WorkOrderEventCreateInput = {
@@ -129042,6 +129068,7 @@ export namespace Prisma {
     updatedById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    requestUpdatedAt?: SortOrder
   }
 
   export type WorkOrderMaxOrderByAggregateInput = {
@@ -129080,6 +129107,7 @@ export namespace Prisma {
     updatedById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    requestUpdatedAt?: SortOrder
   }
 
   export type WorkOrderMinOrderByAggregateInput = {
@@ -129118,6 +129146,7 @@ export namespace Prisma {
     updatedById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    requestUpdatedAt?: SortOrder
   }
 
   export type WorkOrderEventCountOrderByAggregateInput = {

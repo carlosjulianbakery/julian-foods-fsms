@@ -10,16 +10,16 @@ import type { Prisma } from "@/generated/prisma";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { notifyUser } from "@/lib/notify";
-import { getPacificToday } from "@/lib/pacific-time";
+import { getPacificToday, toPacificDateStr } from "@/lib/pacific-time";
 import { ATTACHMENT_MAX_BYTES, REFERENCE_KIND, formatDay, formatReference, isDate } from "@/lib/quality";
 import { QUALITY_NEXT_NUMBER_SQL } from "@/lib/quality-sql";
 import { completeRuleInstanceForSubmission } from "@/lib/task-completion";
 import { RANK_STEP } from "@/lib/task-order";
 import {
-  OTHER_EQUIPMENT, STEP2_FIELDS, WORK_ORDER_FORM_KEY, WO_ATTACHMENT_KINDS, WO_FACILITIES, WO_RULE_TITLE, WO_STATUSES, completionProblems, defaultFacility, diffFields, dueDateFor,
-  filterWorkOrders, isOpenStatus, isOverdue, parseRequest, parseStep2, step2OrderProblems, taskHasRealHistory, taskStatusForDue, woAttachmentFolder, woAttachmentPathname,
-  woAttachmentProblem, woNotificationKey, workOrderCan, workOrderTaskKey, workOrderTaskLabel,
-  type Change, type FieldValue, type Viewer, type WoAttachmentInput, type WoEventAction, type WoProblem, type WorkOrderAttachmentRow, type WorkOrderFilters, type WorkOrderRow,
+  OTHER_EQUIPMENT, STEP2_FIELDS, WORK_ORDER_FORM_KEY, WO_ATTACHMENT_KINDS, WO_FACILITIES, WO_PRIORITIES, WO_RULE_TITLE, WO_STATUSES, completionProblems, defaultFacility, diffFields, dueDateFor,
+  editNeedsReason, filterWorkOrders, isOpenStatus, isOverdue, parseRequest, parseRequestEdit, parseStep2, priorityDueDate, step2OrderProblems, taskHasRealHistory, taskStatusForDue, woAttachmentFolder,
+  woAttachmentPathname, woAttachmentProblem, woNotificationKey, workOrderCan, workOrderTaskKey, workOrderTaskLabel,
+  type Change, type FieldValue, type RequestEditState, type Viewer, type WoAttachmentInput, type WoEventAction, type WoProblem, type WorkOrderAttachmentRow, type WorkOrderFilters, type WorkOrderRow,
 } from "@/lib/work-orders";
 import { workOrderExportFileName, workOrdersCsv, type WorkOrderExportRow } from "@/lib/work-orders-export";
 import { buildWorkOrderPdfHtml } from "@/lib/work-orders-pdf";
@@ -273,7 +273,7 @@ export async function createWorkOrder(actor: Actor, body: Record<string, unknown
         status: "open", dueDate, requestedById: actor.id, requestedByName: actor.name, requestedAt: now, assigneeId: assignee!.id, assigneeName: assignee!.name,
         startedAt: null, startDate: null, startTime: null, stopTime: null, repairedByKind: null, repairedByUserId: null, repairedByName: "", toolsAccounted: null, workDescription: "",
         completedDate: null, signatureName: "", signedById: null, signedAt: null, cancelledAt: null, cancelledById: null, cancelReason: null, taskInstanceId: null, updatedById: actor.id,
-        createdAt: now, updatedAt: now,
+        createdAt: now, updatedAt: now, requestUpdatedAt: now,
       },
     });
     const event = await recordEvent(tx, row, "created", actor, diffFields({}, { facility: data.facility, requestType: data.requestType, equipmentName: data.equipmentName, priority: data.priority, dueDate: day(dueDate), assignee: assignee!.name, status: "open" }));
@@ -319,6 +319,8 @@ export async function getWorkOrder(viewer: Actor, id: string) {
       work: workOrderCan.work(viewer, row), reassign: workOrderCan.reassign(viewer, row), cancel: workOrderCan.cancel(viewer, row),
       addProblemFile: workOrderCan.addAttachment(viewer, row, "problem"), addRepairFile: workOrderCan.addAttachment(viewer, row, "repair"),
     },
+    // Editing the request: decided here; its own version, so it never collides with a Step 2 save
+    requestEdit: requestEditState(viewer, row),
     viewer: { id: viewer.id, name: viewer.name }, today: getPacificToday(),
   };
 }
@@ -488,6 +490,140 @@ export async function cancelWorkOrder(actor: Actor, id: string, body: { reason?:
   });
   await notifyCancelled(actor, out.current, out.current.assigneeId, out.eventId, out.reason);
   return { status: out.status, updatedAt: out.updatedAt };
+}
+
+// ── Editing the request after it was opened ─────────────────────────────────────
+// The request (problem, equipment, request type, priority) has its OWN version, `requestUpdatedAt`,
+// separate from `updatedAt`, which Step 2 and the status actions use. An edit of the request checks and
+// moves only its own version, so it never makes the assignee's Step 2 save stale, and a Step 2 save never
+// makes an edit of the request stale.
+
+/** The version of the request. A work order written before the column existed counts from its creation. */
+const requestVersion = (w: Wo) => ((w as { requestUpdatedAt?: Date | null }).requestUpdatedAt ?? w.createdAt).toISOString();
+const requestEditState = (viewer: Viewer, w: Wo): RequestEditState => ({
+  allowed: workOrderCan.editRequest(viewer, w), priority: workOrderCan.changePriority(viewer, w), locked: !isOpenStatus(w.status), version: requestVersion(w),
+});
+
+/** Tells the assignee that the priority, the due date or the equipment of their work order changed. Never the person who made the change. */
+async function notifyUpdated(actor: Actor, wo: NotifyAbout, assigneeId: string | null, eventId: string, changes: Change[]) {
+  if (!assigneeId || assigneeId === actor.id) return;
+  const of = (field: string) => changes.find((c) => c.field === field);
+  const parts = [
+    of("priority") ? `Priority: ${WO_PRIORITIES[String(of("priority")!.from)] ?? of("priority")!.from} → ${WO_PRIORITIES[String(of("priority")!.to)] ?? of("priority")!.to}.` : "",
+    of("dueDate") ? `Due date: ${formatDay(String(of("dueDate")!.from))} → ${formatDay(String(of("dueDate")!.to))}.` : "",
+    of("equipmentName") ? `Equipment or area: ${brief(String(of("equipmentName")!.from), 50)} → ${brief(String(of("equipmentName")!.to), 50)}.` : "",
+  ].filter(Boolean);
+  if (parts.length === 0) return;
+  await notifyUser({
+    userId: assigneeId, type: "WORK_ORDER_UPDATED", instanceId: wo.taskInstanceId ?? undefined,
+    title: `${wo.reference} updated`,
+    body: `${parts.join(" ")} Changed by ${actor.name}.`,
+    dedupeKey: woNotificationKey("WORK_ORDER_UPDATED", wo.id, eventId),
+  });
+}
+
+/** Open work orders for the equipment an edit would give this one, itself left out: a warning, never a block. */
+export async function requestEditDuplicates(viewer: Actor, id: string, equipmentId: string | null, equipmentName: string) {
+  const current = await load(prisma, viewer, id);
+  let name = equipmentName;
+  if (equipmentId) name = (await prisma.workOrderEquipment.findUnique({ where: { id: equipmentId } }))?.name ?? equipmentName;
+  return { duplicates: await findDuplicates(viewer, current.facility, equipmentId, name, id) };
+}
+
+/**
+ * Edits the request of a work order: the problem, the equipment or area, the request type and — an admin
+ * only, with a reason — the priority. The facility is never changed. On a Completed or Cancelled work
+ * order this is an admin's correction and needs a reason. Every edit writes its line in the change log
+ * with the old and the new value of each field.
+ *
+ * The task follows: its label is rewritten on the same row when the equipment or the problem changes, and
+ * its due date moves with the work order's when the priority changes. A task that is already finished is
+ * left exactly as it is.
+ */
+export async function editWorkOrderRequest(actor: Actor, id: string, body: Record<string, unknown> | null) {
+  const out = await write(async (tx) => {
+    const current = await load(tx, actor, id);
+    const open = isOpenStatus(current.status);
+    if (!workOrderCan.editRequest(actor, current)) {
+      throw refuse(403, open
+        ? "Only the person who requested this work order, or an admin, can edit the request."
+        : `This work order is ${WO_STATUSES[current.status].toLowerCase()} and locked: only an admin can correct it, with a reason.`, { code: open ? "forbidden" : "locked" });
+    }
+    if (typeof body?.expectedRequestUpdatedAt !== "string") throw refuse(400, "expectedRequestUpdatedAt is required.");
+    const stale = () => refuse(409, "Someone else edited this request. Reload to see the latest version.", { code: "request_conflict" });
+    if (body.expectedRequestUpdatedAt !== requestVersion(current)) throw stale();
+
+    const { data, problems } = parseRequestEdit(body);
+    if ("facility" in body && body.facility !== current.facility) {
+      problems.push({ field: "facility", message: "Facility: it cannot be changed. Cancel this work order and open a new one for the other facility." });
+    }
+    // The equipment comes from this facility's list, or is typed by hand. The item it already has may stay even if it was retired since.
+    if (typeof data.equipmentId === "string") {
+      if (data.equipmentId === current.equipmentId) { delete data.equipmentId; delete data.equipmentName; }
+      else {
+        const item = await tx.workOrderEquipment.findUnique({ where: { id: data.equipmentId } });
+        if (!item || item.facility !== current.facility || item.retiredAt) problems.push({ field: "equipmentName", message: "Equipment or area: that item is not in this facility's list any more. Choose another, or choose Other." });
+        else data.equipmentName = item.name;
+      }
+    }
+    const changesPriority = data.priority !== undefined && data.priority !== current.priority;
+    if (changesPriority && !workOrderCan.changePriority(actor, current)) {
+      throw refuse(403, open ? "Only an admin can change the priority." : `The priority cannot be changed once a work order is ${WO_STATUSES[current.status].toLowerCase()}.`, { code: "priority" });
+    }
+    const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+    if (editNeedsReason(current, changesPriority) && reason.length < 3) {
+      problems.push({ field: "reason", message: changesPriority ? "Reason: say why the priority is changing." : "Reason: say why you are correcting this work order." });
+    }
+    if (problems.length) throw invalid(problems);
+
+    // What really changes, field by field
+    const next: Record<string, unknown> = { ...data };
+    const changes = diffFields(current, next, ["requestType", "equipmentName", "problem", "priority"]);
+    const today = getPacificToday();
+    if (changesPriority) {
+      const due = priorityDueDate(data.priority!, toPacificDateStr(current.requestedAt), today);
+      if (due !== day(current.dueDate)) { next.dueDate = toDate(due); changes.push({ field: "dueDate", from: day(current.dueDate), to: due }); }
+    }
+    // The same name, now taken from the list (or typed instead): nothing a reader sees changes, but it is still said
+    const sourceOnly = changes.length === 0 && "equipmentId" in data && (data.equipmentId ?? null) !== (current.equipmentId ?? null);
+    if (sourceOnly) changes.push({ field: "equipmentSource", from: current.equipmentId ? "From the list" : "Typed by hand", to: data.equipmentId ? "From the list" : "Typed by hand" });
+    if (changes.length === 0) throw refuse(409, "Nothing was changed.", { code: "no_change" });
+
+    const now = new Date(Math.max(Date.now(), new Date(requestVersion(current)).getTime() + 1));
+    const versionHeld = (current as { requestUpdatedAt?: Date | null }).requestUpdatedAt;
+    const res = await tx.workOrder.updateMany({
+      // Only the request's own version is checked and moved; `updatedAt` (Step 2, status) is left alone
+      where: { id, status: current.status, ...(versionHeld ? { requestUpdatedAt: versionHeld } : {}) },
+      data: { ...next, requestUpdatedAt: now, updatedById: actor.id } as never,
+    });
+    if (res.count !== 1) throw stale();
+    const action: WoEventAction = !open ? "corrected" : changesPriority ? "priority_changed" : "request_edited";
+    const event = await recordEvent(tx, current, action, actor, changes, reason || null);
+
+    // The task: the same row, rewritten in place. A finished task is never touched.
+    const task = await taskOf(tx, current);
+    const of = (field: string) => changes.find((c) => c.field === field);
+    if (task && TASK_OPEN.includes(task.status) && (of("equipmentName") || of("problem") || of("dueDate"))) {
+      const label = workOrderTaskLabel(current.reference, (next.equipmentName as string | undefined) ?? current.equipmentName, (next.problem as string | undefined) ?? current.problem);
+      const taskData: Record<string, unknown> = {};
+      const notes: string[] = [];
+      if (label !== task.label) { taskData.label = label; notes.push("label updated"); }
+      if (of("dueDate")) {
+        const due = String(of("dueDate")!.to);
+        taskData.dueDate = toDate(due);
+        // Nobody is working on it: its status follows the new due date. In progress stays in progress.
+        if (task.status !== "IN_PROGRESS") taskData.status = taskStatusForDue(due, today);
+        notes.push(`due date ${formatDay(String(of("dueDate")!.from))} → ${formatDay(due)} (priority ${WO_PRIORITIES[current.priority] ?? current.priority} → ${WO_PRIORITIES[data.priority!] ?? data.priority})`);
+      }
+      if (Object.keys(taskData).length) {
+        await tx.ruleInstance.update({ where: { id: task.id }, data: taskData as never });
+        await tx.taskInstanceAudit.create({ data: { instanceId: task.id, action: "updated", userId: actor.id, note: `${current.reference} edited: ${notes.join("; ")}` } });
+      }
+    }
+    return { now, changes, eventId: event.id, about: { ...current, ...next } as Wo, assigneeId: current.assigneeId };
+  });
+  await notifyUpdated(actor, out.about, out.assigneeId, out.eventId, out.changes);
+  return { requestUpdatedAt: out.now.toISOString(), changed: out.changes.length, changes: out.changes };
 }
 
 // ── The equipment / area list ───────────────────────────────────────────────────

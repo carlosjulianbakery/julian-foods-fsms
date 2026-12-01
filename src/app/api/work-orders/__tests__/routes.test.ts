@@ -204,7 +204,7 @@ describe("who may use each route", () => {
     const files: string[] = [];
     const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== "__tests__") walk(p); } else if (f === "route.ts") files.push(p); } };
     walk(dir);
-    expect(files).toHaveLength(14); // 9 from phase 1, plus attachments (3), the PDF and the CSV export
+    expect(files).toHaveLength(15); // 9 from phase 1, plus attachments (3), the PDF, the CSV export, and editing the request
     for (const f of files) {
       const src = readFileSync(f, "utf8");
       // every JSON handler goes through workOrderRoute; the three that answer with something else (the upload token, the

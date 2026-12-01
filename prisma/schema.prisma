@@ -1342,6 +1342,7 @@ enum NotificationType {
   WORK_ORDER_ASSIGNED
   WORK_ORDER_COMPLETED
   WORK_ORDER_CANCELLED
+  WORK_ORDER_UPDATED
 }
 
 enum RuleInstanceStatus {
@@ -1891,6 +1892,7 @@ model WorkOrder {
   updatedById      String?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @default(now())
+  requestUpdatedAt DateTime  @default(now()) // the request's own version: edits of the request check and move this, not updatedAt
 
   @@index([status, dueDate], map: "work_orders_status_idx")
   @@index([requestedById], map: "work_orders_requested_idx")

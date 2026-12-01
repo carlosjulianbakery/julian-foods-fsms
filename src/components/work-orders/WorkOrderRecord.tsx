@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { AlertTriangle, FileDown } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, FileDown, Pencil } from "lucide-react";
 import { DateInput } from "@/components/DateInput";
 import { WorkOrderAttachments } from "@/components/work-orders/WorkOrderAttachments";
 import { ChangeLog, Field, INPUT, PriorityBadge, Problems, ReadValue, StatusBadge, type WorkOrderEventRow } from "@/components/work-orders/WorkOrderParts";
 import { formatDay, formatMoment } from "@/lib/quality";
-import { STEP2_FIELDS, WO_REPAIRED_BY, WO_REQUEST_TYPES, completionProblems, diffFields, formatTime, isOpenStatus, isOverdue, type WoProblem, type WorkOrderAttachmentRow } from "@/lib/work-orders";
+import {
+  OTHER_EQUIPMENT, REQUEST_EDIT_ACTIONS, STEP2_FIELDS, WO_PRIORITIES, WO_PRIORITY_HINTS, WO_REPAIRED_BY, WO_REQUEST_TYPES, completionProblems, diffFields, formatTime, isOpenStatus, isOverdue, priorityDueDate,
+  type RequestEditState, type WoProblem, type WorkOrderAttachmentRow,
+} from "@/lib/work-orders";
 
 type Values = Record<string, string | boolean | null>;
 const text = (v: unknown) => (typeof v === "string" ? v : "");
@@ -40,9 +43,24 @@ export interface WorkOrderRecordProps {
   onComplete: (values: Values) => void;
   onReassign: (assigneeId: string) => void;
   onCancel: (reason: string) => void;
-  /** For tests: which of the two small panels starts open. */
-  initialPanel?: "reassign" | "cancel" | null;
+  /** For tests: which of the small panels starts open. */
+  initialPanel?: "reassign" | "cancel" | "edit" | null;
+  /** Editing the request: whether this person may, whether they may change the priority, whether it is a correction of a locked order. */
+  requestEdit?: RequestEditState;
+  /** The equipment / area items in use at this work order's facility, for the picker. */
+  equipment?: { id: string; name: string }[];
+  /** Other open work orders for the equipment being chosen in the edit (this one left out). A warning only. */
+  editDuplicates?: DuplicateRow[];
+  /** Called when the equipment changes in the edit form, so the warning can be looked up. */
+  onEditEquipmentChange?: (equipmentId: string, equipmentName: string) => void;
+  /** Saves the edit: only the fields that changed, and the reason when one is needed. */
+  onEditRequest?: (changed: Record<string, string>, reason: string) => void;
+  /** Unsaved Step 2 text to start from (kept by the page across a reload, so it is never discarded). */
+  initialStep2?: Values | null;
+  /** Tells the page what is typed in Step 2 and not saved yet (null when nothing is). */
+  onStep2Change?: (unsaved: Values | null) => void;
 }
+export interface DuplicateRow { id: string | null; reference: string; status: string; priority: string; requestedAt: string; requestedByName: string; assigneeName: string }
 
 /** One work order: the request, who has it, Step 2 (once started) and the change log. */
 export function WorkOrderRecord(p: WorkOrderRecordProps) {
@@ -51,7 +69,7 @@ export function WorkOrderRecord(p: WorkOrderRecordProps) {
   const names = { ...Object.fromEntries(p.users.map((u) => [u.id, u.name])), ...(p.names ?? {}) };
   const overdue = isOverdue({ dueDate: text(r.dueDate), status }, p.today);
   const attachments = p.attachments ?? [];
-  const [panel, setPanel] = useState<"reassign" | "cancel" | null>(p.initialPanel ?? null);
+  const [panel, setPanel] = useState<"reassign" | "cancel" | "edit" | null>(p.initialPanel ?? null);
   const [nextAssignee, setNextAssignee] = useState("");
   const [reason, setReason] = useState("");
 
@@ -59,6 +77,8 @@ export function WorkOrderRecord(p: WorkOrderRecordProps) {
   const [draft, setDraft] = useState<Values>(() => ({
     ...Object.fromEntries(STEP2_FIELDS.map((f) => [f, r[f] ?? null])),
     startDate: r.startDate ?? p.today, completedDate: r.completedDate ?? null, signatureName: text(r.signatureName) || p.viewer.name,
+    // What this person had typed and not saved, when the page had to reload underneath them
+    ...(p.initialStep2 ?? {}),
   }));
   const set = (field: string, value: string | boolean | null) => setDraft((d) => ({ ...d, [field]: value }));
   const changed = Object.fromEntries(diffFields(r, draft, [...STEP2_FIELDS]).map((c) => [c.field, draft[c.field]]));
@@ -67,6 +87,37 @@ export function WorkOrderRecord(p: WorkOrderRecordProps) {
   const editing = status === "in_progress" && p.can.work;
   const showStep2 = status === "in_progress" || status === "completed" || attachments.some((a) => a.kind === "repair") || STEP2_FIELDS.some((f) => f !== "signatureName" && r[f] !== null && r[f] !== "" && r[f] !== undefined);
   const repairedBy = text(r.repairedByKind) ? `${WO_REPAIRED_BY[text(r.repairedByKind)]}: ${text(r.repairedByName) || names[text(r.repairedByUserId)] || "—"}` : "";
+
+  // The page keeps what is typed in Step 2 and not saved yet, so a reload never discards it
+  const onStep2Change = p.onStep2Change;
+  useEffect(() => { onStep2Change?.(editing && dirty ? draft : null); }, [draft, editing, dirty, onStep2Change]);
+
+  // ── Editing the request ──
+  const edit = p.requestEdit;
+  const equipment = p.equipment ?? [];
+  const currentItem = text(r.equipmentId);
+  const [req, setReq] = useState(() => ({
+    requestType: text(r.requestType), equipmentId: currentItem || OTHER_EQUIPMENT, equipmentName: currentItem ? "" : text(r.equipmentName), problem: text(r.problem), priority: text(r.priority),
+  }));
+  const [editReason, setEditReason] = useState("");
+  const typedEquipment = req.equipmentId === OTHER_EQUIPMENT;
+  const setEquipment = (equipmentId: string, equipmentName: string) => {
+    setReq((x) => ({ ...x, equipmentId, equipmentName }));
+    p.onEditEquipmentChange?.(equipmentId === OTHER_EQUIPMENT ? "" : equipmentId, equipmentName);
+  };
+  // Only what really differs from what is stored is sent
+  const equipmentChanged = typedEquipment ? !!currentItem || req.equipmentName.trim() !== text(r.equipmentName) : req.equipmentId !== currentItem;
+  const priorityChanged = !!edit?.priority && req.priority !== text(r.priority);
+  const editChanged: Record<string, string> = {
+    ...(req.requestType !== text(r.requestType) ? { requestType: req.requestType } : {}),
+    ...(equipmentChanged ? { equipmentId: req.equipmentId, equipmentName: req.equipmentName.trim() } : {}),
+    ...(req.problem.trim() !== text(r.problem) ? { problem: req.problem.trim() } : {}),
+    ...(priorityChanged ? { priority: req.priority } : {}),
+  };
+  const needsReason = !!edit && (edit.locked || priorityChanged);
+  const editIncomplete = !req.problem.trim() || (typedEquipment && !req.equipmentName.trim()) || (needsReason && editReason.trim().length < 3);
+  const newDue = priorityChanged ? priorityDueDate(req.priority, text(r.requestedAt) ? new Date(text(r.requestedAt)).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }) : p.today, p.today) : null;
+  const lastEdit = p.events.find((e) => REQUEST_EDIT_ACTIONS.includes(e.action));
 
   return (
     <div className="space-y-4" data-record="work-order">
@@ -103,12 +154,77 @@ export function WorkOrderRecord(p: WorkOrderRecordProps) {
       <Problems error={p.error} problems={p.problems} />
 
       <section className="card p-4 grid gap-3 md:grid-cols-2" data-section="request">
-        <h2 className="text-sm font-bold text-gray-900 md:col-span-2">Step 1 — Request</h2>
+        <div className="md:col-span-2 flex flex-wrap items-center gap-2">
+          <h2 className="text-sm font-bold text-gray-900 flex-1">Step 1 — Request</h2>
+          {edit?.allowed && p.onEditRequest && (
+            <button type="button" data-action="edit-request" className="btn-secondary inline-flex items-center gap-1 text-sm min-h-[44px]" onClick={() => setPanel(panel === "edit" ? null : "edit")}>
+              <Pencil className="w-4 h-4" /> {panel === "edit" ? "Close the edit" : edit.locked ? "Correct the request" : "Edit the request"}
+            </button>
+          )}
+        </div>
+        {lastEdit && <p className="md:col-span-2 text-xs text-gray-500" data-edited>Edited {formatMoment(lastEdit.createdAt)} by {lastEdit.userName || "Unknown"}. The change log below has the old and new values.</p>}
         <Field label="Date and time (Pacific)"><ReadValue value={formatMoment(text(r.requestedAt))} /></Field>
         <Field label="Requested by"><ReadValue value={text(r.requestedByName)} /></Field>
-        <Field label="Request type"><ReadValue value={WO_REQUEST_TYPES[text(r.requestType)] ?? text(r.requestType)} /></Field>
-        <Field label="Equipment or area"><ReadValue value={text(r.equipmentName)} /></Field>
-        <Field label="Description of the problem" wide><ReadValue value={text(r.problem)} /></Field>
+        {panel === "edit" && edit?.allowed && p.onEditRequest ? (
+          <div className="md:col-span-2 grid gap-3 md:grid-cols-2 bg-indigo-50/50 border border-indigo-200 rounded-lg p-3" data-panel="edit">
+            <p className="md:col-span-2 text-sm text-indigo-900">
+              {edit.locked
+                ? "This work order is closed. As an admin you can correct the request; each change is kept in the change log with the old value, the new value and your reason."
+                : "Fix what is wrong and save. Each change is kept in the change log with the old and the new value. The facility cannot be changed: cancel the work order and open a new one instead."}
+            </p>
+            <Field label="Request type">
+              <select className={INPUT} value={req.requestType} onChange={(e) => setReq((x) => ({ ...x, requestType: e.target.value }))} data-field="edit-requestType">
+                {Object.entries(WO_REQUEST_TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </Field>
+            <Field label="Equipment or area">
+              <select className={INPUT} value={req.equipmentId} onChange={(e) => setEquipment(e.target.value, "")} data-field="edit-equipmentId">
+                {/* The item it already has stays available even if it was retired since */}
+                {currentItem && !equipment.some((x) => x.id === currentItem) && <option value={currentItem}>{text(r.equipmentName)} (no longer in the list)</option>}
+                {equipment.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                <option value={OTHER_EQUIPMENT}>Other (type the name)</option>
+              </select>
+              {typedEquipment && (
+                <input type="text" className={`${INPUT} mt-2`} maxLength={200} placeholder="Name of the equipment or area" value={req.equipmentName} data-field="edit-equipmentName"
+                  onChange={(e) => setReq((x) => ({ ...x, equipmentName: e.target.value }))} onBlur={() => p.onEditEquipmentChange?.("", req.equipmentName)} />
+              )}
+            </Field>
+            {equipmentChanged && (p.editDuplicates ?? []).length > 0 && (
+              <div className="md:col-span-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-sm text-amber-900" data-edit-duplicates>
+                <p className="font-semibold flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" /> There {p.editDuplicates!.length === 1 ? "is another open work order" : `are ${p.editDuplicates!.length} other open work orders`} for this equipment. This is only a warning.</p>
+                <ul className="mt-1 space-y-0.5">{p.editDuplicates!.map((d) => <li key={d.reference} data-duplicate={d.reference}><span className="font-mono font-semibold">{d.reference}</span> · opened {formatMoment(d.requestedAt)} by {d.requestedByName || "—"} · assigned to {d.assigneeName || "—"}</li>)}</ul>
+              </div>
+            )}
+            <Field label="Description of the problem" wide>
+              <textarea rows={4} className={INPUT} maxLength={5000} value={req.problem} onChange={(e) => setReq((x) => ({ ...x, problem: e.target.value }))} data-field="edit-problem" />
+            </Field>
+            {edit.priority && (
+              <Field label="Priority (admin only)" hint={newDue ? `The due date becomes ${formatDay(newDue)} (counted from the day it was requested, never earlier than today).` : "Changing it moves the due date and needs a reason."}>
+                <select className={INPUT} value={req.priority} onChange={(e) => setReq((x) => ({ ...x, priority: e.target.value }))} data-field="edit-priority">
+                  {Object.entries(WO_PRIORITIES).map(([k, l]) => <option key={k} value={k}>{l} — {WO_PRIORITY_HINTS[k]}</option>)}
+                </select>
+              </Field>
+            )}
+            {needsReason && (
+              <Field label={edit.locked ? "Reason for the correction (required)" : "Reason for changing the priority (required)"} wide>
+                <textarea rows={2} className={INPUT} value={editReason} onChange={(e) => setEditReason(e.target.value)} data-field="edit-reason" />
+              </Field>
+            )}
+            <div className="md:col-span-2 flex flex-col md:flex-row gap-2">
+              <button type="button" disabled={p.busy || Object.keys(editChanged).length === 0 || editIncomplete} data-action="save-edit" className="btn-primary text-base md:text-sm min-h-[44px] disabled:opacity-50"
+                onClick={() => p.onEditRequest!(editChanged, needsReason ? editReason.trim() : "")}>
+                {p.busy ? "Saving…" : Object.keys(editChanged).length === 0 ? "Nothing changed yet" : edit.locked ? "Save correction" : "Save changes"}
+              </button>
+              <button type="button" className="btn-secondary text-base md:text-sm min-h-[44px]" onClick={() => setPanel(null)}>Cancel</button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <Field label="Request type"><ReadValue value={WO_REQUEST_TYPES[text(r.requestType)] ?? text(r.requestType)} /></Field>
+            <Field label="Equipment or area"><ReadValue value={text(r.equipmentName)} /></Field>
+            <Field label="Description of the problem" wide><ReadValue value={text(r.problem)} /></Field>
+          </>
+        )}
         <WorkOrderAttachments workOrderId={text(r.id)} kind="problem" attachments={attachments} canAdd={!!p.can.addProblemFile} busy={p.busy} onUpload={p.onUpload ?? nothing} onRemove={p.onRemoveAttachment ?? nothing} />
       </section>
 
