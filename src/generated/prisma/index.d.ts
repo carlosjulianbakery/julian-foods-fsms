@@ -418,6 +418,21 @@ export type WorkOrderAttachment = $Result.DefaultSelection<Prisma.$WorkOrderAtta
  * 
  */
 export type WorkOrderEquipmentList = $Result.DefaultSelection<Prisma.$WorkOrderEquipmentListPayload>
+/**
+ * Model ShippingCarrier
+ * 
+ */
+export type ShippingCarrier = $Result.DefaultSelection<Prisma.$ShippingCarrierPayload>
+/**
+ * Model ShippingRecord
+ * 
+ */
+export type ShippingRecord = $Result.DefaultSelection<Prisma.$ShippingRecordPayload>
+/**
+ * Model ShippingEvent
+ * 
+ */
+export type ShippingEvent = $Result.DefaultSelection<Prisma.$ShippingEventPayload>
 
 /**
  * Enums
@@ -1538,6 +1553,36 @@ export class PrismaClient<
     * ```
     */
   get workOrderEquipmentList(): Prisma.WorkOrderEquipmentListDelegate<ExtArgs>;
+
+  /**
+   * `prisma.shippingCarrier`: Exposes CRUD operations for the **ShippingCarrier** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ShippingCarriers
+    * const shippingCarriers = await prisma.shippingCarrier.findMany()
+    * ```
+    */
+  get shippingCarrier(): Prisma.ShippingCarrierDelegate<ExtArgs>;
+
+  /**
+   * `prisma.shippingRecord`: Exposes CRUD operations for the **ShippingRecord** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ShippingRecords
+    * const shippingRecords = await prisma.shippingRecord.findMany()
+    * ```
+    */
+  get shippingRecord(): Prisma.ShippingRecordDelegate<ExtArgs>;
+
+  /**
+   * `prisma.shippingEvent`: Exposes CRUD operations for the **ShippingEvent** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ShippingEvents
+    * const shippingEvents = await prisma.shippingEvent.findMany()
+    * ```
+    */
+  get shippingEvent(): Prisma.ShippingEventDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -2059,7 +2104,10 @@ export namespace Prisma {
     WorkOrderEvent: 'WorkOrderEvent',
     WorkOrderEquipment: 'WorkOrderEquipment',
     WorkOrderAttachment: 'WorkOrderAttachment',
-    WorkOrderEquipmentList: 'WorkOrderEquipmentList'
+    WorkOrderEquipmentList: 'WorkOrderEquipmentList',
+    ShippingCarrier: 'ShippingCarrier',
+    ShippingRecord: 'ShippingRecord',
+    ShippingEvent: 'ShippingEvent'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2075,7 +2123,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "user" | "form" | "formSubmission" | "record" | "preOpInspection" | "preOp624Inspection" | "dailyClean624Record" | "batchSheetTemplate" | "batchSheetSubmission" | "dailyCleaningChecklist" | "monthlyCleaningChecklist" | "material" | "supplier" | "supplierBrand" | "supplierMaterial" | "documentRequirement" | "formTemplate" | "supplierDocument" | "perDeliveryObligation" | "supplierStatusLog" | "product" | "purchaseOrder" | "purchaseOrderItem" | "receivingRecord" | "quarantineRecord" | "inventoryLot" | "inventoryMovement" | "cycleCount" | "initialStockEntry" | "auditLog" | "stockAlertAcknowledgment" | "forecastExclusion" | "inventoryAuditExclusion" | "shipstationProduct" | "shipstationBundleComponent" | "shipstationBundleConfig" | "shipstationShipment" | "shipstationShipmentItem" | "shipstationSyncLog" | "rdIngredient" | "rdProject" | "rdIteration" | "rdSensoryEvaluation" | "rdAttachment" | "rdNutritionProfile" | "monthlyCleaningDraft" | "inventoryAuditAcknowledgment" | "certification" | "sopDocument" | "sopCertificationScope" | "sopTag" | "sopDocumentTag" | "sopReviewLog" | "sopReminder" | "facility" | "taskRule" | "ruleInstance" | "taskInstanceAudit" | "monthlyClean624Record" | "verification624Equipment" | "verification624List" | "verification624Record" | "facilitiesChecklistItem" | "facilitiesChecklistList" | "facilitiesChecklistRecord" | "foreignMatterItem" | "foreignMatterList" | "foreignMatterRecord" | "qualityCounter" | "qualityIncident" | "qualityCapa" | "qualityIncidentCapa" | "qualityAttachment" | "qualityEvent" | "qualityReview" | "notification" | "workOrder" | "workOrderEvent" | "workOrderEquipment" | "workOrderAttachment" | "workOrderEquipmentList"
+      modelProps: "user" | "form" | "formSubmission" | "record" | "preOpInspection" | "preOp624Inspection" | "dailyClean624Record" | "batchSheetTemplate" | "batchSheetSubmission" | "dailyCleaningChecklist" | "monthlyCleaningChecklist" | "material" | "supplier" | "supplierBrand" | "supplierMaterial" | "documentRequirement" | "formTemplate" | "supplierDocument" | "perDeliveryObligation" | "supplierStatusLog" | "product" | "purchaseOrder" | "purchaseOrderItem" | "receivingRecord" | "quarantineRecord" | "inventoryLot" | "inventoryMovement" | "cycleCount" | "initialStockEntry" | "auditLog" | "stockAlertAcknowledgment" | "forecastExclusion" | "inventoryAuditExclusion" | "shipstationProduct" | "shipstationBundleComponent" | "shipstationBundleConfig" | "shipstationShipment" | "shipstationShipmentItem" | "shipstationSyncLog" | "rdIngredient" | "rdProject" | "rdIteration" | "rdSensoryEvaluation" | "rdAttachment" | "rdNutritionProfile" | "monthlyCleaningDraft" | "inventoryAuditAcknowledgment" | "certification" | "sopDocument" | "sopCertificationScope" | "sopTag" | "sopDocumentTag" | "sopReviewLog" | "sopReminder" | "facility" | "taskRule" | "ruleInstance" | "taskInstanceAudit" | "monthlyClean624Record" | "verification624Equipment" | "verification624List" | "verification624Record" | "facilitiesChecklistItem" | "facilitiesChecklistList" | "facilitiesChecklistRecord" | "foreignMatterItem" | "foreignMatterList" | "foreignMatterRecord" | "qualityCounter" | "qualityIncident" | "qualityCapa" | "qualityIncidentCapa" | "qualityAttachment" | "qualityEvent" | "qualityReview" | "notification" | "workOrder" | "workOrderEvent" | "workOrderEquipment" | "workOrderAttachment" | "workOrderEquipmentList" | "shippingCarrier" | "shippingRecord" | "shippingEvent"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7746,6 +7794,216 @@ export namespace Prisma {
           count: {
             args: Prisma.WorkOrderEquipmentListCountArgs<ExtArgs>
             result: $Utils.Optional<WorkOrderEquipmentListCountAggregateOutputType> | number
+          }
+        }
+      }
+      ShippingCarrier: {
+        payload: Prisma.$ShippingCarrierPayload<ExtArgs>
+        fields: Prisma.ShippingCarrierFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ShippingCarrierFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingCarrierPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ShippingCarrierFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingCarrierPayload>
+          }
+          findFirst: {
+            args: Prisma.ShippingCarrierFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingCarrierPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ShippingCarrierFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingCarrierPayload>
+          }
+          findMany: {
+            args: Prisma.ShippingCarrierFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingCarrierPayload>[]
+          }
+          create: {
+            args: Prisma.ShippingCarrierCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingCarrierPayload>
+          }
+          createMany: {
+            args: Prisma.ShippingCarrierCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ShippingCarrierCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingCarrierPayload>[]
+          }
+          delete: {
+            args: Prisma.ShippingCarrierDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingCarrierPayload>
+          }
+          update: {
+            args: Prisma.ShippingCarrierUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingCarrierPayload>
+          }
+          deleteMany: {
+            args: Prisma.ShippingCarrierDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ShippingCarrierUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ShippingCarrierUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingCarrierPayload>
+          }
+          aggregate: {
+            args: Prisma.ShippingCarrierAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateShippingCarrier>
+          }
+          groupBy: {
+            args: Prisma.ShippingCarrierGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ShippingCarrierGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ShippingCarrierCountArgs<ExtArgs>
+            result: $Utils.Optional<ShippingCarrierCountAggregateOutputType> | number
+          }
+        }
+      }
+      ShippingRecord: {
+        payload: Prisma.$ShippingRecordPayload<ExtArgs>
+        fields: Prisma.ShippingRecordFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ShippingRecordFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingRecordPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ShippingRecordFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingRecordPayload>
+          }
+          findFirst: {
+            args: Prisma.ShippingRecordFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingRecordPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ShippingRecordFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingRecordPayload>
+          }
+          findMany: {
+            args: Prisma.ShippingRecordFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingRecordPayload>[]
+          }
+          create: {
+            args: Prisma.ShippingRecordCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingRecordPayload>
+          }
+          createMany: {
+            args: Prisma.ShippingRecordCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ShippingRecordCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingRecordPayload>[]
+          }
+          delete: {
+            args: Prisma.ShippingRecordDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingRecordPayload>
+          }
+          update: {
+            args: Prisma.ShippingRecordUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingRecordPayload>
+          }
+          deleteMany: {
+            args: Prisma.ShippingRecordDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ShippingRecordUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ShippingRecordUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingRecordPayload>
+          }
+          aggregate: {
+            args: Prisma.ShippingRecordAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateShippingRecord>
+          }
+          groupBy: {
+            args: Prisma.ShippingRecordGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ShippingRecordGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ShippingRecordCountArgs<ExtArgs>
+            result: $Utils.Optional<ShippingRecordCountAggregateOutputType> | number
+          }
+        }
+      }
+      ShippingEvent: {
+        payload: Prisma.$ShippingEventPayload<ExtArgs>
+        fields: Prisma.ShippingEventFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ShippingEventFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingEventPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ShippingEventFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingEventPayload>
+          }
+          findFirst: {
+            args: Prisma.ShippingEventFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingEventPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ShippingEventFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingEventPayload>
+          }
+          findMany: {
+            args: Prisma.ShippingEventFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingEventPayload>[]
+          }
+          create: {
+            args: Prisma.ShippingEventCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingEventPayload>
+          }
+          createMany: {
+            args: Prisma.ShippingEventCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ShippingEventCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingEventPayload>[]
+          }
+          delete: {
+            args: Prisma.ShippingEventDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingEventPayload>
+          }
+          update: {
+            args: Prisma.ShippingEventUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingEventPayload>
+          }
+          deleteMany: {
+            args: Prisma.ShippingEventDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ShippingEventUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ShippingEventUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShippingEventPayload>
+          }
+          aggregate: {
+            args: Prisma.ShippingEventAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateShippingEvent>
+          }
+          groupBy: {
+            args: Prisma.ShippingEventGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ShippingEventGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ShippingEventCountArgs<ExtArgs>
+            result: $Utils.Optional<ShippingEventCountAggregateOutputType> | number
           }
         }
       }
@@ -97104,6 +97362,3264 @@ export namespace Prisma {
 
 
   /**
+   * Model ShippingCarrier
+   */
+
+  export type AggregateShippingCarrier = {
+    _count: ShippingCarrierCountAggregateOutputType | null
+    _avg: ShippingCarrierAvgAggregateOutputType | null
+    _sum: ShippingCarrierSumAggregateOutputType | null
+    _min: ShippingCarrierMinAggregateOutputType | null
+    _max: ShippingCarrierMaxAggregateOutputType | null
+  }
+
+  export type ShippingCarrierAvgAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type ShippingCarrierSumAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type ShippingCarrierMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    sortOrder: number | null
+    retiredAt: Date | null
+    retiredById: string | null
+    createdById: string | null
+    updatedById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ShippingCarrierMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    sortOrder: number | null
+    retiredAt: Date | null
+    retiredById: string | null
+    createdById: string | null
+    updatedById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ShippingCarrierCountAggregateOutputType = {
+    id: number
+    name: number
+    sortOrder: number
+    retiredAt: number
+    retiredById: number
+    createdById: number
+    updatedById: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ShippingCarrierAvgAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type ShippingCarrierSumAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type ShippingCarrierMinAggregateInputType = {
+    id?: true
+    name?: true
+    sortOrder?: true
+    retiredAt?: true
+    retiredById?: true
+    createdById?: true
+    updatedById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ShippingCarrierMaxAggregateInputType = {
+    id?: true
+    name?: true
+    sortOrder?: true
+    retiredAt?: true
+    retiredById?: true
+    createdById?: true
+    updatedById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ShippingCarrierCountAggregateInputType = {
+    id?: true
+    name?: true
+    sortOrder?: true
+    retiredAt?: true
+    retiredById?: true
+    createdById?: true
+    updatedById?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ShippingCarrierAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ShippingCarrier to aggregate.
+     */
+    where?: ShippingCarrierWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingCarriers to fetch.
+     */
+    orderBy?: ShippingCarrierOrderByWithRelationInput | ShippingCarrierOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ShippingCarrierWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingCarriers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingCarriers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ShippingCarriers
+    **/
+    _count?: true | ShippingCarrierCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ShippingCarrierAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ShippingCarrierSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ShippingCarrierMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ShippingCarrierMaxAggregateInputType
+  }
+
+  export type GetShippingCarrierAggregateType<T extends ShippingCarrierAggregateArgs> = {
+        [P in keyof T & keyof AggregateShippingCarrier]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateShippingCarrier[P]>
+      : GetScalarType<T[P], AggregateShippingCarrier[P]>
+  }
+
+
+
+
+  export type ShippingCarrierGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ShippingCarrierWhereInput
+    orderBy?: ShippingCarrierOrderByWithAggregationInput | ShippingCarrierOrderByWithAggregationInput[]
+    by: ShippingCarrierScalarFieldEnum[] | ShippingCarrierScalarFieldEnum
+    having?: ShippingCarrierScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ShippingCarrierCountAggregateInputType | true
+    _avg?: ShippingCarrierAvgAggregateInputType
+    _sum?: ShippingCarrierSumAggregateInputType
+    _min?: ShippingCarrierMinAggregateInputType
+    _max?: ShippingCarrierMaxAggregateInputType
+  }
+
+  export type ShippingCarrierGroupByOutputType = {
+    id: string
+    name: string
+    sortOrder: number
+    retiredAt: Date | null
+    retiredById: string | null
+    createdById: string | null
+    updatedById: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: ShippingCarrierCountAggregateOutputType | null
+    _avg: ShippingCarrierAvgAggregateOutputType | null
+    _sum: ShippingCarrierSumAggregateOutputType | null
+    _min: ShippingCarrierMinAggregateOutputType | null
+    _max: ShippingCarrierMaxAggregateOutputType | null
+  }
+
+  type GetShippingCarrierGroupByPayload<T extends ShippingCarrierGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ShippingCarrierGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ShippingCarrierGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ShippingCarrierGroupByOutputType[P]>
+            : GetScalarType<T[P], ShippingCarrierGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ShippingCarrierSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    sortOrder?: boolean
+    retiredAt?: boolean
+    retiredById?: boolean
+    createdById?: boolean
+    updatedById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["shippingCarrier"]>
+
+  export type ShippingCarrierSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    sortOrder?: boolean
+    retiredAt?: boolean
+    retiredById?: boolean
+    createdById?: boolean
+    updatedById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["shippingCarrier"]>
+
+  export type ShippingCarrierSelectScalar = {
+    id?: boolean
+    name?: boolean
+    sortOrder?: boolean
+    retiredAt?: boolean
+    retiredById?: boolean
+    createdById?: boolean
+    updatedById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+
+  export type $ShippingCarrierPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ShippingCarrier"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      sortOrder: number
+      retiredAt: Date | null
+      retiredById: string | null
+      createdById: string | null
+      updatedById: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["shippingCarrier"]>
+    composites: {}
+  }
+
+  type ShippingCarrierGetPayload<S extends boolean | null | undefined | ShippingCarrierDefaultArgs> = $Result.GetResult<Prisma.$ShippingCarrierPayload, S>
+
+  type ShippingCarrierCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<ShippingCarrierFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: ShippingCarrierCountAggregateInputType | true
+    }
+
+  export interface ShippingCarrierDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ShippingCarrier'], meta: { name: 'ShippingCarrier' } }
+    /**
+     * Find zero or one ShippingCarrier that matches the filter.
+     * @param {ShippingCarrierFindUniqueArgs} args - Arguments to find a ShippingCarrier
+     * @example
+     * // Get one ShippingCarrier
+     * const shippingCarrier = await prisma.shippingCarrier.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ShippingCarrierFindUniqueArgs>(args: SelectSubset<T, ShippingCarrierFindUniqueArgs<ExtArgs>>): Prisma__ShippingCarrierClient<$Result.GetResult<Prisma.$ShippingCarrierPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one ShippingCarrier that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {ShippingCarrierFindUniqueOrThrowArgs} args - Arguments to find a ShippingCarrier
+     * @example
+     * // Get one ShippingCarrier
+     * const shippingCarrier = await prisma.shippingCarrier.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ShippingCarrierFindUniqueOrThrowArgs>(args: SelectSubset<T, ShippingCarrierFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ShippingCarrierClient<$Result.GetResult<Prisma.$ShippingCarrierPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first ShippingCarrier that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingCarrierFindFirstArgs} args - Arguments to find a ShippingCarrier
+     * @example
+     * // Get one ShippingCarrier
+     * const shippingCarrier = await prisma.shippingCarrier.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ShippingCarrierFindFirstArgs>(args?: SelectSubset<T, ShippingCarrierFindFirstArgs<ExtArgs>>): Prisma__ShippingCarrierClient<$Result.GetResult<Prisma.$ShippingCarrierPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first ShippingCarrier that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingCarrierFindFirstOrThrowArgs} args - Arguments to find a ShippingCarrier
+     * @example
+     * // Get one ShippingCarrier
+     * const shippingCarrier = await prisma.shippingCarrier.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ShippingCarrierFindFirstOrThrowArgs>(args?: SelectSubset<T, ShippingCarrierFindFirstOrThrowArgs<ExtArgs>>): Prisma__ShippingCarrierClient<$Result.GetResult<Prisma.$ShippingCarrierPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more ShippingCarriers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingCarrierFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ShippingCarriers
+     * const shippingCarriers = await prisma.shippingCarrier.findMany()
+     * 
+     * // Get first 10 ShippingCarriers
+     * const shippingCarriers = await prisma.shippingCarrier.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const shippingCarrierWithIdOnly = await prisma.shippingCarrier.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ShippingCarrierFindManyArgs>(args?: SelectSubset<T, ShippingCarrierFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShippingCarrierPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a ShippingCarrier.
+     * @param {ShippingCarrierCreateArgs} args - Arguments to create a ShippingCarrier.
+     * @example
+     * // Create one ShippingCarrier
+     * const ShippingCarrier = await prisma.shippingCarrier.create({
+     *   data: {
+     *     // ... data to create a ShippingCarrier
+     *   }
+     * })
+     * 
+     */
+    create<T extends ShippingCarrierCreateArgs>(args: SelectSubset<T, ShippingCarrierCreateArgs<ExtArgs>>): Prisma__ShippingCarrierClient<$Result.GetResult<Prisma.$ShippingCarrierPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many ShippingCarriers.
+     * @param {ShippingCarrierCreateManyArgs} args - Arguments to create many ShippingCarriers.
+     * @example
+     * // Create many ShippingCarriers
+     * const shippingCarrier = await prisma.shippingCarrier.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ShippingCarrierCreateManyArgs>(args?: SelectSubset<T, ShippingCarrierCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ShippingCarriers and returns the data saved in the database.
+     * @param {ShippingCarrierCreateManyAndReturnArgs} args - Arguments to create many ShippingCarriers.
+     * @example
+     * // Create many ShippingCarriers
+     * const shippingCarrier = await prisma.shippingCarrier.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ShippingCarriers and only return the `id`
+     * const shippingCarrierWithIdOnly = await prisma.shippingCarrier.createManyAndReturn({ 
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ShippingCarrierCreateManyAndReturnArgs>(args?: SelectSubset<T, ShippingCarrierCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShippingCarrierPayload<ExtArgs>, T, "createManyAndReturn">>
+
+    /**
+     * Delete a ShippingCarrier.
+     * @param {ShippingCarrierDeleteArgs} args - Arguments to delete one ShippingCarrier.
+     * @example
+     * // Delete one ShippingCarrier
+     * const ShippingCarrier = await prisma.shippingCarrier.delete({
+     *   where: {
+     *     // ... filter to delete one ShippingCarrier
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ShippingCarrierDeleteArgs>(args: SelectSubset<T, ShippingCarrierDeleteArgs<ExtArgs>>): Prisma__ShippingCarrierClient<$Result.GetResult<Prisma.$ShippingCarrierPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one ShippingCarrier.
+     * @param {ShippingCarrierUpdateArgs} args - Arguments to update one ShippingCarrier.
+     * @example
+     * // Update one ShippingCarrier
+     * const shippingCarrier = await prisma.shippingCarrier.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ShippingCarrierUpdateArgs>(args: SelectSubset<T, ShippingCarrierUpdateArgs<ExtArgs>>): Prisma__ShippingCarrierClient<$Result.GetResult<Prisma.$ShippingCarrierPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more ShippingCarriers.
+     * @param {ShippingCarrierDeleteManyArgs} args - Arguments to filter ShippingCarriers to delete.
+     * @example
+     * // Delete a few ShippingCarriers
+     * const { count } = await prisma.shippingCarrier.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ShippingCarrierDeleteManyArgs>(args?: SelectSubset<T, ShippingCarrierDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ShippingCarriers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingCarrierUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ShippingCarriers
+     * const shippingCarrier = await prisma.shippingCarrier.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ShippingCarrierUpdateManyArgs>(args: SelectSubset<T, ShippingCarrierUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ShippingCarrier.
+     * @param {ShippingCarrierUpsertArgs} args - Arguments to update or create a ShippingCarrier.
+     * @example
+     * // Update or create a ShippingCarrier
+     * const shippingCarrier = await prisma.shippingCarrier.upsert({
+     *   create: {
+     *     // ... data to create a ShippingCarrier
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ShippingCarrier we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ShippingCarrierUpsertArgs>(args: SelectSubset<T, ShippingCarrierUpsertArgs<ExtArgs>>): Prisma__ShippingCarrierClient<$Result.GetResult<Prisma.$ShippingCarrierPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of ShippingCarriers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingCarrierCountArgs} args - Arguments to filter ShippingCarriers to count.
+     * @example
+     * // Count the number of ShippingCarriers
+     * const count = await prisma.shippingCarrier.count({
+     *   where: {
+     *     // ... the filter for the ShippingCarriers we want to count
+     *   }
+     * })
+    **/
+    count<T extends ShippingCarrierCountArgs>(
+      args?: Subset<T, ShippingCarrierCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ShippingCarrierCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ShippingCarrier.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingCarrierAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ShippingCarrierAggregateArgs>(args: Subset<T, ShippingCarrierAggregateArgs>): Prisma.PrismaPromise<GetShippingCarrierAggregateType<T>>
+
+    /**
+     * Group by ShippingCarrier.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingCarrierGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ShippingCarrierGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ShippingCarrierGroupByArgs['orderBy'] }
+        : { orderBy?: ShippingCarrierGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ShippingCarrierGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetShippingCarrierGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ShippingCarrier model
+   */
+  readonly fields: ShippingCarrierFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ShippingCarrier.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ShippingCarrierClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ShippingCarrier model
+   */ 
+  interface ShippingCarrierFieldRefs {
+    readonly id: FieldRef<"ShippingCarrier", 'String'>
+    readonly name: FieldRef<"ShippingCarrier", 'String'>
+    readonly sortOrder: FieldRef<"ShippingCarrier", 'Int'>
+    readonly retiredAt: FieldRef<"ShippingCarrier", 'DateTime'>
+    readonly retiredById: FieldRef<"ShippingCarrier", 'String'>
+    readonly createdById: FieldRef<"ShippingCarrier", 'String'>
+    readonly updatedById: FieldRef<"ShippingCarrier", 'String'>
+    readonly createdAt: FieldRef<"ShippingCarrier", 'DateTime'>
+    readonly updatedAt: FieldRef<"ShippingCarrier", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ShippingCarrier findUnique
+   */
+  export type ShippingCarrierFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingCarrier
+     */
+    select?: ShippingCarrierSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingCarrier to fetch.
+     */
+    where: ShippingCarrierWhereUniqueInput
+  }
+
+  /**
+   * ShippingCarrier findUniqueOrThrow
+   */
+  export type ShippingCarrierFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingCarrier
+     */
+    select?: ShippingCarrierSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingCarrier to fetch.
+     */
+    where: ShippingCarrierWhereUniqueInput
+  }
+
+  /**
+   * ShippingCarrier findFirst
+   */
+  export type ShippingCarrierFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingCarrier
+     */
+    select?: ShippingCarrierSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingCarrier to fetch.
+     */
+    where?: ShippingCarrierWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingCarriers to fetch.
+     */
+    orderBy?: ShippingCarrierOrderByWithRelationInput | ShippingCarrierOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ShippingCarriers.
+     */
+    cursor?: ShippingCarrierWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingCarriers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingCarriers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ShippingCarriers.
+     */
+    distinct?: ShippingCarrierScalarFieldEnum | ShippingCarrierScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingCarrier findFirstOrThrow
+   */
+  export type ShippingCarrierFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingCarrier
+     */
+    select?: ShippingCarrierSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingCarrier to fetch.
+     */
+    where?: ShippingCarrierWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingCarriers to fetch.
+     */
+    orderBy?: ShippingCarrierOrderByWithRelationInput | ShippingCarrierOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ShippingCarriers.
+     */
+    cursor?: ShippingCarrierWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingCarriers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingCarriers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ShippingCarriers.
+     */
+    distinct?: ShippingCarrierScalarFieldEnum | ShippingCarrierScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingCarrier findMany
+   */
+  export type ShippingCarrierFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingCarrier
+     */
+    select?: ShippingCarrierSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingCarriers to fetch.
+     */
+    where?: ShippingCarrierWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingCarriers to fetch.
+     */
+    orderBy?: ShippingCarrierOrderByWithRelationInput | ShippingCarrierOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ShippingCarriers.
+     */
+    cursor?: ShippingCarrierWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingCarriers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingCarriers.
+     */
+    skip?: number
+    distinct?: ShippingCarrierScalarFieldEnum | ShippingCarrierScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingCarrier create
+   */
+  export type ShippingCarrierCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingCarrier
+     */
+    select?: ShippingCarrierSelect<ExtArgs> | null
+    /**
+     * The data needed to create a ShippingCarrier.
+     */
+    data: XOR<ShippingCarrierCreateInput, ShippingCarrierUncheckedCreateInput>
+  }
+
+  /**
+   * ShippingCarrier createMany
+   */
+  export type ShippingCarrierCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ShippingCarriers.
+     */
+    data: ShippingCarrierCreateManyInput | ShippingCarrierCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ShippingCarrier createManyAndReturn
+   */
+  export type ShippingCarrierCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingCarrier
+     */
+    select?: ShippingCarrierSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * The data used to create many ShippingCarriers.
+     */
+    data: ShippingCarrierCreateManyInput | ShippingCarrierCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ShippingCarrier update
+   */
+  export type ShippingCarrierUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingCarrier
+     */
+    select?: ShippingCarrierSelect<ExtArgs> | null
+    /**
+     * The data needed to update a ShippingCarrier.
+     */
+    data: XOR<ShippingCarrierUpdateInput, ShippingCarrierUncheckedUpdateInput>
+    /**
+     * Choose, which ShippingCarrier to update.
+     */
+    where: ShippingCarrierWhereUniqueInput
+  }
+
+  /**
+   * ShippingCarrier updateMany
+   */
+  export type ShippingCarrierUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ShippingCarriers.
+     */
+    data: XOR<ShippingCarrierUpdateManyMutationInput, ShippingCarrierUncheckedUpdateManyInput>
+    /**
+     * Filter which ShippingCarriers to update
+     */
+    where?: ShippingCarrierWhereInput
+  }
+
+  /**
+   * ShippingCarrier upsert
+   */
+  export type ShippingCarrierUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingCarrier
+     */
+    select?: ShippingCarrierSelect<ExtArgs> | null
+    /**
+     * The filter to search for the ShippingCarrier to update in case it exists.
+     */
+    where: ShippingCarrierWhereUniqueInput
+    /**
+     * In case the ShippingCarrier found by the `where` argument doesn't exist, create a new ShippingCarrier with this data.
+     */
+    create: XOR<ShippingCarrierCreateInput, ShippingCarrierUncheckedCreateInput>
+    /**
+     * In case the ShippingCarrier was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ShippingCarrierUpdateInput, ShippingCarrierUncheckedUpdateInput>
+  }
+
+  /**
+   * ShippingCarrier delete
+   */
+  export type ShippingCarrierDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingCarrier
+     */
+    select?: ShippingCarrierSelect<ExtArgs> | null
+    /**
+     * Filter which ShippingCarrier to delete.
+     */
+    where: ShippingCarrierWhereUniqueInput
+  }
+
+  /**
+   * ShippingCarrier deleteMany
+   */
+  export type ShippingCarrierDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ShippingCarriers to delete
+     */
+    where?: ShippingCarrierWhereInput
+  }
+
+  /**
+   * ShippingCarrier without action
+   */
+  export type ShippingCarrierDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingCarrier
+     */
+    select?: ShippingCarrierSelect<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ShippingRecord
+   */
+
+  export type AggregateShippingRecord = {
+    _count: ShippingRecordCountAggregateOutputType | null
+    _avg: ShippingRecordAvgAggregateOutputType | null
+    _sum: ShippingRecordSumAggregateOutputType | null
+    _min: ShippingRecordMinAggregateOutputType | null
+    _max: ShippingRecordMaxAggregateOutputType | null
+  }
+
+  export type ShippingRecordAvgAggregateOutputType = {
+    temperatureF: number | null
+    temperatureLimitF: number | null
+    uncheckedCount: number | null
+  }
+
+  export type ShippingRecordSumAggregateOutputType = {
+    temperatureF: number | null
+    temperatureLimitF: number | null
+    uncheckedCount: number | null
+  }
+
+  export type ShippingRecordMinAggregateOutputType = {
+    id: string | null
+    reference: string | null
+    status: string | null
+    dateShipped: Date | null
+    carrierId: string | null
+    carrierName: string | null
+    customerName: string | null
+    invoiceNumber: string | null
+    customerPo: string | null
+    employeeName: string | null
+    notes: string | null
+    vehicleClean: boolean | null
+    vehicleOdorFree: boolean | null
+    vehicleInsectFree: boolean | null
+    vehicleContaminationFree: boolean | null
+    transportType: string | null
+    temperatureF: number | null
+    temperatureUnit: string | null
+    temperatureLimitF: number | null
+    temperatureOutOfRange: boolean | null
+    docInvoice: boolean | null
+    docCoa: boolean | null
+    docBol: boolean | null
+    docShippingVerification: boolean | null
+    docReleased: boolean | null
+    docQuantitiesMatch: boolean | null
+    poStatus: string | null
+    uncheckedCount: number | null
+    explanation: string | null
+    needsAttention: boolean | null
+    createdById: string | null
+    createdByName: string | null
+    submittedById: string | null
+    submittedByName: string | null
+    submittedAt: Date | null
+    correctedAt: Date | null
+    correctedById: string | null
+    voidedAt: Date | null
+    voidedById: string | null
+    voidReason: string | null
+    updatedById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ShippingRecordMaxAggregateOutputType = {
+    id: string | null
+    reference: string | null
+    status: string | null
+    dateShipped: Date | null
+    carrierId: string | null
+    carrierName: string | null
+    customerName: string | null
+    invoiceNumber: string | null
+    customerPo: string | null
+    employeeName: string | null
+    notes: string | null
+    vehicleClean: boolean | null
+    vehicleOdorFree: boolean | null
+    vehicleInsectFree: boolean | null
+    vehicleContaminationFree: boolean | null
+    transportType: string | null
+    temperatureF: number | null
+    temperatureUnit: string | null
+    temperatureLimitF: number | null
+    temperatureOutOfRange: boolean | null
+    docInvoice: boolean | null
+    docCoa: boolean | null
+    docBol: boolean | null
+    docShippingVerification: boolean | null
+    docReleased: boolean | null
+    docQuantitiesMatch: boolean | null
+    poStatus: string | null
+    uncheckedCount: number | null
+    explanation: string | null
+    needsAttention: boolean | null
+    createdById: string | null
+    createdByName: string | null
+    submittedById: string | null
+    submittedByName: string | null
+    submittedAt: Date | null
+    correctedAt: Date | null
+    correctedById: string | null
+    voidedAt: Date | null
+    voidedById: string | null
+    voidReason: string | null
+    updatedById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ShippingRecordCountAggregateOutputType = {
+    id: number
+    reference: number
+    status: number
+    dateShipped: number
+    carrierId: number
+    carrierName: number
+    customerName: number
+    invoiceNumber: number
+    customerPo: number
+    employeeName: number
+    notes: number
+    vehicleClean: number
+    vehicleOdorFree: number
+    vehicleInsectFree: number
+    vehicleContaminationFree: number
+    transportType: number
+    temperatureF: number
+    temperatureUnit: number
+    temperatureLimitF: number
+    temperatureOutOfRange: number
+    docInvoice: number
+    docCoa: number
+    docBol: number
+    docShippingVerification: number
+    docReleased: number
+    docQuantitiesMatch: number
+    poStatus: number
+    uncheckedCount: number
+    explanation: number
+    needsAttention: number
+    createdById: number
+    createdByName: number
+    submittedById: number
+    submittedByName: number
+    submittedAt: number
+    correctedAt: number
+    correctedById: number
+    voidedAt: number
+    voidedById: number
+    voidReason: number
+    updatedById: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ShippingRecordAvgAggregateInputType = {
+    temperatureF?: true
+    temperatureLimitF?: true
+    uncheckedCount?: true
+  }
+
+  export type ShippingRecordSumAggregateInputType = {
+    temperatureF?: true
+    temperatureLimitF?: true
+    uncheckedCount?: true
+  }
+
+  export type ShippingRecordMinAggregateInputType = {
+    id?: true
+    reference?: true
+    status?: true
+    dateShipped?: true
+    carrierId?: true
+    carrierName?: true
+    customerName?: true
+    invoiceNumber?: true
+    customerPo?: true
+    employeeName?: true
+    notes?: true
+    vehicleClean?: true
+    vehicleOdorFree?: true
+    vehicleInsectFree?: true
+    vehicleContaminationFree?: true
+    transportType?: true
+    temperatureF?: true
+    temperatureUnit?: true
+    temperatureLimitF?: true
+    temperatureOutOfRange?: true
+    docInvoice?: true
+    docCoa?: true
+    docBol?: true
+    docShippingVerification?: true
+    docReleased?: true
+    docQuantitiesMatch?: true
+    poStatus?: true
+    uncheckedCount?: true
+    explanation?: true
+    needsAttention?: true
+    createdById?: true
+    createdByName?: true
+    submittedById?: true
+    submittedByName?: true
+    submittedAt?: true
+    correctedAt?: true
+    correctedById?: true
+    voidedAt?: true
+    voidedById?: true
+    voidReason?: true
+    updatedById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ShippingRecordMaxAggregateInputType = {
+    id?: true
+    reference?: true
+    status?: true
+    dateShipped?: true
+    carrierId?: true
+    carrierName?: true
+    customerName?: true
+    invoiceNumber?: true
+    customerPo?: true
+    employeeName?: true
+    notes?: true
+    vehicleClean?: true
+    vehicleOdorFree?: true
+    vehicleInsectFree?: true
+    vehicleContaminationFree?: true
+    transportType?: true
+    temperatureF?: true
+    temperatureUnit?: true
+    temperatureLimitF?: true
+    temperatureOutOfRange?: true
+    docInvoice?: true
+    docCoa?: true
+    docBol?: true
+    docShippingVerification?: true
+    docReleased?: true
+    docQuantitiesMatch?: true
+    poStatus?: true
+    uncheckedCount?: true
+    explanation?: true
+    needsAttention?: true
+    createdById?: true
+    createdByName?: true
+    submittedById?: true
+    submittedByName?: true
+    submittedAt?: true
+    correctedAt?: true
+    correctedById?: true
+    voidedAt?: true
+    voidedById?: true
+    voidReason?: true
+    updatedById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ShippingRecordCountAggregateInputType = {
+    id?: true
+    reference?: true
+    status?: true
+    dateShipped?: true
+    carrierId?: true
+    carrierName?: true
+    customerName?: true
+    invoiceNumber?: true
+    customerPo?: true
+    employeeName?: true
+    notes?: true
+    vehicleClean?: true
+    vehicleOdorFree?: true
+    vehicleInsectFree?: true
+    vehicleContaminationFree?: true
+    transportType?: true
+    temperatureF?: true
+    temperatureUnit?: true
+    temperatureLimitF?: true
+    temperatureOutOfRange?: true
+    docInvoice?: true
+    docCoa?: true
+    docBol?: true
+    docShippingVerification?: true
+    docReleased?: true
+    docQuantitiesMatch?: true
+    poStatus?: true
+    uncheckedCount?: true
+    explanation?: true
+    needsAttention?: true
+    createdById?: true
+    createdByName?: true
+    submittedById?: true
+    submittedByName?: true
+    submittedAt?: true
+    correctedAt?: true
+    correctedById?: true
+    voidedAt?: true
+    voidedById?: true
+    voidReason?: true
+    updatedById?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ShippingRecordAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ShippingRecord to aggregate.
+     */
+    where?: ShippingRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingRecords to fetch.
+     */
+    orderBy?: ShippingRecordOrderByWithRelationInput | ShippingRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ShippingRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingRecords.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ShippingRecords
+    **/
+    _count?: true | ShippingRecordCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ShippingRecordAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ShippingRecordSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ShippingRecordMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ShippingRecordMaxAggregateInputType
+  }
+
+  export type GetShippingRecordAggregateType<T extends ShippingRecordAggregateArgs> = {
+        [P in keyof T & keyof AggregateShippingRecord]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateShippingRecord[P]>
+      : GetScalarType<T[P], AggregateShippingRecord[P]>
+  }
+
+
+
+
+  export type ShippingRecordGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ShippingRecordWhereInput
+    orderBy?: ShippingRecordOrderByWithAggregationInput | ShippingRecordOrderByWithAggregationInput[]
+    by: ShippingRecordScalarFieldEnum[] | ShippingRecordScalarFieldEnum
+    having?: ShippingRecordScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ShippingRecordCountAggregateInputType | true
+    _avg?: ShippingRecordAvgAggregateInputType
+    _sum?: ShippingRecordSumAggregateInputType
+    _min?: ShippingRecordMinAggregateInputType
+    _max?: ShippingRecordMaxAggregateInputType
+  }
+
+  export type ShippingRecordGroupByOutputType = {
+    id: string
+    reference: string | null
+    status: string
+    dateShipped: Date | null
+    carrierId: string | null
+    carrierName: string
+    customerName: string
+    invoiceNumber: string
+    customerPo: string
+    employeeName: string
+    notes: string
+    vehicleClean: boolean
+    vehicleOdorFree: boolean
+    vehicleInsectFree: boolean
+    vehicleContaminationFree: boolean
+    transportType: string | null
+    temperatureF: number | null
+    temperatureUnit: string
+    temperatureLimitF: number | null
+    temperatureOutOfRange: boolean
+    docInvoice: boolean
+    docCoa: boolean
+    docBol: boolean
+    docShippingVerification: boolean
+    docReleased: boolean
+    docQuantitiesMatch: boolean
+    poStatus: string | null
+    uncheckedCount: number
+    explanation: string
+    needsAttention: boolean
+    createdById: string | null
+    createdByName: string
+    submittedById: string | null
+    submittedByName: string
+    submittedAt: Date | null
+    correctedAt: Date | null
+    correctedById: string | null
+    voidedAt: Date | null
+    voidedById: string | null
+    voidReason: string | null
+    updatedById: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: ShippingRecordCountAggregateOutputType | null
+    _avg: ShippingRecordAvgAggregateOutputType | null
+    _sum: ShippingRecordSumAggregateOutputType | null
+    _min: ShippingRecordMinAggregateOutputType | null
+    _max: ShippingRecordMaxAggregateOutputType | null
+  }
+
+  type GetShippingRecordGroupByPayload<T extends ShippingRecordGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ShippingRecordGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ShippingRecordGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ShippingRecordGroupByOutputType[P]>
+            : GetScalarType<T[P], ShippingRecordGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ShippingRecordSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    reference?: boolean
+    status?: boolean
+    dateShipped?: boolean
+    carrierId?: boolean
+    carrierName?: boolean
+    customerName?: boolean
+    invoiceNumber?: boolean
+    customerPo?: boolean
+    employeeName?: boolean
+    notes?: boolean
+    vehicleClean?: boolean
+    vehicleOdorFree?: boolean
+    vehicleInsectFree?: boolean
+    vehicleContaminationFree?: boolean
+    transportType?: boolean
+    temperatureF?: boolean
+    temperatureUnit?: boolean
+    temperatureLimitF?: boolean
+    temperatureOutOfRange?: boolean
+    docInvoice?: boolean
+    docCoa?: boolean
+    docBol?: boolean
+    docShippingVerification?: boolean
+    docReleased?: boolean
+    docQuantitiesMatch?: boolean
+    poStatus?: boolean
+    uncheckedCount?: boolean
+    explanation?: boolean
+    needsAttention?: boolean
+    createdById?: boolean
+    createdByName?: boolean
+    submittedById?: boolean
+    submittedByName?: boolean
+    submittedAt?: boolean
+    correctedAt?: boolean
+    correctedById?: boolean
+    voidedAt?: boolean
+    voidedById?: boolean
+    voidReason?: boolean
+    updatedById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["shippingRecord"]>
+
+  export type ShippingRecordSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    reference?: boolean
+    status?: boolean
+    dateShipped?: boolean
+    carrierId?: boolean
+    carrierName?: boolean
+    customerName?: boolean
+    invoiceNumber?: boolean
+    customerPo?: boolean
+    employeeName?: boolean
+    notes?: boolean
+    vehicleClean?: boolean
+    vehicleOdorFree?: boolean
+    vehicleInsectFree?: boolean
+    vehicleContaminationFree?: boolean
+    transportType?: boolean
+    temperatureF?: boolean
+    temperatureUnit?: boolean
+    temperatureLimitF?: boolean
+    temperatureOutOfRange?: boolean
+    docInvoice?: boolean
+    docCoa?: boolean
+    docBol?: boolean
+    docShippingVerification?: boolean
+    docReleased?: boolean
+    docQuantitiesMatch?: boolean
+    poStatus?: boolean
+    uncheckedCount?: boolean
+    explanation?: boolean
+    needsAttention?: boolean
+    createdById?: boolean
+    createdByName?: boolean
+    submittedById?: boolean
+    submittedByName?: boolean
+    submittedAt?: boolean
+    correctedAt?: boolean
+    correctedById?: boolean
+    voidedAt?: boolean
+    voidedById?: boolean
+    voidReason?: boolean
+    updatedById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["shippingRecord"]>
+
+  export type ShippingRecordSelectScalar = {
+    id?: boolean
+    reference?: boolean
+    status?: boolean
+    dateShipped?: boolean
+    carrierId?: boolean
+    carrierName?: boolean
+    customerName?: boolean
+    invoiceNumber?: boolean
+    customerPo?: boolean
+    employeeName?: boolean
+    notes?: boolean
+    vehicleClean?: boolean
+    vehicleOdorFree?: boolean
+    vehicleInsectFree?: boolean
+    vehicleContaminationFree?: boolean
+    transportType?: boolean
+    temperatureF?: boolean
+    temperatureUnit?: boolean
+    temperatureLimitF?: boolean
+    temperatureOutOfRange?: boolean
+    docInvoice?: boolean
+    docCoa?: boolean
+    docBol?: boolean
+    docShippingVerification?: boolean
+    docReleased?: boolean
+    docQuantitiesMatch?: boolean
+    poStatus?: boolean
+    uncheckedCount?: boolean
+    explanation?: boolean
+    needsAttention?: boolean
+    createdById?: boolean
+    createdByName?: boolean
+    submittedById?: boolean
+    submittedByName?: boolean
+    submittedAt?: boolean
+    correctedAt?: boolean
+    correctedById?: boolean
+    voidedAt?: boolean
+    voidedById?: boolean
+    voidReason?: boolean
+    updatedById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+
+  export type $ShippingRecordPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ShippingRecord"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      reference: string | null
+      status: string
+      dateShipped: Date | null
+      carrierId: string | null
+      carrierName: string
+      customerName: string
+      invoiceNumber: string
+      customerPo: string
+      employeeName: string
+      notes: string
+      vehicleClean: boolean
+      vehicleOdorFree: boolean
+      vehicleInsectFree: boolean
+      vehicleContaminationFree: boolean
+      transportType: string | null
+      temperatureF: number | null
+      temperatureUnit: string
+      temperatureLimitF: number | null
+      temperatureOutOfRange: boolean
+      docInvoice: boolean
+      docCoa: boolean
+      docBol: boolean
+      docShippingVerification: boolean
+      docReleased: boolean
+      docQuantitiesMatch: boolean
+      poStatus: string | null
+      uncheckedCount: number
+      explanation: string
+      needsAttention: boolean
+      createdById: string | null
+      createdByName: string
+      submittedById: string | null
+      submittedByName: string
+      submittedAt: Date | null
+      correctedAt: Date | null
+      correctedById: string | null
+      voidedAt: Date | null
+      voidedById: string | null
+      voidReason: string | null
+      updatedById: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["shippingRecord"]>
+    composites: {}
+  }
+
+  type ShippingRecordGetPayload<S extends boolean | null | undefined | ShippingRecordDefaultArgs> = $Result.GetResult<Prisma.$ShippingRecordPayload, S>
+
+  type ShippingRecordCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<ShippingRecordFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: ShippingRecordCountAggregateInputType | true
+    }
+
+  export interface ShippingRecordDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ShippingRecord'], meta: { name: 'ShippingRecord' } }
+    /**
+     * Find zero or one ShippingRecord that matches the filter.
+     * @param {ShippingRecordFindUniqueArgs} args - Arguments to find a ShippingRecord
+     * @example
+     * // Get one ShippingRecord
+     * const shippingRecord = await prisma.shippingRecord.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ShippingRecordFindUniqueArgs>(args: SelectSubset<T, ShippingRecordFindUniqueArgs<ExtArgs>>): Prisma__ShippingRecordClient<$Result.GetResult<Prisma.$ShippingRecordPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one ShippingRecord that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {ShippingRecordFindUniqueOrThrowArgs} args - Arguments to find a ShippingRecord
+     * @example
+     * // Get one ShippingRecord
+     * const shippingRecord = await prisma.shippingRecord.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ShippingRecordFindUniqueOrThrowArgs>(args: SelectSubset<T, ShippingRecordFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ShippingRecordClient<$Result.GetResult<Prisma.$ShippingRecordPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first ShippingRecord that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingRecordFindFirstArgs} args - Arguments to find a ShippingRecord
+     * @example
+     * // Get one ShippingRecord
+     * const shippingRecord = await prisma.shippingRecord.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ShippingRecordFindFirstArgs>(args?: SelectSubset<T, ShippingRecordFindFirstArgs<ExtArgs>>): Prisma__ShippingRecordClient<$Result.GetResult<Prisma.$ShippingRecordPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first ShippingRecord that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingRecordFindFirstOrThrowArgs} args - Arguments to find a ShippingRecord
+     * @example
+     * // Get one ShippingRecord
+     * const shippingRecord = await prisma.shippingRecord.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ShippingRecordFindFirstOrThrowArgs>(args?: SelectSubset<T, ShippingRecordFindFirstOrThrowArgs<ExtArgs>>): Prisma__ShippingRecordClient<$Result.GetResult<Prisma.$ShippingRecordPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more ShippingRecords that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingRecordFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ShippingRecords
+     * const shippingRecords = await prisma.shippingRecord.findMany()
+     * 
+     * // Get first 10 ShippingRecords
+     * const shippingRecords = await prisma.shippingRecord.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const shippingRecordWithIdOnly = await prisma.shippingRecord.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ShippingRecordFindManyArgs>(args?: SelectSubset<T, ShippingRecordFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShippingRecordPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a ShippingRecord.
+     * @param {ShippingRecordCreateArgs} args - Arguments to create a ShippingRecord.
+     * @example
+     * // Create one ShippingRecord
+     * const ShippingRecord = await prisma.shippingRecord.create({
+     *   data: {
+     *     // ... data to create a ShippingRecord
+     *   }
+     * })
+     * 
+     */
+    create<T extends ShippingRecordCreateArgs>(args: SelectSubset<T, ShippingRecordCreateArgs<ExtArgs>>): Prisma__ShippingRecordClient<$Result.GetResult<Prisma.$ShippingRecordPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many ShippingRecords.
+     * @param {ShippingRecordCreateManyArgs} args - Arguments to create many ShippingRecords.
+     * @example
+     * // Create many ShippingRecords
+     * const shippingRecord = await prisma.shippingRecord.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ShippingRecordCreateManyArgs>(args?: SelectSubset<T, ShippingRecordCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ShippingRecords and returns the data saved in the database.
+     * @param {ShippingRecordCreateManyAndReturnArgs} args - Arguments to create many ShippingRecords.
+     * @example
+     * // Create many ShippingRecords
+     * const shippingRecord = await prisma.shippingRecord.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ShippingRecords and only return the `id`
+     * const shippingRecordWithIdOnly = await prisma.shippingRecord.createManyAndReturn({ 
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ShippingRecordCreateManyAndReturnArgs>(args?: SelectSubset<T, ShippingRecordCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShippingRecordPayload<ExtArgs>, T, "createManyAndReturn">>
+
+    /**
+     * Delete a ShippingRecord.
+     * @param {ShippingRecordDeleteArgs} args - Arguments to delete one ShippingRecord.
+     * @example
+     * // Delete one ShippingRecord
+     * const ShippingRecord = await prisma.shippingRecord.delete({
+     *   where: {
+     *     // ... filter to delete one ShippingRecord
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ShippingRecordDeleteArgs>(args: SelectSubset<T, ShippingRecordDeleteArgs<ExtArgs>>): Prisma__ShippingRecordClient<$Result.GetResult<Prisma.$ShippingRecordPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one ShippingRecord.
+     * @param {ShippingRecordUpdateArgs} args - Arguments to update one ShippingRecord.
+     * @example
+     * // Update one ShippingRecord
+     * const shippingRecord = await prisma.shippingRecord.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ShippingRecordUpdateArgs>(args: SelectSubset<T, ShippingRecordUpdateArgs<ExtArgs>>): Prisma__ShippingRecordClient<$Result.GetResult<Prisma.$ShippingRecordPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more ShippingRecords.
+     * @param {ShippingRecordDeleteManyArgs} args - Arguments to filter ShippingRecords to delete.
+     * @example
+     * // Delete a few ShippingRecords
+     * const { count } = await prisma.shippingRecord.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ShippingRecordDeleteManyArgs>(args?: SelectSubset<T, ShippingRecordDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ShippingRecords.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingRecordUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ShippingRecords
+     * const shippingRecord = await prisma.shippingRecord.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ShippingRecordUpdateManyArgs>(args: SelectSubset<T, ShippingRecordUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ShippingRecord.
+     * @param {ShippingRecordUpsertArgs} args - Arguments to update or create a ShippingRecord.
+     * @example
+     * // Update or create a ShippingRecord
+     * const shippingRecord = await prisma.shippingRecord.upsert({
+     *   create: {
+     *     // ... data to create a ShippingRecord
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ShippingRecord we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ShippingRecordUpsertArgs>(args: SelectSubset<T, ShippingRecordUpsertArgs<ExtArgs>>): Prisma__ShippingRecordClient<$Result.GetResult<Prisma.$ShippingRecordPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of ShippingRecords.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingRecordCountArgs} args - Arguments to filter ShippingRecords to count.
+     * @example
+     * // Count the number of ShippingRecords
+     * const count = await prisma.shippingRecord.count({
+     *   where: {
+     *     // ... the filter for the ShippingRecords we want to count
+     *   }
+     * })
+    **/
+    count<T extends ShippingRecordCountArgs>(
+      args?: Subset<T, ShippingRecordCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ShippingRecordCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ShippingRecord.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingRecordAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ShippingRecordAggregateArgs>(args: Subset<T, ShippingRecordAggregateArgs>): Prisma.PrismaPromise<GetShippingRecordAggregateType<T>>
+
+    /**
+     * Group by ShippingRecord.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingRecordGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ShippingRecordGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ShippingRecordGroupByArgs['orderBy'] }
+        : { orderBy?: ShippingRecordGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ShippingRecordGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetShippingRecordGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ShippingRecord model
+   */
+  readonly fields: ShippingRecordFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ShippingRecord.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ShippingRecordClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ShippingRecord model
+   */ 
+  interface ShippingRecordFieldRefs {
+    readonly id: FieldRef<"ShippingRecord", 'String'>
+    readonly reference: FieldRef<"ShippingRecord", 'String'>
+    readonly status: FieldRef<"ShippingRecord", 'String'>
+    readonly dateShipped: FieldRef<"ShippingRecord", 'DateTime'>
+    readonly carrierId: FieldRef<"ShippingRecord", 'String'>
+    readonly carrierName: FieldRef<"ShippingRecord", 'String'>
+    readonly customerName: FieldRef<"ShippingRecord", 'String'>
+    readonly invoiceNumber: FieldRef<"ShippingRecord", 'String'>
+    readonly customerPo: FieldRef<"ShippingRecord", 'String'>
+    readonly employeeName: FieldRef<"ShippingRecord", 'String'>
+    readonly notes: FieldRef<"ShippingRecord", 'String'>
+    readonly vehicleClean: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly vehicleOdorFree: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly vehicleInsectFree: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly vehicleContaminationFree: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly transportType: FieldRef<"ShippingRecord", 'String'>
+    readonly temperatureF: FieldRef<"ShippingRecord", 'Float'>
+    readonly temperatureUnit: FieldRef<"ShippingRecord", 'String'>
+    readonly temperatureLimitF: FieldRef<"ShippingRecord", 'Float'>
+    readonly temperatureOutOfRange: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly docInvoice: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly docCoa: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly docBol: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly docShippingVerification: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly docReleased: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly docQuantitiesMatch: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly poStatus: FieldRef<"ShippingRecord", 'String'>
+    readonly uncheckedCount: FieldRef<"ShippingRecord", 'Int'>
+    readonly explanation: FieldRef<"ShippingRecord", 'String'>
+    readonly needsAttention: FieldRef<"ShippingRecord", 'Boolean'>
+    readonly createdById: FieldRef<"ShippingRecord", 'String'>
+    readonly createdByName: FieldRef<"ShippingRecord", 'String'>
+    readonly submittedById: FieldRef<"ShippingRecord", 'String'>
+    readonly submittedByName: FieldRef<"ShippingRecord", 'String'>
+    readonly submittedAt: FieldRef<"ShippingRecord", 'DateTime'>
+    readonly correctedAt: FieldRef<"ShippingRecord", 'DateTime'>
+    readonly correctedById: FieldRef<"ShippingRecord", 'String'>
+    readonly voidedAt: FieldRef<"ShippingRecord", 'DateTime'>
+    readonly voidedById: FieldRef<"ShippingRecord", 'String'>
+    readonly voidReason: FieldRef<"ShippingRecord", 'String'>
+    readonly updatedById: FieldRef<"ShippingRecord", 'String'>
+    readonly createdAt: FieldRef<"ShippingRecord", 'DateTime'>
+    readonly updatedAt: FieldRef<"ShippingRecord", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ShippingRecord findUnique
+   */
+  export type ShippingRecordFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingRecord
+     */
+    select?: ShippingRecordSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingRecord to fetch.
+     */
+    where: ShippingRecordWhereUniqueInput
+  }
+
+  /**
+   * ShippingRecord findUniqueOrThrow
+   */
+  export type ShippingRecordFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingRecord
+     */
+    select?: ShippingRecordSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingRecord to fetch.
+     */
+    where: ShippingRecordWhereUniqueInput
+  }
+
+  /**
+   * ShippingRecord findFirst
+   */
+  export type ShippingRecordFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingRecord
+     */
+    select?: ShippingRecordSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingRecord to fetch.
+     */
+    where?: ShippingRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingRecords to fetch.
+     */
+    orderBy?: ShippingRecordOrderByWithRelationInput | ShippingRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ShippingRecords.
+     */
+    cursor?: ShippingRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingRecords.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ShippingRecords.
+     */
+    distinct?: ShippingRecordScalarFieldEnum | ShippingRecordScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingRecord findFirstOrThrow
+   */
+  export type ShippingRecordFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingRecord
+     */
+    select?: ShippingRecordSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingRecord to fetch.
+     */
+    where?: ShippingRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingRecords to fetch.
+     */
+    orderBy?: ShippingRecordOrderByWithRelationInput | ShippingRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ShippingRecords.
+     */
+    cursor?: ShippingRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingRecords.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ShippingRecords.
+     */
+    distinct?: ShippingRecordScalarFieldEnum | ShippingRecordScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingRecord findMany
+   */
+  export type ShippingRecordFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingRecord
+     */
+    select?: ShippingRecordSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingRecords to fetch.
+     */
+    where?: ShippingRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingRecords to fetch.
+     */
+    orderBy?: ShippingRecordOrderByWithRelationInput | ShippingRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ShippingRecords.
+     */
+    cursor?: ShippingRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingRecords.
+     */
+    skip?: number
+    distinct?: ShippingRecordScalarFieldEnum | ShippingRecordScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingRecord create
+   */
+  export type ShippingRecordCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingRecord
+     */
+    select?: ShippingRecordSelect<ExtArgs> | null
+    /**
+     * The data needed to create a ShippingRecord.
+     */
+    data?: XOR<ShippingRecordCreateInput, ShippingRecordUncheckedCreateInput>
+  }
+
+  /**
+   * ShippingRecord createMany
+   */
+  export type ShippingRecordCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ShippingRecords.
+     */
+    data: ShippingRecordCreateManyInput | ShippingRecordCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ShippingRecord createManyAndReturn
+   */
+  export type ShippingRecordCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingRecord
+     */
+    select?: ShippingRecordSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * The data used to create many ShippingRecords.
+     */
+    data: ShippingRecordCreateManyInput | ShippingRecordCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ShippingRecord update
+   */
+  export type ShippingRecordUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingRecord
+     */
+    select?: ShippingRecordSelect<ExtArgs> | null
+    /**
+     * The data needed to update a ShippingRecord.
+     */
+    data: XOR<ShippingRecordUpdateInput, ShippingRecordUncheckedUpdateInput>
+    /**
+     * Choose, which ShippingRecord to update.
+     */
+    where: ShippingRecordWhereUniqueInput
+  }
+
+  /**
+   * ShippingRecord updateMany
+   */
+  export type ShippingRecordUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ShippingRecords.
+     */
+    data: XOR<ShippingRecordUpdateManyMutationInput, ShippingRecordUncheckedUpdateManyInput>
+    /**
+     * Filter which ShippingRecords to update
+     */
+    where?: ShippingRecordWhereInput
+  }
+
+  /**
+   * ShippingRecord upsert
+   */
+  export type ShippingRecordUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingRecord
+     */
+    select?: ShippingRecordSelect<ExtArgs> | null
+    /**
+     * The filter to search for the ShippingRecord to update in case it exists.
+     */
+    where: ShippingRecordWhereUniqueInput
+    /**
+     * In case the ShippingRecord found by the `where` argument doesn't exist, create a new ShippingRecord with this data.
+     */
+    create: XOR<ShippingRecordCreateInput, ShippingRecordUncheckedCreateInput>
+    /**
+     * In case the ShippingRecord was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ShippingRecordUpdateInput, ShippingRecordUncheckedUpdateInput>
+  }
+
+  /**
+   * ShippingRecord delete
+   */
+  export type ShippingRecordDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingRecord
+     */
+    select?: ShippingRecordSelect<ExtArgs> | null
+    /**
+     * Filter which ShippingRecord to delete.
+     */
+    where: ShippingRecordWhereUniqueInput
+  }
+
+  /**
+   * ShippingRecord deleteMany
+   */
+  export type ShippingRecordDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ShippingRecords to delete
+     */
+    where?: ShippingRecordWhereInput
+  }
+
+  /**
+   * ShippingRecord without action
+   */
+  export type ShippingRecordDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingRecord
+     */
+    select?: ShippingRecordSelect<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ShippingEvent
+   */
+
+  export type AggregateShippingEvent = {
+    _count: ShippingEventCountAggregateOutputType | null
+    _min: ShippingEventMinAggregateOutputType | null
+    _max: ShippingEventMaxAggregateOutputType | null
+  }
+
+  export type ShippingEventMinAggregateOutputType = {
+    id: string | null
+    recordId: string | null
+    reference: string | null
+    action: string | null
+    userId: string | null
+    userName: string | null
+    note: string | null
+    createdAt: Date | null
+  }
+
+  export type ShippingEventMaxAggregateOutputType = {
+    id: string | null
+    recordId: string | null
+    reference: string | null
+    action: string | null
+    userId: string | null
+    userName: string | null
+    note: string | null
+    createdAt: Date | null
+  }
+
+  export type ShippingEventCountAggregateOutputType = {
+    id: number
+    recordId: number
+    reference: number
+    action: number
+    userId: number
+    userName: number
+    changes: number
+    note: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type ShippingEventMinAggregateInputType = {
+    id?: true
+    recordId?: true
+    reference?: true
+    action?: true
+    userId?: true
+    userName?: true
+    note?: true
+    createdAt?: true
+  }
+
+  export type ShippingEventMaxAggregateInputType = {
+    id?: true
+    recordId?: true
+    reference?: true
+    action?: true
+    userId?: true
+    userName?: true
+    note?: true
+    createdAt?: true
+  }
+
+  export type ShippingEventCountAggregateInputType = {
+    id?: true
+    recordId?: true
+    reference?: true
+    action?: true
+    userId?: true
+    userName?: true
+    changes?: true
+    note?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type ShippingEventAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ShippingEvent to aggregate.
+     */
+    where?: ShippingEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingEvents to fetch.
+     */
+    orderBy?: ShippingEventOrderByWithRelationInput | ShippingEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ShippingEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ShippingEvents
+    **/
+    _count?: true | ShippingEventCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ShippingEventMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ShippingEventMaxAggregateInputType
+  }
+
+  export type GetShippingEventAggregateType<T extends ShippingEventAggregateArgs> = {
+        [P in keyof T & keyof AggregateShippingEvent]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateShippingEvent[P]>
+      : GetScalarType<T[P], AggregateShippingEvent[P]>
+  }
+
+
+
+
+  export type ShippingEventGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ShippingEventWhereInput
+    orderBy?: ShippingEventOrderByWithAggregationInput | ShippingEventOrderByWithAggregationInput[]
+    by: ShippingEventScalarFieldEnum[] | ShippingEventScalarFieldEnum
+    having?: ShippingEventScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ShippingEventCountAggregateInputType | true
+    _min?: ShippingEventMinAggregateInputType
+    _max?: ShippingEventMaxAggregateInputType
+  }
+
+  export type ShippingEventGroupByOutputType = {
+    id: string
+    recordId: string
+    reference: string
+    action: string
+    userId: string | null
+    userName: string
+    changes: JsonValue
+    note: string | null
+    createdAt: Date
+    _count: ShippingEventCountAggregateOutputType | null
+    _min: ShippingEventMinAggregateOutputType | null
+    _max: ShippingEventMaxAggregateOutputType | null
+  }
+
+  type GetShippingEventGroupByPayload<T extends ShippingEventGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ShippingEventGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ShippingEventGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ShippingEventGroupByOutputType[P]>
+            : GetScalarType<T[P], ShippingEventGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ShippingEventSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    recordId?: boolean
+    reference?: boolean
+    action?: boolean
+    userId?: boolean
+    userName?: boolean
+    changes?: boolean
+    note?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["shippingEvent"]>
+
+  export type ShippingEventSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    recordId?: boolean
+    reference?: boolean
+    action?: boolean
+    userId?: boolean
+    userName?: boolean
+    changes?: boolean
+    note?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["shippingEvent"]>
+
+  export type ShippingEventSelectScalar = {
+    id?: boolean
+    recordId?: boolean
+    reference?: boolean
+    action?: boolean
+    userId?: boolean
+    userName?: boolean
+    changes?: boolean
+    note?: boolean
+    createdAt?: boolean
+  }
+
+
+  export type $ShippingEventPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ShippingEvent"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      recordId: string
+      reference: string
+      action: string
+      userId: string | null
+      userName: string
+      changes: Prisma.JsonValue
+      note: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["shippingEvent"]>
+    composites: {}
+  }
+
+  type ShippingEventGetPayload<S extends boolean | null | undefined | ShippingEventDefaultArgs> = $Result.GetResult<Prisma.$ShippingEventPayload, S>
+
+  type ShippingEventCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<ShippingEventFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: ShippingEventCountAggregateInputType | true
+    }
+
+  export interface ShippingEventDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ShippingEvent'], meta: { name: 'ShippingEvent' } }
+    /**
+     * Find zero or one ShippingEvent that matches the filter.
+     * @param {ShippingEventFindUniqueArgs} args - Arguments to find a ShippingEvent
+     * @example
+     * // Get one ShippingEvent
+     * const shippingEvent = await prisma.shippingEvent.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ShippingEventFindUniqueArgs>(args: SelectSubset<T, ShippingEventFindUniqueArgs<ExtArgs>>): Prisma__ShippingEventClient<$Result.GetResult<Prisma.$ShippingEventPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one ShippingEvent that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {ShippingEventFindUniqueOrThrowArgs} args - Arguments to find a ShippingEvent
+     * @example
+     * // Get one ShippingEvent
+     * const shippingEvent = await prisma.shippingEvent.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ShippingEventFindUniqueOrThrowArgs>(args: SelectSubset<T, ShippingEventFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ShippingEventClient<$Result.GetResult<Prisma.$ShippingEventPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first ShippingEvent that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingEventFindFirstArgs} args - Arguments to find a ShippingEvent
+     * @example
+     * // Get one ShippingEvent
+     * const shippingEvent = await prisma.shippingEvent.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ShippingEventFindFirstArgs>(args?: SelectSubset<T, ShippingEventFindFirstArgs<ExtArgs>>): Prisma__ShippingEventClient<$Result.GetResult<Prisma.$ShippingEventPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first ShippingEvent that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingEventFindFirstOrThrowArgs} args - Arguments to find a ShippingEvent
+     * @example
+     * // Get one ShippingEvent
+     * const shippingEvent = await prisma.shippingEvent.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ShippingEventFindFirstOrThrowArgs>(args?: SelectSubset<T, ShippingEventFindFirstOrThrowArgs<ExtArgs>>): Prisma__ShippingEventClient<$Result.GetResult<Prisma.$ShippingEventPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more ShippingEvents that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingEventFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ShippingEvents
+     * const shippingEvents = await prisma.shippingEvent.findMany()
+     * 
+     * // Get first 10 ShippingEvents
+     * const shippingEvents = await prisma.shippingEvent.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const shippingEventWithIdOnly = await prisma.shippingEvent.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ShippingEventFindManyArgs>(args?: SelectSubset<T, ShippingEventFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShippingEventPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a ShippingEvent.
+     * @param {ShippingEventCreateArgs} args - Arguments to create a ShippingEvent.
+     * @example
+     * // Create one ShippingEvent
+     * const ShippingEvent = await prisma.shippingEvent.create({
+     *   data: {
+     *     // ... data to create a ShippingEvent
+     *   }
+     * })
+     * 
+     */
+    create<T extends ShippingEventCreateArgs>(args: SelectSubset<T, ShippingEventCreateArgs<ExtArgs>>): Prisma__ShippingEventClient<$Result.GetResult<Prisma.$ShippingEventPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many ShippingEvents.
+     * @param {ShippingEventCreateManyArgs} args - Arguments to create many ShippingEvents.
+     * @example
+     * // Create many ShippingEvents
+     * const shippingEvent = await prisma.shippingEvent.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ShippingEventCreateManyArgs>(args?: SelectSubset<T, ShippingEventCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ShippingEvents and returns the data saved in the database.
+     * @param {ShippingEventCreateManyAndReturnArgs} args - Arguments to create many ShippingEvents.
+     * @example
+     * // Create many ShippingEvents
+     * const shippingEvent = await prisma.shippingEvent.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ShippingEvents and only return the `id`
+     * const shippingEventWithIdOnly = await prisma.shippingEvent.createManyAndReturn({ 
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ShippingEventCreateManyAndReturnArgs>(args?: SelectSubset<T, ShippingEventCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShippingEventPayload<ExtArgs>, T, "createManyAndReturn">>
+
+    /**
+     * Delete a ShippingEvent.
+     * @param {ShippingEventDeleteArgs} args - Arguments to delete one ShippingEvent.
+     * @example
+     * // Delete one ShippingEvent
+     * const ShippingEvent = await prisma.shippingEvent.delete({
+     *   where: {
+     *     // ... filter to delete one ShippingEvent
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ShippingEventDeleteArgs>(args: SelectSubset<T, ShippingEventDeleteArgs<ExtArgs>>): Prisma__ShippingEventClient<$Result.GetResult<Prisma.$ShippingEventPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one ShippingEvent.
+     * @param {ShippingEventUpdateArgs} args - Arguments to update one ShippingEvent.
+     * @example
+     * // Update one ShippingEvent
+     * const shippingEvent = await prisma.shippingEvent.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ShippingEventUpdateArgs>(args: SelectSubset<T, ShippingEventUpdateArgs<ExtArgs>>): Prisma__ShippingEventClient<$Result.GetResult<Prisma.$ShippingEventPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more ShippingEvents.
+     * @param {ShippingEventDeleteManyArgs} args - Arguments to filter ShippingEvents to delete.
+     * @example
+     * // Delete a few ShippingEvents
+     * const { count } = await prisma.shippingEvent.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ShippingEventDeleteManyArgs>(args?: SelectSubset<T, ShippingEventDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ShippingEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingEventUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ShippingEvents
+     * const shippingEvent = await prisma.shippingEvent.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ShippingEventUpdateManyArgs>(args: SelectSubset<T, ShippingEventUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ShippingEvent.
+     * @param {ShippingEventUpsertArgs} args - Arguments to update or create a ShippingEvent.
+     * @example
+     * // Update or create a ShippingEvent
+     * const shippingEvent = await prisma.shippingEvent.upsert({
+     *   create: {
+     *     // ... data to create a ShippingEvent
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ShippingEvent we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ShippingEventUpsertArgs>(args: SelectSubset<T, ShippingEventUpsertArgs<ExtArgs>>): Prisma__ShippingEventClient<$Result.GetResult<Prisma.$ShippingEventPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of ShippingEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingEventCountArgs} args - Arguments to filter ShippingEvents to count.
+     * @example
+     * // Count the number of ShippingEvents
+     * const count = await prisma.shippingEvent.count({
+     *   where: {
+     *     // ... the filter for the ShippingEvents we want to count
+     *   }
+     * })
+    **/
+    count<T extends ShippingEventCountArgs>(
+      args?: Subset<T, ShippingEventCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ShippingEventCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ShippingEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingEventAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ShippingEventAggregateArgs>(args: Subset<T, ShippingEventAggregateArgs>): Prisma.PrismaPromise<GetShippingEventAggregateType<T>>
+
+    /**
+     * Group by ShippingEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShippingEventGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ShippingEventGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ShippingEventGroupByArgs['orderBy'] }
+        : { orderBy?: ShippingEventGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ShippingEventGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetShippingEventGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ShippingEvent model
+   */
+  readonly fields: ShippingEventFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ShippingEvent.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ShippingEventClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ShippingEvent model
+   */ 
+  interface ShippingEventFieldRefs {
+    readonly id: FieldRef<"ShippingEvent", 'String'>
+    readonly recordId: FieldRef<"ShippingEvent", 'String'>
+    readonly reference: FieldRef<"ShippingEvent", 'String'>
+    readonly action: FieldRef<"ShippingEvent", 'String'>
+    readonly userId: FieldRef<"ShippingEvent", 'String'>
+    readonly userName: FieldRef<"ShippingEvent", 'String'>
+    readonly changes: FieldRef<"ShippingEvent", 'Json'>
+    readonly note: FieldRef<"ShippingEvent", 'String'>
+    readonly createdAt: FieldRef<"ShippingEvent", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ShippingEvent findUnique
+   */
+  export type ShippingEventFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingEvent
+     */
+    select?: ShippingEventSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingEvent to fetch.
+     */
+    where: ShippingEventWhereUniqueInput
+  }
+
+  /**
+   * ShippingEvent findUniqueOrThrow
+   */
+  export type ShippingEventFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingEvent
+     */
+    select?: ShippingEventSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingEvent to fetch.
+     */
+    where: ShippingEventWhereUniqueInput
+  }
+
+  /**
+   * ShippingEvent findFirst
+   */
+  export type ShippingEventFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingEvent
+     */
+    select?: ShippingEventSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingEvent to fetch.
+     */
+    where?: ShippingEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingEvents to fetch.
+     */
+    orderBy?: ShippingEventOrderByWithRelationInput | ShippingEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ShippingEvents.
+     */
+    cursor?: ShippingEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ShippingEvents.
+     */
+    distinct?: ShippingEventScalarFieldEnum | ShippingEventScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingEvent findFirstOrThrow
+   */
+  export type ShippingEventFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingEvent
+     */
+    select?: ShippingEventSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingEvent to fetch.
+     */
+    where?: ShippingEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingEvents to fetch.
+     */
+    orderBy?: ShippingEventOrderByWithRelationInput | ShippingEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ShippingEvents.
+     */
+    cursor?: ShippingEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ShippingEvents.
+     */
+    distinct?: ShippingEventScalarFieldEnum | ShippingEventScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingEvent findMany
+   */
+  export type ShippingEventFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingEvent
+     */
+    select?: ShippingEventSelect<ExtArgs> | null
+    /**
+     * Filter, which ShippingEvents to fetch.
+     */
+    where?: ShippingEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ShippingEvents to fetch.
+     */
+    orderBy?: ShippingEventOrderByWithRelationInput | ShippingEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ShippingEvents.
+     */
+    cursor?: ShippingEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ShippingEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ShippingEvents.
+     */
+    skip?: number
+    distinct?: ShippingEventScalarFieldEnum | ShippingEventScalarFieldEnum[]
+  }
+
+  /**
+   * ShippingEvent create
+   */
+  export type ShippingEventCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingEvent
+     */
+    select?: ShippingEventSelect<ExtArgs> | null
+    /**
+     * The data needed to create a ShippingEvent.
+     */
+    data: XOR<ShippingEventCreateInput, ShippingEventUncheckedCreateInput>
+  }
+
+  /**
+   * ShippingEvent createMany
+   */
+  export type ShippingEventCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ShippingEvents.
+     */
+    data: ShippingEventCreateManyInput | ShippingEventCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ShippingEvent createManyAndReturn
+   */
+  export type ShippingEventCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingEvent
+     */
+    select?: ShippingEventSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * The data used to create many ShippingEvents.
+     */
+    data: ShippingEventCreateManyInput | ShippingEventCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ShippingEvent update
+   */
+  export type ShippingEventUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingEvent
+     */
+    select?: ShippingEventSelect<ExtArgs> | null
+    /**
+     * The data needed to update a ShippingEvent.
+     */
+    data: XOR<ShippingEventUpdateInput, ShippingEventUncheckedUpdateInput>
+    /**
+     * Choose, which ShippingEvent to update.
+     */
+    where: ShippingEventWhereUniqueInput
+  }
+
+  /**
+   * ShippingEvent updateMany
+   */
+  export type ShippingEventUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ShippingEvents.
+     */
+    data: XOR<ShippingEventUpdateManyMutationInput, ShippingEventUncheckedUpdateManyInput>
+    /**
+     * Filter which ShippingEvents to update
+     */
+    where?: ShippingEventWhereInput
+  }
+
+  /**
+   * ShippingEvent upsert
+   */
+  export type ShippingEventUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingEvent
+     */
+    select?: ShippingEventSelect<ExtArgs> | null
+    /**
+     * The filter to search for the ShippingEvent to update in case it exists.
+     */
+    where: ShippingEventWhereUniqueInput
+    /**
+     * In case the ShippingEvent found by the `where` argument doesn't exist, create a new ShippingEvent with this data.
+     */
+    create: XOR<ShippingEventCreateInput, ShippingEventUncheckedCreateInput>
+    /**
+     * In case the ShippingEvent was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ShippingEventUpdateInput, ShippingEventUncheckedUpdateInput>
+  }
+
+  /**
+   * ShippingEvent delete
+   */
+  export type ShippingEventDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingEvent
+     */
+    select?: ShippingEventSelect<ExtArgs> | null
+    /**
+     * Filter which ShippingEvent to delete.
+     */
+    where: ShippingEventWhereUniqueInput
+  }
+
+  /**
+   * ShippingEvent deleteMany
+   */
+  export type ShippingEventDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ShippingEvents to delete
+     */
+    where?: ShippingEventWhereInput
+  }
+
+  /**
+   * ShippingEvent without action
+   */
+  export type ShippingEventDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShippingEvent
+     */
+    select?: ShippingEventSelect<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -98652,6 +102168,85 @@ export namespace Prisma {
   };
 
   export type WorkOrderEquipmentListScalarFieldEnum = (typeof WorkOrderEquipmentListScalarFieldEnum)[keyof typeof WorkOrderEquipmentListScalarFieldEnum]
+
+
+  export const ShippingCarrierScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    sortOrder: 'sortOrder',
+    retiredAt: 'retiredAt',
+    retiredById: 'retiredById',
+    createdById: 'createdById',
+    updatedById: 'updatedById',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ShippingCarrierScalarFieldEnum = (typeof ShippingCarrierScalarFieldEnum)[keyof typeof ShippingCarrierScalarFieldEnum]
+
+
+  export const ShippingRecordScalarFieldEnum: {
+    id: 'id',
+    reference: 'reference',
+    status: 'status',
+    dateShipped: 'dateShipped',
+    carrierId: 'carrierId',
+    carrierName: 'carrierName',
+    customerName: 'customerName',
+    invoiceNumber: 'invoiceNumber',
+    customerPo: 'customerPo',
+    employeeName: 'employeeName',
+    notes: 'notes',
+    vehicleClean: 'vehicleClean',
+    vehicleOdorFree: 'vehicleOdorFree',
+    vehicleInsectFree: 'vehicleInsectFree',
+    vehicleContaminationFree: 'vehicleContaminationFree',
+    transportType: 'transportType',
+    temperatureF: 'temperatureF',
+    temperatureUnit: 'temperatureUnit',
+    temperatureLimitF: 'temperatureLimitF',
+    temperatureOutOfRange: 'temperatureOutOfRange',
+    docInvoice: 'docInvoice',
+    docCoa: 'docCoa',
+    docBol: 'docBol',
+    docShippingVerification: 'docShippingVerification',
+    docReleased: 'docReleased',
+    docQuantitiesMatch: 'docQuantitiesMatch',
+    poStatus: 'poStatus',
+    uncheckedCount: 'uncheckedCount',
+    explanation: 'explanation',
+    needsAttention: 'needsAttention',
+    createdById: 'createdById',
+    createdByName: 'createdByName',
+    submittedById: 'submittedById',
+    submittedByName: 'submittedByName',
+    submittedAt: 'submittedAt',
+    correctedAt: 'correctedAt',
+    correctedById: 'correctedById',
+    voidedAt: 'voidedAt',
+    voidedById: 'voidedById',
+    voidReason: 'voidReason',
+    updatedById: 'updatedById',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ShippingRecordScalarFieldEnum = (typeof ShippingRecordScalarFieldEnum)[keyof typeof ShippingRecordScalarFieldEnum]
+
+
+  export const ShippingEventScalarFieldEnum: {
+    id: 'id',
+    recordId: 'recordId',
+    reference: 'reference',
+    action: 'action',
+    userId: 'userId',
+    userName: 'userName',
+    changes: 'changes',
+    note: 'note',
+    createdAt: 'createdAt'
+  };
+
+  export type ShippingEventScalarFieldEnum = (typeof ShippingEventScalarFieldEnum)[keyof typeof ShippingEventScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -107198,6 +110793,396 @@ export namespace Prisma {
     version?: IntWithAggregatesFilter<"WorkOrderEquipmentList"> | number
     updatedById?: StringNullableWithAggregatesFilter<"WorkOrderEquipmentList"> | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"WorkOrderEquipmentList"> | Date | string
+  }
+
+  export type ShippingCarrierWhereInput = {
+    AND?: ShippingCarrierWhereInput | ShippingCarrierWhereInput[]
+    OR?: ShippingCarrierWhereInput[]
+    NOT?: ShippingCarrierWhereInput | ShippingCarrierWhereInput[]
+    id?: StringFilter<"ShippingCarrier"> | string
+    name?: StringFilter<"ShippingCarrier"> | string
+    sortOrder?: IntFilter<"ShippingCarrier"> | number
+    retiredAt?: DateTimeNullableFilter<"ShippingCarrier"> | Date | string | null
+    retiredById?: StringNullableFilter<"ShippingCarrier"> | string | null
+    createdById?: StringNullableFilter<"ShippingCarrier"> | string | null
+    updatedById?: StringNullableFilter<"ShippingCarrier"> | string | null
+    createdAt?: DateTimeFilter<"ShippingCarrier"> | Date | string
+    updatedAt?: DateTimeFilter<"ShippingCarrier"> | Date | string
+  }
+
+  export type ShippingCarrierOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    sortOrder?: SortOrder
+    retiredAt?: SortOrderInput | SortOrder
+    retiredById?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ShippingCarrierWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ShippingCarrierWhereInput | ShippingCarrierWhereInput[]
+    OR?: ShippingCarrierWhereInput[]
+    NOT?: ShippingCarrierWhereInput | ShippingCarrierWhereInput[]
+    name?: StringFilter<"ShippingCarrier"> | string
+    sortOrder?: IntFilter<"ShippingCarrier"> | number
+    retiredAt?: DateTimeNullableFilter<"ShippingCarrier"> | Date | string | null
+    retiredById?: StringNullableFilter<"ShippingCarrier"> | string | null
+    createdById?: StringNullableFilter<"ShippingCarrier"> | string | null
+    updatedById?: StringNullableFilter<"ShippingCarrier"> | string | null
+    createdAt?: DateTimeFilter<"ShippingCarrier"> | Date | string
+    updatedAt?: DateTimeFilter<"ShippingCarrier"> | Date | string
+  }, "id">
+
+  export type ShippingCarrierOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    sortOrder?: SortOrder
+    retiredAt?: SortOrderInput | SortOrder
+    retiredById?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ShippingCarrierCountOrderByAggregateInput
+    _avg?: ShippingCarrierAvgOrderByAggregateInput
+    _max?: ShippingCarrierMaxOrderByAggregateInput
+    _min?: ShippingCarrierMinOrderByAggregateInput
+    _sum?: ShippingCarrierSumOrderByAggregateInput
+  }
+
+  export type ShippingCarrierScalarWhereWithAggregatesInput = {
+    AND?: ShippingCarrierScalarWhereWithAggregatesInput | ShippingCarrierScalarWhereWithAggregatesInput[]
+    OR?: ShippingCarrierScalarWhereWithAggregatesInput[]
+    NOT?: ShippingCarrierScalarWhereWithAggregatesInput | ShippingCarrierScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ShippingCarrier"> | string
+    name?: StringWithAggregatesFilter<"ShippingCarrier"> | string
+    sortOrder?: IntWithAggregatesFilter<"ShippingCarrier"> | number
+    retiredAt?: DateTimeNullableWithAggregatesFilter<"ShippingCarrier"> | Date | string | null
+    retiredById?: StringNullableWithAggregatesFilter<"ShippingCarrier"> | string | null
+    createdById?: StringNullableWithAggregatesFilter<"ShippingCarrier"> | string | null
+    updatedById?: StringNullableWithAggregatesFilter<"ShippingCarrier"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ShippingCarrier"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ShippingCarrier"> | Date | string
+  }
+
+  export type ShippingRecordWhereInput = {
+    AND?: ShippingRecordWhereInput | ShippingRecordWhereInput[]
+    OR?: ShippingRecordWhereInput[]
+    NOT?: ShippingRecordWhereInput | ShippingRecordWhereInput[]
+    id?: StringFilter<"ShippingRecord"> | string
+    reference?: StringNullableFilter<"ShippingRecord"> | string | null
+    status?: StringFilter<"ShippingRecord"> | string
+    dateShipped?: DateTimeNullableFilter<"ShippingRecord"> | Date | string | null
+    carrierId?: StringNullableFilter<"ShippingRecord"> | string | null
+    carrierName?: StringFilter<"ShippingRecord"> | string
+    customerName?: StringFilter<"ShippingRecord"> | string
+    invoiceNumber?: StringFilter<"ShippingRecord"> | string
+    customerPo?: StringFilter<"ShippingRecord"> | string
+    employeeName?: StringFilter<"ShippingRecord"> | string
+    notes?: StringFilter<"ShippingRecord"> | string
+    vehicleClean?: BoolFilter<"ShippingRecord"> | boolean
+    vehicleOdorFree?: BoolFilter<"ShippingRecord"> | boolean
+    vehicleInsectFree?: BoolFilter<"ShippingRecord"> | boolean
+    vehicleContaminationFree?: BoolFilter<"ShippingRecord"> | boolean
+    transportType?: StringNullableFilter<"ShippingRecord"> | string | null
+    temperatureF?: FloatNullableFilter<"ShippingRecord"> | number | null
+    temperatureUnit?: StringFilter<"ShippingRecord"> | string
+    temperatureLimitF?: FloatNullableFilter<"ShippingRecord"> | number | null
+    temperatureOutOfRange?: BoolFilter<"ShippingRecord"> | boolean
+    docInvoice?: BoolFilter<"ShippingRecord"> | boolean
+    docCoa?: BoolFilter<"ShippingRecord"> | boolean
+    docBol?: BoolFilter<"ShippingRecord"> | boolean
+    docShippingVerification?: BoolFilter<"ShippingRecord"> | boolean
+    docReleased?: BoolFilter<"ShippingRecord"> | boolean
+    docQuantitiesMatch?: BoolFilter<"ShippingRecord"> | boolean
+    poStatus?: StringNullableFilter<"ShippingRecord"> | string | null
+    uncheckedCount?: IntFilter<"ShippingRecord"> | number
+    explanation?: StringFilter<"ShippingRecord"> | string
+    needsAttention?: BoolFilter<"ShippingRecord"> | boolean
+    createdById?: StringNullableFilter<"ShippingRecord"> | string | null
+    createdByName?: StringFilter<"ShippingRecord"> | string
+    submittedById?: StringNullableFilter<"ShippingRecord"> | string | null
+    submittedByName?: StringFilter<"ShippingRecord"> | string
+    submittedAt?: DateTimeNullableFilter<"ShippingRecord"> | Date | string | null
+    correctedAt?: DateTimeNullableFilter<"ShippingRecord"> | Date | string | null
+    correctedById?: StringNullableFilter<"ShippingRecord"> | string | null
+    voidedAt?: DateTimeNullableFilter<"ShippingRecord"> | Date | string | null
+    voidedById?: StringNullableFilter<"ShippingRecord"> | string | null
+    voidReason?: StringNullableFilter<"ShippingRecord"> | string | null
+    updatedById?: StringNullableFilter<"ShippingRecord"> | string | null
+    createdAt?: DateTimeFilter<"ShippingRecord"> | Date | string
+    updatedAt?: DateTimeFilter<"ShippingRecord"> | Date | string
+  }
+
+  export type ShippingRecordOrderByWithRelationInput = {
+    id?: SortOrder
+    reference?: SortOrderInput | SortOrder
+    status?: SortOrder
+    dateShipped?: SortOrderInput | SortOrder
+    carrierId?: SortOrderInput | SortOrder
+    carrierName?: SortOrder
+    customerName?: SortOrder
+    invoiceNumber?: SortOrder
+    customerPo?: SortOrder
+    employeeName?: SortOrder
+    notes?: SortOrder
+    vehicleClean?: SortOrder
+    vehicleOdorFree?: SortOrder
+    vehicleInsectFree?: SortOrder
+    vehicleContaminationFree?: SortOrder
+    transportType?: SortOrderInput | SortOrder
+    temperatureF?: SortOrderInput | SortOrder
+    temperatureUnit?: SortOrder
+    temperatureLimitF?: SortOrderInput | SortOrder
+    temperatureOutOfRange?: SortOrder
+    docInvoice?: SortOrder
+    docCoa?: SortOrder
+    docBol?: SortOrder
+    docShippingVerification?: SortOrder
+    docReleased?: SortOrder
+    docQuantitiesMatch?: SortOrder
+    poStatus?: SortOrderInput | SortOrder
+    uncheckedCount?: SortOrder
+    explanation?: SortOrder
+    needsAttention?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdByName?: SortOrder
+    submittedById?: SortOrderInput | SortOrder
+    submittedByName?: SortOrder
+    submittedAt?: SortOrderInput | SortOrder
+    correctedAt?: SortOrderInput | SortOrder
+    correctedById?: SortOrderInput | SortOrder
+    voidedAt?: SortOrderInput | SortOrder
+    voidedById?: SortOrderInput | SortOrder
+    voidReason?: SortOrderInput | SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ShippingRecordWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    reference?: string
+    AND?: ShippingRecordWhereInput | ShippingRecordWhereInput[]
+    OR?: ShippingRecordWhereInput[]
+    NOT?: ShippingRecordWhereInput | ShippingRecordWhereInput[]
+    status?: StringFilter<"ShippingRecord"> | string
+    dateShipped?: DateTimeNullableFilter<"ShippingRecord"> | Date | string | null
+    carrierId?: StringNullableFilter<"ShippingRecord"> | string | null
+    carrierName?: StringFilter<"ShippingRecord"> | string
+    customerName?: StringFilter<"ShippingRecord"> | string
+    invoiceNumber?: StringFilter<"ShippingRecord"> | string
+    customerPo?: StringFilter<"ShippingRecord"> | string
+    employeeName?: StringFilter<"ShippingRecord"> | string
+    notes?: StringFilter<"ShippingRecord"> | string
+    vehicleClean?: BoolFilter<"ShippingRecord"> | boolean
+    vehicleOdorFree?: BoolFilter<"ShippingRecord"> | boolean
+    vehicleInsectFree?: BoolFilter<"ShippingRecord"> | boolean
+    vehicleContaminationFree?: BoolFilter<"ShippingRecord"> | boolean
+    transportType?: StringNullableFilter<"ShippingRecord"> | string | null
+    temperatureF?: FloatNullableFilter<"ShippingRecord"> | number | null
+    temperatureUnit?: StringFilter<"ShippingRecord"> | string
+    temperatureLimitF?: FloatNullableFilter<"ShippingRecord"> | number | null
+    temperatureOutOfRange?: BoolFilter<"ShippingRecord"> | boolean
+    docInvoice?: BoolFilter<"ShippingRecord"> | boolean
+    docCoa?: BoolFilter<"ShippingRecord"> | boolean
+    docBol?: BoolFilter<"ShippingRecord"> | boolean
+    docShippingVerification?: BoolFilter<"ShippingRecord"> | boolean
+    docReleased?: BoolFilter<"ShippingRecord"> | boolean
+    docQuantitiesMatch?: BoolFilter<"ShippingRecord"> | boolean
+    poStatus?: StringNullableFilter<"ShippingRecord"> | string | null
+    uncheckedCount?: IntFilter<"ShippingRecord"> | number
+    explanation?: StringFilter<"ShippingRecord"> | string
+    needsAttention?: BoolFilter<"ShippingRecord"> | boolean
+    createdById?: StringNullableFilter<"ShippingRecord"> | string | null
+    createdByName?: StringFilter<"ShippingRecord"> | string
+    submittedById?: StringNullableFilter<"ShippingRecord"> | string | null
+    submittedByName?: StringFilter<"ShippingRecord"> | string
+    submittedAt?: DateTimeNullableFilter<"ShippingRecord"> | Date | string | null
+    correctedAt?: DateTimeNullableFilter<"ShippingRecord"> | Date | string | null
+    correctedById?: StringNullableFilter<"ShippingRecord"> | string | null
+    voidedAt?: DateTimeNullableFilter<"ShippingRecord"> | Date | string | null
+    voidedById?: StringNullableFilter<"ShippingRecord"> | string | null
+    voidReason?: StringNullableFilter<"ShippingRecord"> | string | null
+    updatedById?: StringNullableFilter<"ShippingRecord"> | string | null
+    createdAt?: DateTimeFilter<"ShippingRecord"> | Date | string
+    updatedAt?: DateTimeFilter<"ShippingRecord"> | Date | string
+  }, "id" | "reference">
+
+  export type ShippingRecordOrderByWithAggregationInput = {
+    id?: SortOrder
+    reference?: SortOrderInput | SortOrder
+    status?: SortOrder
+    dateShipped?: SortOrderInput | SortOrder
+    carrierId?: SortOrderInput | SortOrder
+    carrierName?: SortOrder
+    customerName?: SortOrder
+    invoiceNumber?: SortOrder
+    customerPo?: SortOrder
+    employeeName?: SortOrder
+    notes?: SortOrder
+    vehicleClean?: SortOrder
+    vehicleOdorFree?: SortOrder
+    vehicleInsectFree?: SortOrder
+    vehicleContaminationFree?: SortOrder
+    transportType?: SortOrderInput | SortOrder
+    temperatureF?: SortOrderInput | SortOrder
+    temperatureUnit?: SortOrder
+    temperatureLimitF?: SortOrderInput | SortOrder
+    temperatureOutOfRange?: SortOrder
+    docInvoice?: SortOrder
+    docCoa?: SortOrder
+    docBol?: SortOrder
+    docShippingVerification?: SortOrder
+    docReleased?: SortOrder
+    docQuantitiesMatch?: SortOrder
+    poStatus?: SortOrderInput | SortOrder
+    uncheckedCount?: SortOrder
+    explanation?: SortOrder
+    needsAttention?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdByName?: SortOrder
+    submittedById?: SortOrderInput | SortOrder
+    submittedByName?: SortOrder
+    submittedAt?: SortOrderInput | SortOrder
+    correctedAt?: SortOrderInput | SortOrder
+    correctedById?: SortOrderInput | SortOrder
+    voidedAt?: SortOrderInput | SortOrder
+    voidedById?: SortOrderInput | SortOrder
+    voidReason?: SortOrderInput | SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ShippingRecordCountOrderByAggregateInput
+    _avg?: ShippingRecordAvgOrderByAggregateInput
+    _max?: ShippingRecordMaxOrderByAggregateInput
+    _min?: ShippingRecordMinOrderByAggregateInput
+    _sum?: ShippingRecordSumOrderByAggregateInput
+  }
+
+  export type ShippingRecordScalarWhereWithAggregatesInput = {
+    AND?: ShippingRecordScalarWhereWithAggregatesInput | ShippingRecordScalarWhereWithAggregatesInput[]
+    OR?: ShippingRecordScalarWhereWithAggregatesInput[]
+    NOT?: ShippingRecordScalarWhereWithAggregatesInput | ShippingRecordScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    reference?: StringNullableWithAggregatesFilter<"ShippingRecord"> | string | null
+    status?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    dateShipped?: DateTimeNullableWithAggregatesFilter<"ShippingRecord"> | Date | string | null
+    carrierId?: StringNullableWithAggregatesFilter<"ShippingRecord"> | string | null
+    carrierName?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    customerName?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    invoiceNumber?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    customerPo?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    employeeName?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    notes?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    vehicleClean?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    vehicleOdorFree?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    vehicleInsectFree?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    vehicleContaminationFree?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    transportType?: StringNullableWithAggregatesFilter<"ShippingRecord"> | string | null
+    temperatureF?: FloatNullableWithAggregatesFilter<"ShippingRecord"> | number | null
+    temperatureUnit?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    temperatureLimitF?: FloatNullableWithAggregatesFilter<"ShippingRecord"> | number | null
+    temperatureOutOfRange?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    docInvoice?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    docCoa?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    docBol?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    docShippingVerification?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    docReleased?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    docQuantitiesMatch?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    poStatus?: StringNullableWithAggregatesFilter<"ShippingRecord"> | string | null
+    uncheckedCount?: IntWithAggregatesFilter<"ShippingRecord"> | number
+    explanation?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    needsAttention?: BoolWithAggregatesFilter<"ShippingRecord"> | boolean
+    createdById?: StringNullableWithAggregatesFilter<"ShippingRecord"> | string | null
+    createdByName?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    submittedById?: StringNullableWithAggregatesFilter<"ShippingRecord"> | string | null
+    submittedByName?: StringWithAggregatesFilter<"ShippingRecord"> | string
+    submittedAt?: DateTimeNullableWithAggregatesFilter<"ShippingRecord"> | Date | string | null
+    correctedAt?: DateTimeNullableWithAggregatesFilter<"ShippingRecord"> | Date | string | null
+    correctedById?: StringNullableWithAggregatesFilter<"ShippingRecord"> | string | null
+    voidedAt?: DateTimeNullableWithAggregatesFilter<"ShippingRecord"> | Date | string | null
+    voidedById?: StringNullableWithAggregatesFilter<"ShippingRecord"> | string | null
+    voidReason?: StringNullableWithAggregatesFilter<"ShippingRecord"> | string | null
+    updatedById?: StringNullableWithAggregatesFilter<"ShippingRecord"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ShippingRecord"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ShippingRecord"> | Date | string
+  }
+
+  export type ShippingEventWhereInput = {
+    AND?: ShippingEventWhereInput | ShippingEventWhereInput[]
+    OR?: ShippingEventWhereInput[]
+    NOT?: ShippingEventWhereInput | ShippingEventWhereInput[]
+    id?: StringFilter<"ShippingEvent"> | string
+    recordId?: StringFilter<"ShippingEvent"> | string
+    reference?: StringFilter<"ShippingEvent"> | string
+    action?: StringFilter<"ShippingEvent"> | string
+    userId?: StringNullableFilter<"ShippingEvent"> | string | null
+    userName?: StringFilter<"ShippingEvent"> | string
+    changes?: JsonFilter<"ShippingEvent">
+    note?: StringNullableFilter<"ShippingEvent"> | string | null
+    createdAt?: DateTimeFilter<"ShippingEvent"> | Date | string
+  }
+
+  export type ShippingEventOrderByWithRelationInput = {
+    id?: SortOrder
+    recordId?: SortOrder
+    reference?: SortOrder
+    action?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    userName?: SortOrder
+    changes?: SortOrder
+    note?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ShippingEventWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ShippingEventWhereInput | ShippingEventWhereInput[]
+    OR?: ShippingEventWhereInput[]
+    NOT?: ShippingEventWhereInput | ShippingEventWhereInput[]
+    recordId?: StringFilter<"ShippingEvent"> | string
+    reference?: StringFilter<"ShippingEvent"> | string
+    action?: StringFilter<"ShippingEvent"> | string
+    userId?: StringNullableFilter<"ShippingEvent"> | string | null
+    userName?: StringFilter<"ShippingEvent"> | string
+    changes?: JsonFilter<"ShippingEvent">
+    note?: StringNullableFilter<"ShippingEvent"> | string | null
+    createdAt?: DateTimeFilter<"ShippingEvent"> | Date | string
+  }, "id">
+
+  export type ShippingEventOrderByWithAggregationInput = {
+    id?: SortOrder
+    recordId?: SortOrder
+    reference?: SortOrder
+    action?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    userName?: SortOrder
+    changes?: SortOrder
+    note?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: ShippingEventCountOrderByAggregateInput
+    _max?: ShippingEventMaxOrderByAggregateInput
+    _min?: ShippingEventMinOrderByAggregateInput
+  }
+
+  export type ShippingEventScalarWhereWithAggregatesInput = {
+    AND?: ShippingEventScalarWhereWithAggregatesInput | ShippingEventScalarWhereWithAggregatesInput[]
+    OR?: ShippingEventScalarWhereWithAggregatesInput[]
+    NOT?: ShippingEventScalarWhereWithAggregatesInput | ShippingEventScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ShippingEvent"> | string
+    recordId?: StringWithAggregatesFilter<"ShippingEvent"> | string
+    reference?: StringWithAggregatesFilter<"ShippingEvent"> | string
+    action?: StringWithAggregatesFilter<"ShippingEvent"> | string
+    userId?: StringNullableWithAggregatesFilter<"ShippingEvent"> | string | null
+    userName?: StringWithAggregatesFilter<"ShippingEvent"> | string
+    changes?: JsonWithAggregatesFilter<"ShippingEvent">
+    note?: StringNullableWithAggregatesFilter<"ShippingEvent"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ShippingEvent"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -116599,6 +120584,496 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ShippingCarrierCreateInput = {
+    id?: string
+    name: string
+    sortOrder?: number
+    retiredAt?: Date | string | null
+    retiredById?: string | null
+    createdById?: string | null
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ShippingCarrierUncheckedCreateInput = {
+    id?: string
+    name: string
+    sortOrder?: number
+    retiredAt?: Date | string | null
+    retiredById?: string | null
+    createdById?: string | null
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ShippingCarrierUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    retiredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retiredById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingCarrierUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    retiredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retiredById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingCarrierCreateManyInput = {
+    id?: string
+    name: string
+    sortOrder?: number
+    retiredAt?: Date | string | null
+    retiredById?: string | null
+    createdById?: string | null
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ShippingCarrierUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    retiredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retiredById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingCarrierUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    retiredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retiredById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingRecordCreateInput = {
+    id?: string
+    reference?: string | null
+    status?: string
+    dateShipped?: Date | string | null
+    carrierId?: string | null
+    carrierName?: string
+    customerName?: string
+    invoiceNumber?: string
+    customerPo?: string
+    employeeName?: string
+    notes?: string
+    vehicleClean?: boolean
+    vehicleOdorFree?: boolean
+    vehicleInsectFree?: boolean
+    vehicleContaminationFree?: boolean
+    transportType?: string | null
+    temperatureF?: number | null
+    temperatureUnit?: string
+    temperatureLimitF?: number | null
+    temperatureOutOfRange?: boolean
+    docInvoice?: boolean
+    docCoa?: boolean
+    docBol?: boolean
+    docShippingVerification?: boolean
+    docReleased?: boolean
+    docQuantitiesMatch?: boolean
+    poStatus?: string | null
+    uncheckedCount?: number
+    explanation?: string
+    needsAttention?: boolean
+    createdById?: string | null
+    createdByName?: string
+    submittedById?: string | null
+    submittedByName?: string
+    submittedAt?: Date | string | null
+    correctedAt?: Date | string | null
+    correctedById?: string | null
+    voidedAt?: Date | string | null
+    voidedById?: string | null
+    voidReason?: string | null
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ShippingRecordUncheckedCreateInput = {
+    id?: string
+    reference?: string | null
+    status?: string
+    dateShipped?: Date | string | null
+    carrierId?: string | null
+    carrierName?: string
+    customerName?: string
+    invoiceNumber?: string
+    customerPo?: string
+    employeeName?: string
+    notes?: string
+    vehicleClean?: boolean
+    vehicleOdorFree?: boolean
+    vehicleInsectFree?: boolean
+    vehicleContaminationFree?: boolean
+    transportType?: string | null
+    temperatureF?: number | null
+    temperatureUnit?: string
+    temperatureLimitF?: number | null
+    temperatureOutOfRange?: boolean
+    docInvoice?: boolean
+    docCoa?: boolean
+    docBol?: boolean
+    docShippingVerification?: boolean
+    docReleased?: boolean
+    docQuantitiesMatch?: boolean
+    poStatus?: string | null
+    uncheckedCount?: number
+    explanation?: string
+    needsAttention?: boolean
+    createdById?: string | null
+    createdByName?: string
+    submittedById?: string | null
+    submittedByName?: string
+    submittedAt?: Date | string | null
+    correctedAt?: Date | string | null
+    correctedById?: string | null
+    voidedAt?: Date | string | null
+    voidedById?: string | null
+    voidReason?: string | null
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ShippingRecordUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    dateShipped?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    carrierId?: NullableStringFieldUpdateOperationsInput | string | null
+    carrierName?: StringFieldUpdateOperationsInput | string
+    customerName?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    customerPo?: StringFieldUpdateOperationsInput | string
+    employeeName?: StringFieldUpdateOperationsInput | string
+    notes?: StringFieldUpdateOperationsInput | string
+    vehicleClean?: BoolFieldUpdateOperationsInput | boolean
+    vehicleOdorFree?: BoolFieldUpdateOperationsInput | boolean
+    vehicleInsectFree?: BoolFieldUpdateOperationsInput | boolean
+    vehicleContaminationFree?: BoolFieldUpdateOperationsInput | boolean
+    transportType?: NullableStringFieldUpdateOperationsInput | string | null
+    temperatureF?: NullableFloatFieldUpdateOperationsInput | number | null
+    temperatureUnit?: StringFieldUpdateOperationsInput | string
+    temperatureLimitF?: NullableFloatFieldUpdateOperationsInput | number | null
+    temperatureOutOfRange?: BoolFieldUpdateOperationsInput | boolean
+    docInvoice?: BoolFieldUpdateOperationsInput | boolean
+    docCoa?: BoolFieldUpdateOperationsInput | boolean
+    docBol?: BoolFieldUpdateOperationsInput | boolean
+    docShippingVerification?: BoolFieldUpdateOperationsInput | boolean
+    docReleased?: BoolFieldUpdateOperationsInput | boolean
+    docQuantitiesMatch?: BoolFieldUpdateOperationsInput | boolean
+    poStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    uncheckedCount?: IntFieldUpdateOperationsInput | number
+    explanation?: StringFieldUpdateOperationsInput | string
+    needsAttention?: BoolFieldUpdateOperationsInput | boolean
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByName?: StringFieldUpdateOperationsInput | string
+    submittedById?: NullableStringFieldUpdateOperationsInput | string | null
+    submittedByName?: StringFieldUpdateOperationsInput | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    correctedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    correctedById?: NullableStringFieldUpdateOperationsInput | string | null
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedById?: NullableStringFieldUpdateOperationsInput | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingRecordUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    dateShipped?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    carrierId?: NullableStringFieldUpdateOperationsInput | string | null
+    carrierName?: StringFieldUpdateOperationsInput | string
+    customerName?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    customerPo?: StringFieldUpdateOperationsInput | string
+    employeeName?: StringFieldUpdateOperationsInput | string
+    notes?: StringFieldUpdateOperationsInput | string
+    vehicleClean?: BoolFieldUpdateOperationsInput | boolean
+    vehicleOdorFree?: BoolFieldUpdateOperationsInput | boolean
+    vehicleInsectFree?: BoolFieldUpdateOperationsInput | boolean
+    vehicleContaminationFree?: BoolFieldUpdateOperationsInput | boolean
+    transportType?: NullableStringFieldUpdateOperationsInput | string | null
+    temperatureF?: NullableFloatFieldUpdateOperationsInput | number | null
+    temperatureUnit?: StringFieldUpdateOperationsInput | string
+    temperatureLimitF?: NullableFloatFieldUpdateOperationsInput | number | null
+    temperatureOutOfRange?: BoolFieldUpdateOperationsInput | boolean
+    docInvoice?: BoolFieldUpdateOperationsInput | boolean
+    docCoa?: BoolFieldUpdateOperationsInput | boolean
+    docBol?: BoolFieldUpdateOperationsInput | boolean
+    docShippingVerification?: BoolFieldUpdateOperationsInput | boolean
+    docReleased?: BoolFieldUpdateOperationsInput | boolean
+    docQuantitiesMatch?: BoolFieldUpdateOperationsInput | boolean
+    poStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    uncheckedCount?: IntFieldUpdateOperationsInput | number
+    explanation?: StringFieldUpdateOperationsInput | string
+    needsAttention?: BoolFieldUpdateOperationsInput | boolean
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByName?: StringFieldUpdateOperationsInput | string
+    submittedById?: NullableStringFieldUpdateOperationsInput | string | null
+    submittedByName?: StringFieldUpdateOperationsInput | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    correctedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    correctedById?: NullableStringFieldUpdateOperationsInput | string | null
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedById?: NullableStringFieldUpdateOperationsInput | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingRecordCreateManyInput = {
+    id?: string
+    reference?: string | null
+    status?: string
+    dateShipped?: Date | string | null
+    carrierId?: string | null
+    carrierName?: string
+    customerName?: string
+    invoiceNumber?: string
+    customerPo?: string
+    employeeName?: string
+    notes?: string
+    vehicleClean?: boolean
+    vehicleOdorFree?: boolean
+    vehicleInsectFree?: boolean
+    vehicleContaminationFree?: boolean
+    transportType?: string | null
+    temperatureF?: number | null
+    temperatureUnit?: string
+    temperatureLimitF?: number | null
+    temperatureOutOfRange?: boolean
+    docInvoice?: boolean
+    docCoa?: boolean
+    docBol?: boolean
+    docShippingVerification?: boolean
+    docReleased?: boolean
+    docQuantitiesMatch?: boolean
+    poStatus?: string | null
+    uncheckedCount?: number
+    explanation?: string
+    needsAttention?: boolean
+    createdById?: string | null
+    createdByName?: string
+    submittedById?: string | null
+    submittedByName?: string
+    submittedAt?: Date | string | null
+    correctedAt?: Date | string | null
+    correctedById?: string | null
+    voidedAt?: Date | string | null
+    voidedById?: string | null
+    voidReason?: string | null
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ShippingRecordUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    dateShipped?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    carrierId?: NullableStringFieldUpdateOperationsInput | string | null
+    carrierName?: StringFieldUpdateOperationsInput | string
+    customerName?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    customerPo?: StringFieldUpdateOperationsInput | string
+    employeeName?: StringFieldUpdateOperationsInput | string
+    notes?: StringFieldUpdateOperationsInput | string
+    vehicleClean?: BoolFieldUpdateOperationsInput | boolean
+    vehicleOdorFree?: BoolFieldUpdateOperationsInput | boolean
+    vehicleInsectFree?: BoolFieldUpdateOperationsInput | boolean
+    vehicleContaminationFree?: BoolFieldUpdateOperationsInput | boolean
+    transportType?: NullableStringFieldUpdateOperationsInput | string | null
+    temperatureF?: NullableFloatFieldUpdateOperationsInput | number | null
+    temperatureUnit?: StringFieldUpdateOperationsInput | string
+    temperatureLimitF?: NullableFloatFieldUpdateOperationsInput | number | null
+    temperatureOutOfRange?: BoolFieldUpdateOperationsInput | boolean
+    docInvoice?: BoolFieldUpdateOperationsInput | boolean
+    docCoa?: BoolFieldUpdateOperationsInput | boolean
+    docBol?: BoolFieldUpdateOperationsInput | boolean
+    docShippingVerification?: BoolFieldUpdateOperationsInput | boolean
+    docReleased?: BoolFieldUpdateOperationsInput | boolean
+    docQuantitiesMatch?: BoolFieldUpdateOperationsInput | boolean
+    poStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    uncheckedCount?: IntFieldUpdateOperationsInput | number
+    explanation?: StringFieldUpdateOperationsInput | string
+    needsAttention?: BoolFieldUpdateOperationsInput | boolean
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByName?: StringFieldUpdateOperationsInput | string
+    submittedById?: NullableStringFieldUpdateOperationsInput | string | null
+    submittedByName?: StringFieldUpdateOperationsInput | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    correctedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    correctedById?: NullableStringFieldUpdateOperationsInput | string | null
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedById?: NullableStringFieldUpdateOperationsInput | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingRecordUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    dateShipped?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    carrierId?: NullableStringFieldUpdateOperationsInput | string | null
+    carrierName?: StringFieldUpdateOperationsInput | string
+    customerName?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: StringFieldUpdateOperationsInput | string
+    customerPo?: StringFieldUpdateOperationsInput | string
+    employeeName?: StringFieldUpdateOperationsInput | string
+    notes?: StringFieldUpdateOperationsInput | string
+    vehicleClean?: BoolFieldUpdateOperationsInput | boolean
+    vehicleOdorFree?: BoolFieldUpdateOperationsInput | boolean
+    vehicleInsectFree?: BoolFieldUpdateOperationsInput | boolean
+    vehicleContaminationFree?: BoolFieldUpdateOperationsInput | boolean
+    transportType?: NullableStringFieldUpdateOperationsInput | string | null
+    temperatureF?: NullableFloatFieldUpdateOperationsInput | number | null
+    temperatureUnit?: StringFieldUpdateOperationsInput | string
+    temperatureLimitF?: NullableFloatFieldUpdateOperationsInput | number | null
+    temperatureOutOfRange?: BoolFieldUpdateOperationsInput | boolean
+    docInvoice?: BoolFieldUpdateOperationsInput | boolean
+    docCoa?: BoolFieldUpdateOperationsInput | boolean
+    docBol?: BoolFieldUpdateOperationsInput | boolean
+    docShippingVerification?: BoolFieldUpdateOperationsInput | boolean
+    docReleased?: BoolFieldUpdateOperationsInput | boolean
+    docQuantitiesMatch?: BoolFieldUpdateOperationsInput | boolean
+    poStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    uncheckedCount?: IntFieldUpdateOperationsInput | number
+    explanation?: StringFieldUpdateOperationsInput | string
+    needsAttention?: BoolFieldUpdateOperationsInput | boolean
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByName?: StringFieldUpdateOperationsInput | string
+    submittedById?: NullableStringFieldUpdateOperationsInput | string | null
+    submittedByName?: StringFieldUpdateOperationsInput | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    correctedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    correctedById?: NullableStringFieldUpdateOperationsInput | string | null
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedById?: NullableStringFieldUpdateOperationsInput | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingEventCreateInput = {
+    id?: string
+    recordId: string
+    reference?: string
+    action: string
+    userId?: string | null
+    userName?: string
+    changes?: JsonNullValueInput | InputJsonValue
+    note?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ShippingEventUncheckedCreateInput = {
+    id?: string
+    recordId: string
+    reference?: string
+    action: string
+    userId?: string | null
+    userName?: string
+    changes?: JsonNullValueInput | InputJsonValue
+    note?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ShippingEventUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recordId?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: StringFieldUpdateOperationsInput | string
+    changes?: JsonNullValueInput | InputJsonValue
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingEventUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recordId?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: StringFieldUpdateOperationsInput | string
+    changes?: JsonNullValueInput | InputJsonValue
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingEventCreateManyInput = {
+    id?: string
+    recordId: string
+    reference?: string
+    action: string
+    userId?: string | null
+    userName?: string
+    changes?: JsonNullValueInput | InputJsonValue
+    note?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ShippingEventUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recordId?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: StringFieldUpdateOperationsInput | string
+    changes?: JsonNullValueInput | InputJsonValue
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShippingEventUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recordId?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: StringFieldUpdateOperationsInput | string
+    changes?: JsonNullValueInput | InputJsonValue
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -122333,6 +126808,234 @@ export namespace Prisma {
 
   export type WorkOrderEquipmentListSumOrderByAggregateInput = {
     version?: SortOrder
+  }
+
+  export type ShippingCarrierCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    sortOrder?: SortOrder
+    retiredAt?: SortOrder
+    retiredById?: SortOrder
+    createdById?: SortOrder
+    updatedById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ShippingCarrierAvgOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type ShippingCarrierMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    sortOrder?: SortOrder
+    retiredAt?: SortOrder
+    retiredById?: SortOrder
+    createdById?: SortOrder
+    updatedById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ShippingCarrierMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    sortOrder?: SortOrder
+    retiredAt?: SortOrder
+    retiredById?: SortOrder
+    createdById?: SortOrder
+    updatedById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ShippingCarrierSumOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type ShippingRecordCountOrderByAggregateInput = {
+    id?: SortOrder
+    reference?: SortOrder
+    status?: SortOrder
+    dateShipped?: SortOrder
+    carrierId?: SortOrder
+    carrierName?: SortOrder
+    customerName?: SortOrder
+    invoiceNumber?: SortOrder
+    customerPo?: SortOrder
+    employeeName?: SortOrder
+    notes?: SortOrder
+    vehicleClean?: SortOrder
+    vehicleOdorFree?: SortOrder
+    vehicleInsectFree?: SortOrder
+    vehicleContaminationFree?: SortOrder
+    transportType?: SortOrder
+    temperatureF?: SortOrder
+    temperatureUnit?: SortOrder
+    temperatureLimitF?: SortOrder
+    temperatureOutOfRange?: SortOrder
+    docInvoice?: SortOrder
+    docCoa?: SortOrder
+    docBol?: SortOrder
+    docShippingVerification?: SortOrder
+    docReleased?: SortOrder
+    docQuantitiesMatch?: SortOrder
+    poStatus?: SortOrder
+    uncheckedCount?: SortOrder
+    explanation?: SortOrder
+    needsAttention?: SortOrder
+    createdById?: SortOrder
+    createdByName?: SortOrder
+    submittedById?: SortOrder
+    submittedByName?: SortOrder
+    submittedAt?: SortOrder
+    correctedAt?: SortOrder
+    correctedById?: SortOrder
+    voidedAt?: SortOrder
+    voidedById?: SortOrder
+    voidReason?: SortOrder
+    updatedById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ShippingRecordAvgOrderByAggregateInput = {
+    temperatureF?: SortOrder
+    temperatureLimitF?: SortOrder
+    uncheckedCount?: SortOrder
+  }
+
+  export type ShippingRecordMaxOrderByAggregateInput = {
+    id?: SortOrder
+    reference?: SortOrder
+    status?: SortOrder
+    dateShipped?: SortOrder
+    carrierId?: SortOrder
+    carrierName?: SortOrder
+    customerName?: SortOrder
+    invoiceNumber?: SortOrder
+    customerPo?: SortOrder
+    employeeName?: SortOrder
+    notes?: SortOrder
+    vehicleClean?: SortOrder
+    vehicleOdorFree?: SortOrder
+    vehicleInsectFree?: SortOrder
+    vehicleContaminationFree?: SortOrder
+    transportType?: SortOrder
+    temperatureF?: SortOrder
+    temperatureUnit?: SortOrder
+    temperatureLimitF?: SortOrder
+    temperatureOutOfRange?: SortOrder
+    docInvoice?: SortOrder
+    docCoa?: SortOrder
+    docBol?: SortOrder
+    docShippingVerification?: SortOrder
+    docReleased?: SortOrder
+    docQuantitiesMatch?: SortOrder
+    poStatus?: SortOrder
+    uncheckedCount?: SortOrder
+    explanation?: SortOrder
+    needsAttention?: SortOrder
+    createdById?: SortOrder
+    createdByName?: SortOrder
+    submittedById?: SortOrder
+    submittedByName?: SortOrder
+    submittedAt?: SortOrder
+    correctedAt?: SortOrder
+    correctedById?: SortOrder
+    voidedAt?: SortOrder
+    voidedById?: SortOrder
+    voidReason?: SortOrder
+    updatedById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ShippingRecordMinOrderByAggregateInput = {
+    id?: SortOrder
+    reference?: SortOrder
+    status?: SortOrder
+    dateShipped?: SortOrder
+    carrierId?: SortOrder
+    carrierName?: SortOrder
+    customerName?: SortOrder
+    invoiceNumber?: SortOrder
+    customerPo?: SortOrder
+    employeeName?: SortOrder
+    notes?: SortOrder
+    vehicleClean?: SortOrder
+    vehicleOdorFree?: SortOrder
+    vehicleInsectFree?: SortOrder
+    vehicleContaminationFree?: SortOrder
+    transportType?: SortOrder
+    temperatureF?: SortOrder
+    temperatureUnit?: SortOrder
+    temperatureLimitF?: SortOrder
+    temperatureOutOfRange?: SortOrder
+    docInvoice?: SortOrder
+    docCoa?: SortOrder
+    docBol?: SortOrder
+    docShippingVerification?: SortOrder
+    docReleased?: SortOrder
+    docQuantitiesMatch?: SortOrder
+    poStatus?: SortOrder
+    uncheckedCount?: SortOrder
+    explanation?: SortOrder
+    needsAttention?: SortOrder
+    createdById?: SortOrder
+    createdByName?: SortOrder
+    submittedById?: SortOrder
+    submittedByName?: SortOrder
+    submittedAt?: SortOrder
+    correctedAt?: SortOrder
+    correctedById?: SortOrder
+    voidedAt?: SortOrder
+    voidedById?: SortOrder
+    voidReason?: SortOrder
+    updatedById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ShippingRecordSumOrderByAggregateInput = {
+    temperatureF?: SortOrder
+    temperatureLimitF?: SortOrder
+    uncheckedCount?: SortOrder
+  }
+
+  export type ShippingEventCountOrderByAggregateInput = {
+    id?: SortOrder
+    recordId?: SortOrder
+    reference?: SortOrder
+    action?: SortOrder
+    userId?: SortOrder
+    userName?: SortOrder
+    changes?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ShippingEventMaxOrderByAggregateInput = {
+    id?: SortOrder
+    recordId?: SortOrder
+    reference?: SortOrder
+    action?: SortOrder
+    userId?: SortOrder
+    userName?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ShippingEventMinOrderByAggregateInput = {
+    id?: SortOrder
+    recordId?: SortOrder
+    reference?: SortOrder
+    action?: SortOrder
+    userId?: SortOrder
+    userName?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type FormCreateNestedManyWithoutCreatedByInput = {
@@ -167423,6 +172126,18 @@ export namespace Prisma {
      * @deprecated Use WorkOrderEquipmentListDefaultArgs instead
      */
     export type WorkOrderEquipmentListArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = WorkOrderEquipmentListDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ShippingCarrierDefaultArgs instead
+     */
+    export type ShippingCarrierArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ShippingCarrierDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ShippingRecordDefaultArgs instead
+     */
+    export type ShippingRecordArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ShippingRecordDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ShippingEventDefaultArgs instead
+     */
+    export type ShippingEventArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ShippingEventDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

@@ -1961,3 +1961,87 @@ model WorkOrderEquipmentList {
 
   @@map("work_order_equipment_lists")
 }
+
+// ── Shipping Form (company-wide log of shipments; no task, no rule) ──────────────
+// The tables are created by src/lib/shipping-sql.ts. Foreign keys live in the database only.
+
+model ShippingCarrier {
+  id          String    @id @default(cuid())
+  name        String
+  sortOrder   Int       @default(0)
+  retiredAt   DateTime?
+  retiredById String?
+  createdById String?
+  updatedById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now())
+
+  @@index([sortOrder], map: "shipping_carriers_sort_idx")
+  @@map("shipping_carriers")
+}
+
+model ShippingRecord {
+  id                       String    @id @default(cuid())
+  reference                String?   @unique(map: "shipping_records_reference_key") // NULL while a draft; SHIP-YYYY-NNN at submit
+  status                   String    @default("draft") // 'draft' | 'submitted' | 'void'
+  dateShipped              DateTime? @db.Date
+  carrierId                String?
+  carrierName              String    @default("")
+  customerName             String    @default("")
+  invoiceNumber            String    @default("")
+  customerPo               String    @default("")
+  employeeName             String    @default("")
+  notes                    String    @default("")
+  vehicleClean             Boolean   @default(false)
+  vehicleOdorFree          Boolean   @default(false)
+  vehicleInsectFree        Boolean   @default(false)
+  vehicleContaminationFree Boolean   @default(false)
+  transportType            String? // 'refrigerated' | 'frozen' | 'room_temperature'
+  temperatureF             Float?
+  temperatureUnit          String    @default("F")
+  temperatureLimitF        Float?
+  temperatureOutOfRange    Boolean   @default(false)
+  docInvoice               Boolean   @default(false)
+  docCoa                   Boolean   @default(false)
+  docBol                   Boolean   @default(false)
+  docShippingVerification  Boolean   @default(false)
+  docReleased              Boolean   @default(false)
+  docQuantitiesMatch       Boolean   @default(false)
+  poStatus                 String? // 'full' | 'partial'
+  uncheckedCount           Int       @default(0)
+  explanation              String    @default("")
+  needsAttention           Boolean   @default(false)
+  createdById              String?
+  createdByName            String    @default("")
+  submittedById            String?
+  submittedByName          String    @default("")
+  submittedAt              DateTime?
+  correctedAt              DateTime?
+  correctedById            String?
+  voidedAt                 DateTime?
+  voidedById               String?
+  voidReason               String?
+  updatedById              String?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @default(now())
+
+  @@index([status, dateShipped], map: "shipping_records_status_idx")
+  @@index([invoiceNumber], map: "shipping_records_invoice_idx")
+  @@index([createdById, status], map: "shipping_records_created_idx")
+  @@map("shipping_records")
+}
+
+model ShippingEvent {
+  id        String   @id @default(cuid())
+  recordId  String
+  reference String   @default("")
+  action    String
+  userId    String?
+  userName  String   @default("")
+  changes   Json     @default("[]")
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([recordId, createdAt], map: "shipping_events_record_idx")
+  @@map("shipping_events")
+}

@@ -1416,6 +1416,76 @@ exports.Prisma.WorkOrderEquipmentListScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.ShippingCarrierScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  sortOrder: 'sortOrder',
+  retiredAt: 'retiredAt',
+  retiredById: 'retiredById',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ShippingRecordScalarFieldEnum = {
+  id: 'id',
+  reference: 'reference',
+  status: 'status',
+  dateShipped: 'dateShipped',
+  carrierId: 'carrierId',
+  carrierName: 'carrierName',
+  customerName: 'customerName',
+  invoiceNumber: 'invoiceNumber',
+  customerPo: 'customerPo',
+  employeeName: 'employeeName',
+  notes: 'notes',
+  vehicleClean: 'vehicleClean',
+  vehicleOdorFree: 'vehicleOdorFree',
+  vehicleInsectFree: 'vehicleInsectFree',
+  vehicleContaminationFree: 'vehicleContaminationFree',
+  transportType: 'transportType',
+  temperatureF: 'temperatureF',
+  temperatureUnit: 'temperatureUnit',
+  temperatureLimitF: 'temperatureLimitF',
+  temperatureOutOfRange: 'temperatureOutOfRange',
+  docInvoice: 'docInvoice',
+  docCoa: 'docCoa',
+  docBol: 'docBol',
+  docShippingVerification: 'docShippingVerification',
+  docReleased: 'docReleased',
+  docQuantitiesMatch: 'docQuantitiesMatch',
+  poStatus: 'poStatus',
+  uncheckedCount: 'uncheckedCount',
+  explanation: 'explanation',
+  needsAttention: 'needsAttention',
+  createdById: 'createdById',
+  createdByName: 'createdByName',
+  submittedById: 'submittedById',
+  submittedByName: 'submittedByName',
+  submittedAt: 'submittedAt',
+  correctedAt: 'correctedAt',
+  correctedById: 'correctedById',
+  voidedAt: 'voidedAt',
+  voidedById: 'voidedById',
+  voidReason: 'voidReason',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ShippingEventScalarFieldEnum = {
+  id: 'id',
+  recordId: 'recordId',
+  reference: 'reference',
+  action: 'action',
+  userId: 'userId',
+  userName: 'userName',
+  changes: 'changes',
+  note: 'note',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1617,7 +1687,10 @@ exports.Prisma.ModelName = {
   WorkOrderEvent: 'WorkOrderEvent',
   WorkOrderEquipment: 'WorkOrderEquipment',
   WorkOrderAttachment: 'WorkOrderAttachment',
-  WorkOrderEquipmentList: 'WorkOrderEquipmentList'
+  WorkOrderEquipmentList: 'WorkOrderEquipmentList',
+  ShippingCarrier: 'ShippingCarrier',
+  ShippingRecord: 'ShippingRecord',
+  ShippingEvent: 'ShippingEvent'
 };
 
 /**

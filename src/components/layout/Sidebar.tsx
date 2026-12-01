@@ -256,6 +256,16 @@ const workOrdersNav = [
   },
 ];
 
+// Shipping: the log of shipments, for everyone who is signed in. Right after Work Orders in the top, untitled group.
+const shippingNav = [
+  {
+    label: "Shipping",
+    href: "/dashboard/shipping",
+    icon: Truck,
+    roles: [] as string[],
+  },
+];
+
 // Purchasing (admin only)
 const purchasingNav = [
   {
@@ -485,6 +495,7 @@ export function Sidebar() {
   // No session means no Quality entry, whatever the fallback role above is
   const visibleQuality            = canUseQuality(session?.user?.role) ? qualityNav : [];
   const visibleWorkOrders         = session?.user ? workOrdersNav : [];
+  const visibleShipping           = session?.user ? shippingNav : [];
   const visibleForms              = formsNav.filter((item)              => item.roles.includes(role));
   const visibleLogs               = logsNav.filter((item)               => item.roles.includes(role));
   const visibleInventory          = inventoryNav.filter((item)          => item.roles.includes(role));
@@ -567,7 +578,7 @@ export function Sidebar() {
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto" style={{ WebkitOverflowScrolling: "touch" }}>
         {/* The top group has no title. Quality closes it, for those who may use it. */}
-        {[...visibleGeneral, ...visibleQuality, ...visibleWorkOrders].map((item) => (
+        {[...visibleGeneral, ...visibleQuality, ...visibleWorkOrders, ...visibleShipping].map((item) => (
           <NavLink key={item.href} item={item} />
         ))}
 
