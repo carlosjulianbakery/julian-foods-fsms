@@ -15,6 +15,7 @@ import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useCalendarSync } from "@/hooks/useCalendarSync";
 import { getCompletedTaskIds } from "@/lib/completedTasks";
 import { TaskCalendar } from "./TaskCalendar";
+import { MANUAL_NOTE_MIN, OPEN_TASK_STATUSES, isManualTask, requestMarkDone, submitDialog } from "@/lib/manual-task";
 import { FacilityTag } from "@/components/tasks/FacilityTag";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -129,17 +130,25 @@ function isQuietTask(inst: TaskInstance): boolean {
 
 // ─── Modals ───────────────────────────────────────────────────────────────────
 
-function MarkDoneModal({
+export function MarkDoneModal({
   inst,
   onClose,
   onConfirm,
+  initialNote = "",
+  initialError = null,
 }: {
   inst: TaskInstance;
   onClose: () => void;
-  onConfirm: (note: string) => void;
+  /** Resolves to null when the task was marked done, or to the message to show when it was not. */
+  onConfirm: (note: string) => Promise<string | null>;
+  /** A note to start from, and a message to start with (a draft being restored). */
+  initialNote?: string;
+  initialError?: string | null;
 }) {
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(initialNote);
   const [submitting, setSubmitting] = useState(false);
+  // When saving fails the dialog stays open, with the note as typed and this message
+  const [error, setError] = useState<string | null>(initialError);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
@@ -164,13 +173,18 @@ function MarkDoneModal({
           placeholder="Describe what was done…"
         />
         <p className="text-xs text-gray-400 mt-1">{note.trim().length}/10 minimum</p>
+        {error && (
+          <p role="alert" data-mark-done-error className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end gap-2 mt-4">
           <button onClick={onClose} className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">
             Cancel
           </button>
           <button
-            onClick={() => { if (note.trim().length < 10) return; setSubmitting(true); onConfirm(note.trim()); }}
-            disabled={note.trim().length < 10 || submitting}
+            onClick={() => { void submitDialog(note, onConfirm, { setBusy: setSubmitting, setError }); }}
+            disabled={note.trim().length < MANUAL_NOTE_MIN || submitting}
             className="px-4 py-2 text-sm font-medium text-white bg-[#C41E3A] hover:bg-[#a3172f] rounded-lg disabled:opacity-50"
           >
             {submitting ? "Saving…" : "Mark as Done"}
@@ -477,7 +491,7 @@ function HeroTaskCard({
   const isAdmin = role === "ADMIN";
   const effectiveOwner = inst.ownerUserId ?? inst.ownerId;
   const isOwner = effectiveOwner === userId;
-  const isManual = inst.formKey === "manual";
+  const isManual = isManualTask(inst.formKey); // no linked form: "Mark done", never Start
   const isBatchSheet = inst.formKey === "batch_sheet";
   const isQuiet = isQuietTask(inst);
   const days = isOverdue ? daysOverdue(inst.dueDate, today) : 0;
@@ -655,6 +669,7 @@ function WindowTaskCard({
   startingId,
   isPending,
   onStart,
+  onMarkDone,
   onSkip,
 }: {
   inst: TaskInstance;
@@ -663,9 +678,11 @@ function WindowTaskCard({
   startingId: string | null;
   isPending: boolean;
   onStart: (inst: TaskInstance) => void;
+  onMarkDone: (inst: TaskInstance) => void;
   onSkip: (inst: TaskInstance) => void;
 }) {
   const dueDate = inst.dueDate;
+  const isManual = isManualTask(inst.formKey);
   const dl = (() => {
     const due = new Date(dueDate + "T12:00:00Z");
     const tod = new Date(today + "T12:00:00Z");
@@ -710,6 +727,18 @@ function WindowTaskCard({
           </div>
         )}
       </div>
+      {isManual ? (
+        // A manual task has nothing to start: it can be marked done as soon as it is open
+        OPEN_TASK_STATUSES.includes(inst.status) && (
+          <button
+            onClick={() => onMarkDone(inst)}
+            disabled={isBusy}
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg bg-[#C41E3A] text-white text-sm font-medium hover:bg-[#a8172e] transition-colors disabled:opacity-50 shrink-0"
+          >
+            Mark done
+          </button>
+        )
+      ) : (
       <button
         onClick={() => onStart(inst)}
         disabled={isBusy}
@@ -718,6 +747,7 @@ function WindowTaskCard({
         <Play className="w-3.5 h-3.5" />
         {isInProgress ? "Continue" : "Start"}
       </button>
+      )}
       {canSkipTask(role, inst.status) && (
         <DotsMenu options={[{ label: "Skip task", onClick: () => onSkip(inst) }]} />
       )}
@@ -867,9 +897,9 @@ export function MyTasksClient({
     setStartingId(inst.id);
     setStartError(null);
     try {
-      const isManual = !inst.formKey || inst.formKey === "manual";
+      const isManual = isManualTask(inst.formKey);
       if (isManual) {
-        // Manual tasks: set IN_PROGRESS immediately (no form to edit)
+        // Manual tasks: set IN_PROGRESS immediately (no form to edit). Their cards no longer offer Start.
         const res = await fetch(`/api/task-instances/${inst.id}/start`, { method: "POST" });
         if (!res.ok) { setStartError("Failed to start task. Please try again."); return; }
         dispatchTaskAction();
@@ -928,17 +958,16 @@ export function MyTasksClient({
     }
   }
 
-  async function handleMarkDone(inst: TaskInstance, note: string) {
+  /** Marks a manual task done. Resolves to null when saved; otherwise to the message the dialog shows while it stays open. */
+  async function handleMarkDone(inst: TaskInstance, note: string): Promise<string | null> {
     setActionId(inst.id);
     try {
-      await fetch(`/api/task-instances/${inst.id}/complete`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ note }),
-      });
+      const problem = await requestMarkDone(inst.id, note);
+      if (problem) return problem; // not saved: the dialog stays open with the note
       setDoneModalInst(null);
       dispatchTaskAction();
       startTransition(() => router.refresh());
+      return null;
     } finally {
       setActionId(null);
     }
@@ -1107,6 +1136,7 @@ export function MyTasksClient({
                   startingId={startingId}
                   isPending={isPending}
                   onStart={handleStart}
+                  onMarkDone={(i) => setDoneModalInst(i)}
                   onSkip={(i) => setSkipModalInst(i)}
                 />
               ))}

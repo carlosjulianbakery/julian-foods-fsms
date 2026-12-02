@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { TASK_FORM_REGISTRY, getFormKeyOptions, getFormLabel, isSystemManagedFormKey } from "@/lib/task-form-registry";
 import { WINDOW_MODE_LABELS } from "@/lib/window-tasks";
+import { MANUAL_FORM_KEY, MANUAL_TASK_LABEL, isManualTask } from "@/lib/manual-task";
 import { buildRulePayload, ruleToFormState, showEndOfMonthOption, showEveryOption, recurrenceLabel, RECURRENCE_UNITS, type TaskRuleFormState } from "@/lib/task-rule-form";
 
 interface Rule {
@@ -125,7 +126,7 @@ const emptyForm: TaskRuleFormState = {
   recurrenceEvery: 1,
   recurrenceStart: new Date().toISOString().slice(0, 10),
   recurrenceEndOfMonth: false,
-  formKey: "",
+  formKey: MANUAL_FORM_KEY, // a new rule is a manual task unless a form is chosen
   productName: "",
   windowMode: "NONE",
   windowDaysBefore: 7,
@@ -445,7 +446,11 @@ export function TaskRulesClient({ rules: initialRules, facilities, users, syncSt
                         Archived
                       </span>
                     )}
-                    {rule.formKey && (
+                    {isManualTask(rule.formKey) ? (
+                      <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5 font-normal">
+                        {MANUAL_TASK_LABEL}
+                      </div>
+                    ) : (
                       <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5 font-normal">
                         {getFormLabel(rule.formKey) ?? `Unknown form (${rule.formKey})`}
                       </div>
@@ -682,16 +687,16 @@ export function TaskRulesClient({ rules: initialRules, facilities, users, syncSt
                 <label className="block text-sm font-medium mb-1">Linked Form</label>
                 <select
                   className="input w-full"
-                  value={form.formKey}
+                  value={isManualTask(form.formKey) ? MANUAL_FORM_KEY : form.formKey}
                   onChange={(e) => setForm((f) => ({ ...f, formKey: e.target.value }))}
                 >
-                  <option value="">— none —</option>
-                  {form.formKey && !TASK_FORM_REGISTRY[form.formKey] && (
+                  <option value={MANUAL_FORM_KEY}>{MANUAL_TASK_LABEL}</option>
+                  {!isManualTask(form.formKey) && !TASK_FORM_REGISTRY[form.formKey] && (
                     <option value={form.formKey}>
                       Unknown form ({form.formKey}) — fix
                     </option>
                   )}
-                  {getFormKeyOptions().map((fk) => (
+                  {getFormKeyOptions().filter((fk) => fk.value !== MANUAL_FORM_KEY).map((fk) => (
                     <option key={fk.value} value={fk.value}>{fk.label}</option>
                   ))}
                 </select>

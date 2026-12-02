@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SYSTEM_MANAGED_RULE_MESSAGE, isSystemManagedFormKey } from "@/lib/task-form-registry";
 import { SYSTEM_ONLY_WINDOW_MODES } from "@/lib/window-tasks";
+import { normalizeFormKey } from "@/lib/manual-task";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -47,6 +48,9 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         { status: 400 }
       );
     }
+
+    // "No linked form" is saved as a manual task ("manual"), never as an empty form key
+    if (body.formKey !== undefined) body.formKey = normalizeFormKey(body.formKey);
 
     const data = buildTaskRulePatchData(body, before);
 

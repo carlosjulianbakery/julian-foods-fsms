@@ -151,7 +151,8 @@ describe("handleStart — form-based tasks no longer call start API", () => {
     expect(myTasks).toContain(
       '// Manual tasks: set IN_PROGRESS immediately (no form to edit)'
     );
-    const isManualLine = 'const isManual = !inst.formKey || inst.formKey === "manual";';
+    // "manual" and an empty form key are one kind now, decided by isManualTask (src/lib/manual-task.ts)
+    const isManualLine = 'const isManual = isManualTask(inst.formKey);';
     expect(myTasks).toContain(isManualLine);
   });
 
@@ -162,7 +163,7 @@ describe("handleStart — form-based tasks no longer call start API", () => {
   });
 
   it("TaskCalendar: manual tasks still call start API", () => {
-    const isManualLine = 'const isManual = !inst.formKey || inst.formKey === "manual";';
+    const isManualLine = 'const isManual = isManualTask(inst.formKey);';
     expect(taskCalendar).toContain(isManualLine);
   });
 });

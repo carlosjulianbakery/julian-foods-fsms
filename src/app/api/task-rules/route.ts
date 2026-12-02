@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { generateCalendarInstances } from "@/lib/calendar-generator";
 import { TASK_FORM_REGISTRY, isSystemManagedFormKey } from "@/lib/task-form-registry";
 import { SYSTEM_ONLY_WINDOW_MODES } from "@/lib/window-tasks";
+import { normalizeFormKey } from "@/lib/manual-task";
 import { generateInstances, updateStatuses } from "@/lib/task-generator";
 import { resolveEndOfMonth } from "@/lib/task-rule-update";
 import { RANK_STEP } from "@/lib/task-order";
@@ -97,7 +98,8 @@ export async function POST(req: NextRequest) {
         recurrenceEvery: recurrenceEvery ? parseInt(recurrenceEvery) : 1,
         recurrenceStart: new Date(recurrenceStart),
         recurrenceEndOfMonth: resolveEndOfMonth(recurrenceEndOfMonth, recurrenceUnit || null, triggerType ?? "RECURRING"),
-        formKey: formKey || null,
+        // No linked form chosen = a manual task, stored as "manual"
+        formKey: normalizeFormKey(formKey),
         productName: productName || null,
         windowMode: windowMode ?? "NONE",
         windowDaysBefore: windowDaysBefore != null ? parseInt(String(windowDaysBefore)) : null,

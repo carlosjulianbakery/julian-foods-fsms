@@ -14,6 +14,7 @@ import { FacilityTag } from "@/components/tasks/FacilityTag";
 import { getTaskPresentation, getEffectiveStatus, TASK_SORT_PRIORITY } from "@/lib/task-presentation";
 import { canSkipTask } from "@/lib/task-actions";
 import { sortTasks } from "@/lib/task-order";
+import { OPEN_TASK_STATUSES, canReopenDoneTask, isManualTask, requestMarkDone, requestReopenDone, submitDialog } from "@/lib/manual-task";
 import {
   MAX_LINES_PER_DAY, chipDayOf, doneDayOf, donePeriodTasksForDay, hiddenTasksNote, lineLabelDay, linesForDay, readWeekendPref, realTasksOn,
   toggledWeekendPref, weekendVisible, writeWeekendPref, type WeekendPref,
@@ -278,10 +279,12 @@ function SimpleModal({
   requireText: boolean;
   placeholder: string;
   onClose: () => void;
-  onConfirm: (note: string) => void;
+  /** May resolve to a message: the dialog then stays open, shows it and keeps the text as typed. */
+  onConfirm: (note: string) => Promise<string | null | void> | void;
 }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const valid = !requireText || text.trim().length >= 10;
 
   return (
@@ -310,13 +313,18 @@ function SimpleModal({
             <p className="text-xs text-gray-400 mt-1">{text.trim().length}/10</p>
           </>
         )}
+        {error && (
+          <p role="alert" data-dialog-error className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end gap-2 mt-4">
           <button onClick={onClose} className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">
             Cancel
           </button>
           <button
             disabled={!valid || busy}
-            onClick={() => { setBusy(true); onConfirm(text.trim()); }}
+            onClick={() => { void submitDialog(text, onConfirm, { setBusy, setError }, requireText ? 10 : 0); }}
             className={`px-4 py-2 text-sm font-medium text-white rounded-lg disabled:opacity-50 ${confirmClass}`}
           >
             {busy ? "Saving…" : confirmLabel}
@@ -363,14 +371,33 @@ function DotsMenu({ options }: { options: { label: string; onClick: () => void; 
   );
 }
 
+// ─── Completion details of a manual task ──────────────────────────────────────
+
+/** Who marked a manual task done, when, and the note they wrote. Shown under the task in the day panel. */
+export function CompletionDetails({ inst, note }: { inst: Pick<TaskInstance, "id" | "doneByName" | "doneAt">; note?: string | null }) {
+  return (
+    <div className="mt-1.5 text-[11px] text-gray-500" data-completion-details={inst.id}>
+      <p>
+        {inst.doneByName ? `Completed by ${inst.doneByName}` : "Completed"}
+        {inst.doneAt ? ` · ${formatCompletedAt(inst.doneAt)}` : ""}
+      </p>
+      {note && (
+        <p className="mt-0.5 text-gray-700 whitespace-pre-wrap break-words" data-completion-note>
+          <span className="font-medium">Note:</span> {note}
+        </p>
+      )}
+    </div>
+  );
+}
+
 // ─── Day panel task card ──────────────────────────────────────────────────────
 
 type ProductionItem = {product_name: string; base_unit_count: number | null; base_unit_label: string | null; comments: string | null};
 
 function PanelTaskCard({
   inst, today, role, userId, isStartable,
-  startingId, actionId, isPending, productionItems,
-  onStart, onMarkDone, onMarkMissed, onSkip, onReopen,
+  startingId, actionId, isPending, productionItems, completionNote,
+  onStart, onMarkDone, onMarkMissed, onSkip, onReopen, onReopenDone,
 }: {
   inst: TaskInstance;
   today: string;
@@ -381,18 +408,22 @@ function PanelTaskCard({
   actionId: string | null;
   isPending: boolean;
   productionItems?: ProductionItem[];
+  /** The note written when this manual task was marked done, once it has been read. */
+  completionNote?: string | null;
   onStart: (i: TaskInstance) => void;
   onMarkDone: (i: TaskInstance) => void;
   onMarkMissed: (i: TaskInstance) => void;
   onSkip: (i: TaskInstance) => void;
   onReopen: (i: TaskInstance) => void;
+  /** Admin only: reopen a manual task that was marked done (asks for a reason). */
+  onReopenDone?: (i: TaskInstance) => void;
 }) {
   const isOverdue = inst.status === "OVERDUE" || inst.status === "MISSED";
   const isDone = inst.status === "DONE";
   const isAdmin = role === "ADMIN";
   const effectiveOwner = inst.ownerUserId ?? inst.ownerId;
   const isOwner = effectiveOwner === userId;
-  const isManual = inst.formKey === "manual";
+  const isManual = isManualTask(inst.formKey); // no linked form: "Mark done", never Start
   const isBusy = actionId === inst.id || isPending;
   const days = isOverdue ? daysOverdue(inst.dueDate, today) : 0;
 
@@ -407,6 +438,7 @@ function PanelTaskCard({
   if (isOverdue && (isAdmin || isOwner)) dots.push({ label: "Mark as missed", onClick: () => onMarkMissed(inst), danger: true });
   if (canSkipTask(role, inst.status)) dots.push({ label: "Skip task", onClick: () => onSkip(inst) });
   if (isAdmin && ["MISSED", "SKIPPED"].includes(inst.status)) dots.push({ label: "Reopen", onClick: () => onReopen(inst) });
+  if (onReopenDone && canReopenDoneTask(role, inst)) dots.push({ label: "Reopen", onClick: () => onReopenDone(inst) });
 
   return (
     <div className={`rounded-xl border-l-4 ${borderColor} ${bgColor} border border-l-[inherit] border-gray-100 p-4`}>
@@ -454,6 +486,7 @@ function PanelTaskCard({
             )}
             {isAdmin && <span>Owner: {inst.ownerName}</span>}
           </div>
+          {isDone && isManual && <CompletionDetails inst={inst} note={completionNote} />}
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {isStartable && isManual && (
@@ -501,7 +534,7 @@ export function groupByRule(tasks: TaskInstance[]): { ruleId: string; title: str
 
 export function DayPanel({
   date, instances, today, role, userId,
-  productionItems, windowTasks = [], donePeriodTasks = [], onClose, onRefresh, onReorderRules,
+  productionItems, windowTasks = [], donePeriodTasks = [], onClose, onRefresh, onReorderRules, initialCompletionNotes,
 }: {
   date: string;
   instances: TaskInstance[];
@@ -516,6 +549,8 @@ export function DayPanel({
   onRefresh: () => void;
   /** Admin only: persist a new rule order (applies to every day). Resolves false if it could not be saved. */
   onReorderRules?: (ruleIds: string[]) => Promise<boolean>;
+  /** Completion notes already known, by task id. The panel reads the others itself. */
+  initialCompletionNotes?: Record<string, string | null>;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -524,6 +559,24 @@ export function DayPanel({
   const [missedInst, setMissedInst] = useState<TaskInstance | null>(null);
   const [doneInst, setDoneInst] = useState<TaskInstance | null>(null);
   const [skipInst, setSkipInst] = useState<TaskInstance | null>(null);
+  const [reopenDoneInst, setReopenDoneInst] = useState<TaskInstance | null>(null);
+
+  // The note of each manual task that was marked done: read from its COMPLETED audit row, once per task
+  const [completionNotes, setCompletionNotes] = useState<Record<string, string | null>>(initialCompletionNotes ?? {});
+  const doneManualIds = [...instances, ...donePeriodTasks].filter((i) => i.status === "DONE" && isManualTask(i.formKey)).map((i) => i.id).join(",");
+  useEffect(() => {
+    let cancelled = false;
+    for (const id of doneManualIds ? doneManualIds.split(",") : []) {
+      if (id in completionNotes) continue;
+      fetch(`/api/task-instances/${id}/complete`)
+        .then((r) => (r.ok ? r.json() : { note: null }))
+        .then((d: { note?: string | null }) => { if (!cancelled) setCompletionNotes((n) => ({ ...n, [id]: d.note ?? null })); })
+        .catch(() => {});
+    }
+    return () => { cancelled = true; };
+    // Re-read only when the set of done manual tasks changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doneManualIds]);
   const [err, setErr] = useState<string | null>(null);
   const [reordering, setReordering] = useState(false);
 
@@ -537,16 +590,20 @@ export function DayPanel({
   }
 
   const tomorrow = addDaysToDateStr(today, 1);
+  // A task with a form can be started from today's and tomorrow's panel. A manual task has nothing to start:
+  // it can be marked done on any day it is shown, as long as it is still open.
   const isStartable = (inst: TaskInstance) =>
-    date <= tomorrow &&
-    ["OVERDUE", "DUE_TODAY", "UPCOMING", "IN_PROGRESS"].includes(inst.status);
+    isManualTask(inst.formKey)
+      ? OPEN_TASK_STATUSES.includes(inst.status)
+      : date <= tomorrow &&
+        ["OVERDUE", "DUE_TODAY", "UPCOMING", "IN_PROGRESS"].includes(inst.status);
 
   function dispatch() { window.dispatchEvent(new CustomEvent("task-action")); }
 
   async function handleStart(inst: TaskInstance) {
     setStartingId(inst.id); setErr(null);
     try {
-      const isManual = !inst.formKey || inst.formKey === "manual";
+      const isManual = isManualTask(inst.formKey); // (a manual task's row no longer offers Start)
       if (isManual) {
         const res = await fetch(`/api/task-instances/${inst.id}/start`, { method: "POST" });
         if (!res.ok) { setErr("Failed to start task."); return; }
@@ -568,6 +625,22 @@ export function DayPanel({
       if (!res.ok) { const d = await res.json().catch(() => ({})); setErr((d as { error?: string }).error ?? "Failed."); return; }
       setMissedInst(null); setDoneInst(null); setSkipInst(null);
       dispatch(); startTransition(() => router.refresh()); onRefresh();
+    } finally { setActionId(null); }
+  }
+
+  /**
+   * "Mark done" and the admin's "Reopen" of a done manual task. Resolves to null when saved (the dialog is
+   * then closed); otherwise to the message the dialog shows while it stays open with the text as typed.
+   */
+  async function saveOrExplain(inst: TaskInstance, request: () => Promise<string | null>, close: () => void): Promise<string | null> {
+    setActionId(inst.id);
+    try {
+      const problem = await request();
+      if (problem) return problem;
+      close();
+      setCompletionNotes((n) => { const next = { ...n }; delete next[inst.id]; return next; });
+      dispatch(); startTransition(() => router.refresh()); onRefresh();
+      return null;
     } finally { setActionId(null); }
   }
 
@@ -609,7 +682,13 @@ export function DayPanel({
         <SimpleModal title="Mark as Done" inst={doneInst} confirmLabel="Mark done"
           confirmClass="bg-[#C41E3A] hover:bg-[#a3172f]" requireText placeholder="Describe what was done…"
           onClose={() => setDoneInst(null)}
-          onConfirm={(n) => doAction(doneInst, `/api/task-instances/${doneInst.id}/complete`, { note: n })} />
+          onConfirm={(n) => saveOrExplain(doneInst, () => requestMarkDone(doneInst.id, n), () => setDoneInst(null))} />
+      )}
+      {reopenDoneInst && (
+        <SimpleModal title="Reopen Task" inst={reopenDoneInst} confirmLabel="Reopen"
+          confirmClass="bg-gray-600 hover:bg-gray-700" requireText placeholder="Explain why this task is being reopened…"
+          onClose={() => setReopenDoneInst(null)}
+          onConfirm={(r) => saveOrExplain(reopenDoneInst, () => requestReopenDone(reopenDoneInst.id, r), () => setReopenDoneInst(null))} />
       )}
       {skipInst && (
         <SimpleModal title="Skip Task" inst={skipInst} confirmLabel="Skip task"
@@ -666,11 +745,13 @@ export function DayPanel({
                       actionId={actionId}
                       isPending={isPending}
                       productionItems={productionItems}
+                      completionNote={completionNotes[inst.id]}
                       onStart={handleStart}
                       onMarkDone={(i) => setDoneInst(i)}
                       onMarkMissed={(i) => setMissedInst(i)}
                       onSkip={(i) => setSkipInst(i)}
                       onReopen={handleReopen}
+                      onReopenDone={(i) => setReopenDoneInst(i)}
                     />
                   )),
                 }))}
@@ -700,6 +781,12 @@ export function DayPanel({
                           </div>
                           {inst.status === "IN_PROGRESS" && (
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 shrink-0">In Progress</span>
+                          )}
+                          {isManualTask(inst.formKey) && OPEN_TASK_STATUSES.includes(inst.status) && (
+                            <button onClick={() => setDoneInst(inst)} disabled={actionId === inst.id || isPending}
+                              className="inline-flex items-center justify-center px-3 min-h-[44px] rounded-lg bg-[#C41E3A] hover:bg-[#a3172f] text-white text-xs font-semibold transition-colors disabled:opacity-50 shrink-0">
+                              Mark done
+                            </button>
                           )}
                           {canSkipTask(role, inst.status) && (
                             <DotsMenu options={[{ label: "Skip task", onClick: () => setSkipInst(inst) }]} />
@@ -735,6 +822,11 @@ export function DayPanel({
                               {inst.doneAt ? ` · ${formatCompletedAt(inst.doneAt)}` : ""}
                               {` · Due ${formatDay(inst.dueDate)}`}
                             </p>
+                            {isManualTask(inst.formKey) && completionNotes[inst.id] && (
+                              <p className="text-[11px] mt-0.5 text-gray-700 whitespace-pre-wrap break-words" data-completion-note>
+                                <span className="font-medium">Note:</span> {completionNotes[inst.id]}
+                              </p>
+                            )}
                             <FacilityTag name={inst.facilityName} />
                           </div>
                           {late ? (
