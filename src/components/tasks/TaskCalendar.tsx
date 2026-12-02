@@ -676,11 +676,11 @@ export function DayPanel({
                 }))}
               />
             )}
-            {/* Open this period — window tasks open on this date but due later */}
+            {/* Open now — window tasks open on this date but due later */}
             {windowTasks.length > 0 && (
               <div className="mt-2 pt-2 border-t border-gray-100">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400 mb-2">
-                  Open this period
+                  Open now
                 </p>
                 <div className="space-y-2">
                   {windowTasks.map((inst) => {
@@ -1245,7 +1245,7 @@ export function TaskCalendar({
           role={role}
           userId={userId}
           productionItems={productionDataRef.current.get(selectedDay)}
-          // "Open this period" in the panel: open tasks only, exactly as before
+          // "Open now" in the panel: open tasks only, exactly as before
           windowTasks={linesForDay(instances, selectedDay).filter((inst) => inst.status !== "DONE")}
           donePeriodTasks={donePeriodTasksForDay(instances, selectedDay)}
           onClose={() => setSelectedDay(null)}
