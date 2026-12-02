@@ -320,7 +320,7 @@ describe("registry, sidebar and no escape sequences", () => {
   });
   it("the sidebar has the entry for supervisors and admins", () => {
     const sidebar = read("../../layout/Sidebar.tsx");
-    const at = sidebar.indexOf('label: "Facilities Checklist - 624"');
+    const at = sidebar.indexOf('label: "Facilities Checklist"'); // the menu groups it under "624 Facility", so the label no longer repeats "624"
     expect(at).toBeGreaterThan(-1);
     const entry = sidebar.slice(at, sidebar.indexOf("},", at));
     expect(entry).toContain('href: "/dashboard/supervisor/facilities-checklist-624"');

@@ -34,12 +34,14 @@ describe("navigation: one Shipping entry for every role", () => {
     as(role);
     for (const html of [renderToStaticMarkup(<Sidebar />), renderToStaticMarkup(<DashboardShell><p>page</p></DashboardShell>)]) expect(count(html, LINK)).toBe(1);
   });
-  it("it sits in the top, untitled group, right after Work Orders, and is not under /dashboard/admin", () => {
+  it("it sits in Forms, under Company-wide, between Batch Sheet and Receiving, and is not under /dashboard/admin", () => {
     as("ADMIN");
     const html = renderToStaticMarkup(<Sidebar />);
     const top = html.slice(html.indexOf("<nav"), html.indexOf("uppercase tracking-wider"));
-    const labels = Array.from(top.matchAll(/<span class="flex-1 font-mono text-\[13px\]">([^<]+)<\/span>/g)).map((m) => m[1].replace(/&amp;/g, "&"));
-    expect(labels.slice(-2)).toEqual(["Work Orders", "Shipping"]);
+    expect(top).not.toContain(LINK); // no longer in the top, untitled group
+    const companyWide = html.slice(html.indexOf('data-forms-group="company-wide"'), html.indexOf(">Logs<"));
+    const labels = Array.from(companyWide.matchAll(/<span class="flex-1 font-mono text-\[13px\]">([^<]+)<\/span>/g)).map((m) => m[1].replace(/&amp;/g, "&"));
+    expect(labels).toEqual(["Batch Sheet", "Shipping", "Receiving"]);
     expect(html).not.toContain("/dashboard/admin/shipping");
   });
   it("nobody signed in: no entry", () => {

@@ -40,7 +40,7 @@ import {
   Users2,
   ClipboardX,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { QUALITY_ROLES, canUseQuality } from "@/lib/quality";
 
 import { cn } from "@/lib/utils";
@@ -80,81 +80,250 @@ const generalNav = [
   },
 ];
 
-const formsNav = [
+// Forms: three sub-groups. The two facility groups can be collapsed; "Company-wide" is always shown.
+// Every entry is visible to both roles. Shipping is for everyone who is signed in, whatever their role.
+type FormsItem = {
+  label: string;
+  href: string;
+  icon: typeof ClipboardCheck;
+  roles: string[];
+  exact?: boolean;
+  comingSoon?: boolean;
+  /** Shown to anyone who is signed in, whatever their role (the role list is not used). */
+  anySignedIn?: boolean;
+};
+export type FormsGroup = { id: string; title: string; collapsible: boolean; items: FormsItem[] };
+
+export const formsGroups: FormsGroup[] = [
   {
-    label: "Pre-Op Inspection",
-    href: "/dashboard/supervisor/pre-op",
-    icon: ClipboardCheck,
-    roles: ["SUPERVISOR", "ADMIN"],
+    id: "julian-bakery",
+    title: "Julian Bakery",
+    collapsible: true,
+    items: [
+      {
+        label: "Pre-Op Inspection",
+        href: "/dashboard/supervisor/pre-op",
+        icon: ClipboardCheck,
+        roles: ["SUPERVISOR", "ADMIN"],
+      },
+      {
+        label: "Daily Cleaning",
+        href: "/dashboard/supervisor/cleaning/daily",
+        icon: ListChecks,
+        roles: ["SUPERVISOR", "ADMIN"],
+        comingSoon: false,
+      },
+      {
+        label: "Monthly Cleaning",
+        href: "/dashboard/supervisor/cleaning/monthly",
+        icon: CalendarCheck,
+        roles: ["SUPERVISOR", "ADMIN"],
+        comingSoon: false,
+      },
+    ],
   },
   {
-    label: "Pre-Op — 624",
-    href: "/dashboard/supervisor/pre-op-624",
-    icon: ClipboardCheck,
-    roles: ["SUPERVISOR", "ADMIN"],
+    id: "624",
+    title: "624 Facility",
+    collapsible: true,
+    items: [
+      {
+        label: "Pre-Op",
+        href: "/dashboard/supervisor/pre-op-624",
+        icon: ClipboardCheck,
+        roles: ["SUPERVISOR", "ADMIN"],
+      },
+      {
+        label: "Daily Cleaning",
+        href: "/dashboard/supervisor/daily-cleaning-624",
+        icon: ListChecks,
+        roles: ["SUPERVISOR", "ADMIN"],
+      },
+      {
+        label: "Monthly Cleaning",
+        href: "/dashboard/supervisor/monthly-cleaning-624",
+        icon: CalendarCheck,
+        roles: ["SUPERVISOR", "ADMIN"],
+        exact: false,
+      },
+      {
+        label: "Scales & Thermometers",
+        href: "/dashboard/supervisor/verification-624",
+        icon: Gauge,
+        roles: ["SUPERVISOR", "ADMIN"],
+        exact: false,
+      },
+      {
+        label: "Facilities Checklist",
+        href: "/dashboard/supervisor/facilities-checklist-624",
+        icon: Building2,
+        roles: ["SUPERVISOR", "ADMIN"],
+        exact: false,
+      },
+      {
+        label: "Foreign Matter Inspection",
+        href: "/dashboard/supervisor/foreign-matter-624",
+        icon: ScanSearch,
+        roles: ["SUPERVISOR", "ADMIN"],
+        exact: false,
+      },
+    ],
   },
   {
-    label: "Daily Cleaning — 624",
-    href: "/dashboard/supervisor/daily-cleaning-624",
-    icon: ListChecks,
-    roles: ["SUPERVISOR", "ADMIN"],
-  },
-  {
-    label: "Monthly Cleaning — 624",
-    href: "/dashboard/supervisor/monthly-cleaning-624",
-    icon: CalendarCheck,
-    roles: ["SUPERVISOR", "ADMIN"],
-    exact: false,
-  },
-  {
-    label: "Scales & Thermometers — 624",
-    href: "/dashboard/supervisor/verification-624",
-    icon: Gauge,
-    roles: ["SUPERVISOR", "ADMIN"],
-    exact: false,
-  },
-  {
-    label: "Facilities Checklist - 624",
-    href: "/dashboard/supervisor/facilities-checklist-624",
-    icon: Building2,
-    roles: ["SUPERVISOR", "ADMIN"],
-    exact: false,
-  },
-  {
-    label: "Foreign Matter Inspection - 624",
-    href: "/dashboard/supervisor/foreign-matter-624",
-    icon: ScanSearch,
-    roles: ["SUPERVISOR", "ADMIN"],
-    exact: false,
-  },
-  {
-    label: "Batch Sheet",
-    href: "/dashboard/supervisor/batch-sheet",
-    icon: ScrollText,
-    roles: ["SUPERVISOR", "ADMIN"],
-    exact: true,
-  },
-  {
-    label: "Receiving",
-    href: "/dashboard/supervisor/receiving",
-    icon: Truck,
-    roles: ["SUPERVISOR", "ADMIN"],
-  },
-  {
-    label: "Daily Cleaning",
-    href: "/dashboard/supervisor/cleaning/daily",
-    icon: ListChecks,
-    roles: ["SUPERVISOR", "ADMIN"],
-    comingSoon: false,
-  },
-  {
-    label: "Monthly Cleaning",
-    href: "/dashboard/supervisor/cleaning/monthly",
-    icon: CalendarCheck,
-    roles: ["SUPERVISOR", "ADMIN"],
-    comingSoon: false,
+    id: "company-wide",
+    title: "Company-wide",
+    collapsible: false,
+    items: [
+      {
+        label: "Batch Sheet",
+        href: "/dashboard/supervisor/batch-sheet",
+        icon: ScrollText,
+        roles: ["SUPERVISOR", "ADMIN"],
+        exact: true,
+      },
+      {
+        label: "Shipping",
+        href: "/dashboard/shipping",
+        icon: Truck,
+        roles: [],
+        anySignedIn: true,
+      },
+      {
+        label: "Receiving",
+        href: "/dashboard/supervisor/receiving",
+        icon: Truck,
+        roles: ["SUPERVISOR", "ADMIN"],
+      },
+    ],
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Forms sub-groups: which are open
+// ---------------------------------------------------------------------------
+
+/** Where the user's own choice (open or closed, per sub-group) is kept on this device. */
+export const FORMS_GROUPS_STORAGE_KEY = "julianFsms.sidebar.formsGroups";
+export type FormsGroupsOpen = Record<string, boolean>;
+type StorageLike = Pick<Storage, "getItem" | "setItem">;
+
+const collapsibleFormsGroups = () => formsGroups.filter((g) => g.collapsible);
+
+/** The collapsible sub-group that holds the current page, or null when the page is in none of them. */
+export function formsGroupOfPath(pathname: string): string | null {
+  return collapsibleFormsGroups().find((g) => g.items.some((item) => isNavActive(pathname, item.href, item.exact)))?.id ?? null;
+}
+
+/** The starting state, from the page alone: every sub-group closed, except the one that holds the current page. */
+export function initialFormsGroupsOpen(pathname: string): FormsGroupsOpen {
+  const current = formsGroupOfPath(pathname);
+  return Object.fromEntries(collapsibleFormsGroups().map((g) => [g.id, g.id === current]));
+}
+
+/** Arriving on a page inside a sub-group opens that sub-group. Nothing else changes. */
+export function expandFormsGroupForPath(open: FormsGroupsOpen, pathname: string): FormsGroupsOpen {
+  const current = formsGroupOfPath(pathname);
+  return current && !open[current] ? { ...open, [current]: true } : open;
+}
+
+/** The remembered choices applied on top of the current state. The sub-group of the current page stays open. */
+export function applyStoredFormsGroups(open: FormsGroupsOpen, stored: FormsGroupsOpen, pathname: string): FormsGroupsOpen {
+  const current = formsGroupOfPath(pathname);
+  const next = { ...open };
+  for (const g of collapsibleFormsGroups()) if (typeof stored[g.id] === "boolean" && g.id !== current) next[g.id] = stored[g.id];
+  return next;
+}
+
+/** The user opens or closes one sub-group by hand. */
+export function toggleFormsGroup(open: FormsGroupsOpen, id: string): FormsGroupsOpen {
+  return { ...open, [id]: !open[id] };
+}
+
+/** The browser's storage, or null when there is none or it is blocked. Never throws. */
+export function browserStorage(): StorageLike | null {
+  try {
+    return typeof window !== "undefined" && window.localStorage ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The remembered choices. Anything missing, unreadable or not understood is ignored. Never throws. */
+export function readStoredFormsGroups(storage: StorageLike | null | undefined): FormsGroupsOpen {
+  try {
+    const raw = storage?.getItem(FORMS_GROUPS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out: FormsGroupsOpen = {};
+    for (const g of collapsibleFormsGroups()) {
+      const value = (parsed as Record<string, unknown>)[g.id];
+      if (typeof value === "boolean") out[g.id] = value;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/** Remembers the choices. Returns false when they could not be saved. Never throws. */
+export function writeStoredFormsGroups(storage: StorageLike | null | undefined, choices: FormsGroupsOpen): boolean {
+  try {
+    if (!storage) return false;
+    storage.setItem(FORMS_GROUPS_STORAGE_KEY, JSON.stringify(choices));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * One Forms sub-group: its name and its entries. A collapsible one is a button with a chevron
+ * (Enter and Space work because it is a real button); the other is a small label, always open.
+ * A closed sub-group keeps its entries in the page, hidden.
+ */
+export function FormsSubGroup({ group, open, onToggle, children }: { group: FormsGroup; open: boolean; onToggle: (id: string) => void; children: ReactNode }) {
+  const listId = `forms-group-${group.id}`;
+  if (!group.collapsible) {
+    return (
+      <div data-forms-group={group.id}>
+        <p data-forms-group-title className="px-3 pt-3 pb-1 font-mono text-[11px] font-semibold text-gray-500">
+          {group.title}
+        </p>
+        <div id={listId} className="space-y-0.5">{children}</div>
+      </div>
+    );
+  }
+  return (
+    <div data-forms-group={group.id}>
+      <button
+        type="button"
+        data-forms-group-title
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => onToggle(group.id)}
+        className="w-full min-h-[44px] flex items-center gap-2 px-3 rounded-md text-left text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+      >
+        <ChevronRight className={cn("w-3.5 h-3.5 shrink-0 transition-transform", open && "rotate-90")} aria-hidden="true" />
+        <span className="font-mono text-[11px] font-semibold">{group.title}</span>
+      </button>
+      <div id={listId} hidden={!open} className="space-y-0.5">{children}</div>
+    </div>
+  );
+}
+
+/** A form that is announced but not open yet: greyed, not clickable, marked SOON. */
+export function ComingSoonEntry({ item }: { item: Pick<FormsItem, "label" | "icon"> }) {
+  return (
+    <div className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-gray-300 cursor-default select-none">
+      <item.icon className="w-4 h-4 shrink-0 text-gray-300" />
+      <span className="flex-1 font-mono text-[13px]">{item.label}</span>
+      <span className="text-[9px] font-mono font-semibold bg-gray-100 text-gray-400 px-1.5 py-0.5 rounded">
+        SOON
+      </span>
+    </div>
+  );
+}
 
 const logsNav = [
   {
@@ -247,21 +416,12 @@ const qualityNav = [
 ];
 
 // Maintenance work orders: for everyone who is signed in, whatever their role. Last entry of the top, untitled group.
+// (Shipping is in Forms, under Company-wide.)
 const workOrdersNav = [
   {
     label: "Work Orders",
     href: "/dashboard/work-orders",
     icon: Wrench,
-    roles: [] as string[],
-  },
-];
-
-// Shipping: the log of shipments, for everyone who is signed in. Right after Work Orders in the top, untitled group.
-const shippingNav = [
-  {
-    label: "Shipping",
-    href: "/dashboard/shipping",
-    icon: Truck,
     roles: [] as string[],
   },
 ];
@@ -417,6 +577,30 @@ export function Sidebar() {
   const [myTasksHasOverdue, setMyTasksHasOverdue] = useState(false);
   const [missedTasksBadgeCount, setMissedTasksBadgeCount] = useState(0);
 
+  // Forms sub-groups. The first render depends on the page alone, so the server and the browser agree;
+  // what the user chose on this device is applied right after, and never for the sub-group of the current page.
+  const [formsGroupsOpen, setFormsGroupsOpen] = useState<FormsGroupsOpen>(() => initialFormsGroupsOpen(pathname));
+  const formsGroupChoices = useRef<FormsGroupsOpen>({});
+
+  useEffect(() => {
+    const stored = readStoredFormsGroups(browserStorage());
+    formsGroupChoices.current = stored;
+    setFormsGroupsOpen((open) => applyStoredFormsGroups(open, stored, pathname));
+    // Read once, when the menu appears. Later page changes are handled by the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    setFormsGroupsOpen((open) => expandFormsGroupForPath(open, pathname));
+  }, [pathname]);
+
+  function onToggleFormsGroup(id: string) {
+    const next = toggleFormsGroup(formsGroupsOpen, id);
+    setFormsGroupsOpen(next);
+    formsGroupChoices.current = { ...formsGroupChoices.current, [id]: next[id] };
+    writeStoredFormsGroups(browserStorage(), formsGroupChoices.current);
+  }
+
   useEffect(() => {
     if (role !== "ADMIN") return;
     fetch("/api/supplier-management/alerts")
@@ -495,8 +679,9 @@ export function Sidebar() {
   // No session means no Quality entry, whatever the fallback role above is
   const visibleQuality            = canUseQuality(session?.user?.role) ? qualityNav : [];
   const visibleWorkOrders         = session?.user ? workOrdersNav : [];
-  const visibleShipping           = session?.user ? shippingNav : [];
-  const visibleForms              = formsNav.filter((item)              => item.roles.includes(role));
+  const visibleFormsGroups        = formsGroups
+    .map((group) => ({ group, items: group.items.filter((item) => (item.anySignedIn ? !!session?.user : item.roles.includes(role))) }))
+    .filter(({ items }) => items.length > 0);
   const visibleLogs               = logsNav.filter((item)               => item.roles.includes(role));
   const visibleInventory          = inventoryNav.filter((item)          => item.roles.includes(role));
   const visiblePurchasing  = purchasingNav.filter((item)  => item.roles.includes(role));
@@ -578,33 +763,24 @@ export function Sidebar() {
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto" style={{ WebkitOverflowScrolling: "touch" }}>
         {/* The top group has no title. Quality closes it, for those who may use it. */}
-        {[...visibleGeneral, ...visibleQuality, ...visibleWorkOrders, ...visibleShipping].map((item) => (
+        {[...visibleGeneral, ...visibleQuality, ...visibleWorkOrders].map((item) => (
           <NavLink key={item.href} item={item} />
         ))}
 
-        {visibleForms.length > 0 && (
+        {visibleFormsGroups.length > 0 && (
           <>
             <div className="pt-4 pb-1 px-3">
               <p className="text-[10px] font-mono font-semibold text-gray-400 uppercase tracking-wider">
                 Forms
               </p>
             </div>
-            {visibleForms.map((item) =>
-              item.comingSoon ? (
-                <div
-                  key={item.href}
-                  className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-gray-300 cursor-default select-none"
-                >
-                  <item.icon className="w-4 h-4 shrink-0 text-gray-300" />
-                  <span className="flex-1 font-mono text-[13px]">{item.label}</span>
-                  <span className="text-[9px] font-mono font-semibold bg-gray-100 text-gray-400 px-1.5 py-0.5 rounded">
-                    SOON
-                  </span>
-                </div>
-              ) : (
-                <NavLink key={item.href} item={item} />
-              )
-            )}
+            {visibleFormsGroups.map(({ group, items }) => (
+              <FormsSubGroup key={group.id} group={group} open={!group.collapsible || !!formsGroupsOpen[group.id]} onToggle={onToggleFormsGroup}>
+                {items.map((item) =>
+                  item.comingSoon ? <ComingSoonEntry key={item.href} item={item} /> : <NavLink key={item.href} item={item} />
+                )}
+              </FormsSubGroup>
+            ))}
           </>
         )}
 
