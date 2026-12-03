@@ -16,6 +16,7 @@ import { useCalendarSync } from "@/hooks/useCalendarSync";
 import { getCompletedTaskIds } from "@/lib/completedTasks";
 import { TaskCalendar } from "./TaskCalendar";
 import { MANUAL_NOTE_MIN, OPEN_TASK_STATUSES, isManualTask, requestMarkDone, submitDialog } from "@/lib/manual-task";
+import { requestMarkMissed, requestSkipTask, saveTaskAction, submitDialogOnce } from "@/lib/task-dialog-actions";
 import { FacilityTag } from "@/components/tasks/FacilityTag";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -195,17 +196,26 @@ export function MarkDoneModal({
   );
 }
 
-function SkipModal({
+export function SkipModal({
   inst,
   onClose,
   onConfirm,
+  initialReason = "",
+  initialError = null,
 }: {
   inst: TaskInstance;
   onClose: () => void;
-  onConfirm: (reason: string) => void;
+  /** Resolves to null when the task was skipped, or to the message to show when it was not. */
+  onConfirm: (reason: string) => Promise<string | null>;
+  /** A reason to start from, and a message to start with (a draft being restored). */
+  initialReason?: string;
+  initialError?: string | null;
 }) {
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState(initialReason);
   const [submitting, setSubmitting] = useState(false);
+  // When saving fails the dialog stays open, with the reason as typed and this message
+  const [error, setError] = useState<string | null>(initialError);
+  const sending = useRef(false);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
@@ -229,10 +239,15 @@ function SkipModal({
           placeholder="Explain why this task is being skipped…"
         />
         <p className="text-xs text-gray-400 mt-1">{reason.trim().length}/10 minimum</p>
+        {error && (
+          <p role="alert" data-dialog-error className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end gap-2 mt-4">
           <button onClick={onClose} className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
           <button
-            onClick={() => { if (reason.trim().length < 10) return; setSubmitting(true); onConfirm(reason.trim()); }}
+            onClick={() => { void submitDialogOnce(sending, reason, onConfirm, { setBusy: setSubmitting, setError }); }}
             disabled={reason.trim().length < 10 || submitting}
             className="px-4 py-2 text-sm font-medium text-white bg-[#C41E3A] hover:bg-[#a3172f] rounded-lg disabled:opacity-50"
           >
@@ -244,17 +259,26 @@ function SkipModal({
   );
 }
 
-function MarkMissedModal({
+export function MarkMissedModal({
   inst,
   onClose,
   onConfirm,
+  initialReason = "",
+  initialError = null,
 }: {
   inst: TaskInstance;
   onClose: () => void;
-  onConfirm: (reason: string) => void;
+  /** Resolves to null when the task was marked as missed, or to the message to show when it was not. */
+  onConfirm: (reason: string) => Promise<string | null>;
+  /** A reason to start from, and a message to start with (a draft being restored). */
+  initialReason?: string;
+  initialError?: string | null;
 }) {
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState(initialReason);
   const [submitting, setSubmitting] = useState(false);
+  // When saving fails the dialog stays open, with the reason as typed and this message
+  const [error, setError] = useState<string | null>(initialError);
+  const sending = useRef(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
   return (
@@ -280,10 +304,15 @@ function MarkMissedModal({
           placeholder="Explain why this task was missed…"
         />
         <p className="text-xs text-gray-400 mt-1">{reason.trim().length}/10 minimum</p>
+        {error && (
+          <p role="alert" data-dialog-error className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end gap-2 mt-4">
           <button onClick={onClose} className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
           <button
-            onClick={() => { if (reason.trim().length < 10) return; setSubmitting(true); onConfirm(reason.trim()); }}
+            onClick={() => { void submitDialogOnce(sending, reason, onConfirm, { setBusy: setSubmitting, setError }); }}
             disabled={reason.trim().length < 10 || submitting}
             className="px-4 py-2 text-sm font-medium text-white bg-[#C41E3A] hover:bg-[#a3172f] rounded-lg disabled:opacity-50"
           >
@@ -921,38 +950,29 @@ export function MyTasksClient({
     }
   }
 
-  async function handleMarkMissed(inst: TaskInstance, reason: string) {
+  /** Marks an overdue task as missed. Resolves to null when saved; otherwise to the message the dialog shows while it stays open. */
+  async function handleMarkMissed(inst: TaskInstance, reason: string): Promise<string | null> {
     setActionId(inst.id);
     try {
-      await fetch(`/api/task-instances/${inst.id}/missed`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason }),
+      return await saveTaskAction(() => requestMarkMissed(inst.id, reason), () => {
+        setMissedModalInst(null);
+        dispatchTaskAction();
+        startTransition(() => router.refresh());
       });
-      setMissedModalInst(null);
-      dispatchTaskAction();
-      startTransition(() => router.refresh());
     } finally {
       setActionId(null);
     }
   }
 
-  async function handleSkip(inst: TaskInstance, reason: string) {
+  /** Skips a task (admin). Resolves to null when saved; otherwise to the message the dialog shows while it stays open. */
+  async function handleSkip(inst: TaskInstance, reason: string): Promise<string | null> {
     setActionId(inst.id);
     try {
-      const res = await fetch(`/api/task-instances/${inst.id}/skip`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason }),
+      return await saveTaskAction(() => requestSkipTask(inst.id, reason), () => {
+        setSkipModalInst(null);
+        dispatchTaskAction();
+        startTransition(() => router.refresh());
       });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setStartError((data as { error?: string }).error ?? "Failed to skip task.");
-        return;
-      }
-      setSkipModalInst(null);
-      dispatchTaskAction();
-      startTransition(() => router.refresh());
     } finally {
       setActionId(null);
     }

@@ -14,7 +14,8 @@ import { FacilityTag } from "@/components/tasks/FacilityTag";
 import { getTaskPresentation, getEffectiveStatus, TASK_SORT_PRIORITY } from "@/lib/task-presentation";
 import { canSkipTask } from "@/lib/task-actions";
 import { sortTasks } from "@/lib/task-order";
-import { OPEN_TASK_STATUSES, canReopenDoneTask, isManualTask, requestMarkDone, requestReopenDone, submitDialog } from "@/lib/manual-task";
+import { OPEN_TASK_STATUSES, canReopenDoneTask, isManualTask, requestMarkDone, requestReopenDone } from "@/lib/manual-task";
+import { requestMarkMissed, requestSkipTask, submitDialogOnce } from "@/lib/task-dialog-actions";
 import {
   MAX_LINES_PER_DAY, chipDayOf, doneDayOf, donePeriodTasksForDay, hiddenTasksNote, lineLabelDay, linesForDay, readWeekendPref, realTasksOn,
   toggledWeekendPref, weekendVisible, writeWeekendPref, type WeekendPref,
@@ -269,8 +270,8 @@ function DayCell({
 
 // ─── Modals (inline, self-contained) ─────────────────────────────────────────
 
-function SimpleModal({
-  title, inst, confirmLabel, confirmClass, requireText, placeholder, onClose, onConfirm,
+export function SimpleModal({
+  title, inst, confirmLabel, confirmClass, requireText, placeholder, onClose, onConfirm, initialText = "", initialError = null,
 }: {
   title: string;
   inst: TaskInstance;
@@ -281,10 +282,14 @@ function SimpleModal({
   onClose: () => void;
   /** May resolve to a message: the dialog then stays open, shows it and keeps the text as typed. */
   onConfirm: (note: string) => Promise<string | null | void> | void;
+  /** Text to start from, and a message to start with (a draft being restored). */
+  initialText?: string;
+  initialError?: string | null;
 }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
+  const sending = useRef(false); // a second press while the first request is on its way sends nothing
   const valid = !requireText || text.trim().length >= 10;
 
   return (
@@ -324,7 +329,7 @@ function SimpleModal({
           </button>
           <button
             disabled={!valid || busy}
-            onClick={() => { void submitDialog(text, onConfirm, { setBusy, setError }, requireText ? 10 : 0); }}
+            onClick={() => { void submitDialogOnce(sending, text, onConfirm, { setBusy, setError }, requireText ? 10 : 0); }}
             className={`px-4 py-2 text-sm font-medium text-white rounded-lg disabled:opacity-50 ${confirmClass}`}
           >
             {busy ? "Saving…" : confirmLabel}
@@ -618,19 +623,10 @@ export function DayPanel({
     finally { setStartingId(null); }
   }
 
-  async function doAction(inst: TaskInstance, url: string, body: Record<string, unknown>) {
-    setActionId(inst.id);
-    try {
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (!res.ok) { const d = await res.json().catch(() => ({})); setErr((d as { error?: string }).error ?? "Failed."); return; }
-      setMissedInst(null); setDoneInst(null); setSkipInst(null);
-      dispatch(); startTransition(() => router.refresh()); onRefresh();
-    } finally { setActionId(null); }
-  }
-
   /**
-   * "Mark done" and the admin's "Reopen" of a done manual task. Resolves to null when saved (the dialog is
-   * then closed); otherwise to the message the dialog shows while it stays open with the text as typed.
+   * "Mark done", "Mark as missed", "Skip task" and the admin's "Reopen" of a done manual task. Resolves to
+   * null when saved (the dialog is then closed); otherwise to the message the dialog shows while it stays
+   * open with the text as typed.
    */
   async function saveOrExplain(inst: TaskInstance, request: () => Promise<string | null>, close: () => void): Promise<string | null> {
     setActionId(inst.id);
@@ -676,7 +672,7 @@ export function DayPanel({
         <SimpleModal title="Mark as Missed" inst={missedInst} confirmLabel="Mark missed"
           confirmClass="bg-[#C41E3A] hover:bg-[#a3172f]" requireText placeholder="Explain why…"
           onClose={() => setMissedInst(null)}
-          onConfirm={(r) => doAction(missedInst, `/api/task-instances/${missedInst.id}/missed`, { reason: r })} />
+          onConfirm={(r) => saveOrExplain(missedInst, () => requestMarkMissed(missedInst.id, r), () => setMissedInst(null))} />
       )}
       {doneInst && (
         <SimpleModal title="Mark as Done" inst={doneInst} confirmLabel="Mark done"
@@ -694,7 +690,7 @@ export function DayPanel({
         <SimpleModal title="Skip Task" inst={skipInst} confirmLabel="Skip task"
           confirmClass="bg-gray-600 hover:bg-gray-700" requireText placeholder="Explain why…"
           onClose={() => setSkipInst(null)}
-          onConfirm={(r) => doAction(skipInst, `/api/task-instances/${skipInst.id}/skip`, { reason: r })} />
+          onConfirm={(r) => saveOrExplain(skipInst, () => requestSkipTask(skipInst.id, r), () => setSkipInst(null))} />
       )}
 
       {/* Panel wrapper — bottom sheet on mobile, side panel on md+ */}
