@@ -1,0 +1,1840 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`1. final submit of a valid sheet WITH a lot (POST /api/batch-sheet) > a draft promoted to a final sheet (with a lot): the same row is finished, nothing is duplicated 1`] = `
+{
+  "afterDraft": {
+    "lots": [
+      "lot-fiber: 500 lbs, active",
+      "lot-wrapper: 10 units, active",
+    ],
+    "movements": [],
+    "sheets": [
+      {
+        "baseUnitIsFinished": false,
+        "baseUnitName": "Bowl",
+        "expirationDate": "2027-07-06T00:00:00.000Z",
+        "lastActiveSection": 3,
+        "notes": null,
+        "numEmployees": 5,
+        "productionDate": "2026-12-07T00:00:00.000Z",
+        "productionLot": null,
+        "recipeSnapshot": null,
+        "section1": {
+          "calibration": [
+            {
+              "corrective_action": "",
+              "deviation": 0,
+              "label": "100g",
+              "pass": true,
+              "reading": "100",
+            },
+          ],
+          "expiration_date_auto": true,
+          "initials": "IT",
+          "ovens_used": [],
+          "shelf_life_months_used": 7,
+        },
+        "section2_allergen": {
+          "changeover_required": false,
+          "final_result": "not_required",
+          "swab_attempts": null,
+        },
+        "section3": {
+          "bowls_produced": 7,
+          "ingredients": [
+            {
+              "id": "i1",
+              "lots": [
+                {
+                  "inventory_lot_id": "lot-fiber",
+                  "lot_number": "AIFSBF22501-9",
+                  "qty_used_from_this_lot": 143.5,
+                  "supplier_name": "AGG, LLC",
+                },
+              ],
+              "name": "Soluble Dextrin Fiber",
+              "unit": "lbs",
+              "use_inventory": true,
+            },
+          ],
+          "packaging_snapshot": [
+            {
+              "materials": [
+                "m-wrapper",
+              ],
+              "presentation_id": "p1",
+            },
+          ],
+          "presentations": [
+            {
+              "materials": [
+                {
+                  "food_contact": true,
+                  "id": "m-wrapper",
+                  "lots": [
+                    {
+                      "inventory_lot_id": "lot-wrapper",
+                      "lot_is_other": false,
+                      "lot_number": "092-0000372779",
+                      "qty_used": 2,
+                      "unit": "units",
+                    },
+                  ],
+                  "name": "Wrapper",
+                  "total_qty_used": 2,
+                },
+              ],
+              "selected": true,
+            },
+          ],
+        },
+        "section4": [
+          {
+            "check_id": "c1",
+            "check_type": "weight",
+            "sessions": [
+              {
+                "check_time": "7:29 AM",
+                "initials": "IT",
+                "pass": true,
+                "readings": [
+                  "65",
+                ],
+                "session_number": 1,
+              },
+            ],
+            "unit": "g",
+          },
+        ],
+        "section5": {
+          "fields": [
+            {
+              "field_id": "f1",
+              "field_type": "text",
+              "label": "Waste",
+              "value": "",
+            },
+          ],
+          "packaging_verification": {
+            "all_confirmed": true,
+            "allergens": {
+              "confirmed": true,
+              "entered": [],
+              "expected": [],
+              "match": true,
+            },
+            "expiration_date": {
+              "confirmed": true,
+              "discrepancy_value": null,
+              "expected": "2027-07-06",
+              "match": true,
+            },
+            "lot_number": {
+              "confirmed": true,
+              "discrepancy_value": null,
+              "expected": "",
+              "match": true,
+            },
+            "product_label": {
+              "confirmed": true,
+              "discrepancy_value": null,
+              "expected": "EW Protein Bar - Almond Butter",
+              "match": true,
+            },
+          },
+          "presentation_units": [
+            {
+              "presentation_id": "p1",
+              "total_produced": 189,
+              "was_produced": true,
+            },
+          ],
+        },
+        "section6": {
+          "all_passed": true,
+          "release_status": "ready",
+          "supervisor_signature": "data:image/png;base64,AAAA",
+        },
+        "shift": "AM",
+        "status": "DRAFT",
+        "submittedById": "ivan",
+        "supervisorName": "IVAN TORRES",
+        "templateId": "tpl-free",
+        "templateName": "EW Protein Bar - Almond Butter",
+      },
+    ],
+    "taskAudits": [],
+    "tasks": [
+      "task-bar: DUE_TODAY",
+      "task-flat: DUE_TODAY",
+    ],
+  },
+  "afterSubmit": {
+    "lots": [
+      "lot-fiber: 356.5 lbs, active",
+      "lot-wrapper: 8 units, active",
+    ],
+    "movements": [
+      {
+        "inventoryLotId": "lot-fiber",
+        "lotNumber": "AIFSBF22501-9",
+        "materialId": "mat-fiber",
+        "materialName": "Soluble Dextrin Fiber",
+        "movementType": "out_batch_sheet",
+        "performedById": "ivan",
+        "quantity": -143.5,
+        "quantityAfter": 356.5,
+        "quantityBefore": 500,
+        "referenceId": "(the sheet)",
+        "referenceNumber": "EWAB-0008",
+        "referenceType": "batch_sheet",
+        "unit": "lbs",
+      },
+      {
+        "inventoryLotId": "lot-wrapper",
+        "lotNumber": "092-0000372779",
+        "materialId": "m-wrapper",
+        "materialName": "Wrapper",
+        "movementType": "out_batch_sheet",
+        "performedById": "ivan",
+        "quantity": -2,
+        "quantityAfter": 8,
+        "quantityBefore": 10,
+        "referenceId": "(the sheet)",
+        "referenceNumber": "EWAB-0008",
+        "referenceType": "batch_sheet",
+        "unit": "units",
+      },
+    ],
+    "sheets": [
+      {
+        "baseUnitIsFinished": false,
+        "baseUnitName": "Bowl",
+        "expirationDate": "2027-07-06T00:00:00.000Z",
+        "lastActiveSection": 3,
+        "notes": null,
+        "numEmployees": 5,
+        "productId": "prod-bar",
+        "productionDate": "2026-12-07T00:00:00.000Z",
+        "productionLot": "EWAB-0008",
+        "recipeSnapshot": {
+          "version": 3,
+        },
+        "section1": {
+          "calibration": [
+            {
+              "corrective_action": "",
+              "deviation": 0,
+              "label": "100g",
+              "pass": true,
+              "reading": "100",
+            },
+          ],
+          "expiration_date_auto": true,
+          "initials": "IT",
+          "ovens_used": [],
+          "shelf_life_months_used": 7,
+        },
+        "section2_allergen": {
+          "changeover_required": false,
+          "final_result": "not_required",
+          "swab_attempts": null,
+        },
+        "section3": {
+          "bowls_produced": 7,
+          "ingredients": [
+            {
+              "id": "i1",
+              "lots": [
+                {
+                  "inventory_lot_id": "lot-fiber",
+                  "lot_number": "AIFSBF22501-9",
+                  "qty_used_from_this_lot": 143.5,
+                  "supplier_name": "AGG, LLC",
+                },
+              ],
+              "name": "Soluble Dextrin Fiber",
+              "unit": "lbs",
+              "use_inventory": true,
+            },
+          ],
+          "packaging_snapshot": [
+            {
+              "materials": [
+                "m-wrapper",
+              ],
+              "presentation_id": "p1",
+            },
+          ],
+          "presentations": [
+            {
+              "materials": [
+                {
+                  "food_contact": true,
+                  "id": "m-wrapper",
+                  "lots": [
+                    {
+                      "inventory_lot_id": "lot-wrapper",
+                      "lot_is_other": false,
+                      "lot_number": "092-0000372779",
+                      "qty_used": 2,
+                      "unit": "units",
+                    },
+                  ],
+                  "name": "Wrapper",
+                  "total_qty_used": 2,
+                },
+              ],
+              "selected": true,
+            },
+          ],
+        },
+        "section4": [
+          {
+            "check_id": "c1",
+            "check_type": "weight",
+            "sessions": [
+              {
+                "check_time": "7:29 AM",
+                "initials": "IT",
+                "pass": true,
+                "readings": [
+                  "65",
+                ],
+                "session_number": 1,
+              },
+            ],
+            "unit": "g",
+          },
+        ],
+        "section5": {
+          "fields": [
+            {
+              "field_id": "f1",
+              "field_type": "text",
+              "label": "Waste",
+              "value": "",
+            },
+          ],
+          "packaging_verification": {
+            "all_confirmed": true,
+            "allergens": {
+              "confirmed": true,
+              "entered": [],
+              "expected": [],
+              "match": true,
+            },
+            "expiration_date": {
+              "confirmed": true,
+              "discrepancy_value": null,
+              "expected": "2027-07-06",
+              "match": true,
+            },
+            "lot_number": {
+              "confirmed": true,
+              "discrepancy_value": null,
+              "expected": "EWAB-0008",
+              "match": true,
+            },
+            "product_label": {
+              "confirmed": true,
+              "discrepancy_value": null,
+              "expected": "EW Protein Bar - Almond Butter",
+              "match": true,
+            },
+          },
+          "presentation_units": [
+            {
+              "presentation_id": "p1",
+              "total_produced": 189,
+              "was_produced": true,
+            },
+          ],
+        },
+        "section6": {
+          "all_passed": true,
+          "release_status": "ready",
+          "supervisor_signature": "data:image/png;base64,AAAA",
+        },
+        "shift": "AM",
+        "status": "PASS",
+        "submittedById": "ivan",
+        "supervisorName": "IVAN TORRES",
+        "templateId": "tpl-free",
+        "templateName": "EW Protein Bar - Almond Butter",
+      },
+    ],
+    "taskAudits": [
+      "task-bar | completed | ivan | Auto-completed by form submission (the sheet) — linked by exact date (reconciliation sweep, on submit)",
+    ],
+    "tasks": [
+      "task-bar: DONE, completed by the sheet, by ivan",
+      "task-flat: DUE_TODAY",
+    ],
+  },
+}
+`;
+
+exports[`1. final submit of a valid sheet WITH a lot (POST /api/batch-sheet) > code + number box (template with a product code): stored row, inventory deductions and the task it completes 1`] = `
+{
+  "answer": {
+    "baseUnitIsFinished": false,
+    "baseUnitName": "Bowl",
+    "completedInstanceId": "task-flat",
+    "expirationDate": "2027-07-06T00:00:00.000Z",
+    "notes": null,
+    "numEmployees": 5,
+    "productId": "prod-flat",
+    "productionDate": "2026-12-07T00:00:00.000Z",
+    "productionLot": "FLB-187",
+    "recipeSnapshot": {
+      "version": 3,
+    },
+    "section1": {
+      "calibration": [
+        {
+          "corrective_action": "",
+          "deviation": 0,
+          "label": "100g",
+          "pass": true,
+          "reading": "100",
+        },
+      ],
+      "expiration_date_auto": true,
+      "initials": "IT",
+      "ovens_used": [],
+      "shelf_life_months_used": 7,
+    },
+    "section2_allergen": {
+      "changeover_required": false,
+      "final_result": "not_required",
+      "swab_attempts": null,
+    },
+    "section3": {
+      "bowls_produced": 7,
+      "ingredients": [
+        {
+          "id": "i1",
+          "lots": [
+            {
+              "inventory_lot_id": "lot-fiber",
+              "lot_number": "AIFSBF22501-9",
+              "qty_used_from_this_lot": 143.5,
+              "supplier_name": "AGG, LLC",
+            },
+          ],
+          "name": "Soluble Dextrin Fiber",
+          "unit": "lbs",
+          "use_inventory": true,
+        },
+      ],
+      "packaging_snapshot": [
+        {
+          "materials": [
+            "m-wrapper",
+          ],
+          "presentation_id": "p1",
+        },
+      ],
+      "presentations": [
+        {
+          "materials": [
+            {
+              "food_contact": true,
+              "id": "m-wrapper",
+              "lots": [
+                {
+                  "inventory_lot_id": "lot-wrapper",
+                  "lot_is_other": false,
+                  "lot_number": "092-0000372779",
+                  "qty_used": 2,
+                  "unit": "units",
+                },
+              ],
+              "name": "Wrapper",
+              "total_qty_used": 2,
+            },
+          ],
+          "selected": true,
+        },
+      ],
+    },
+    "section4": [
+      {
+        "check_id": "c1",
+        "check_type": "weight",
+        "sessions": [
+          {
+            "check_time": "7:29 AM",
+            "initials": "IT",
+            "pass": true,
+            "readings": [
+              "65",
+            ],
+            "session_number": 1,
+          },
+        ],
+        "unit": "g",
+      },
+    ],
+    "section5": {
+      "fields": [
+        {
+          "field_id": "f1",
+          "field_type": "text",
+          "label": "Waste",
+          "value": "",
+        },
+      ],
+      "packaging_verification": {
+        "all_confirmed": true,
+        "allergens": {
+          "confirmed": true,
+          "entered": [],
+          "expected": [],
+          "match": true,
+        },
+        "expiration_date": {
+          "confirmed": true,
+          "discrepancy_value": null,
+          "expected": "2027-07-06",
+          "match": true,
+        },
+        "lot_number": {
+          "confirmed": true,
+          "discrepancy_value": null,
+          "expected": "FLB-187",
+          "match": true,
+        },
+        "product_label": {
+          "confirmed": true,
+          "discrepancy_value": null,
+          "expected": "Flatbread",
+          "match": true,
+        },
+      },
+      "presentation_units": [
+        {
+          "presentation_id": "p1",
+          "total_produced": 189,
+          "was_produced": true,
+        },
+      ],
+    },
+    "section6": {
+      "all_passed": true,
+      "release_status": "ready",
+      "supervisor_signature": "data:image/png;base64,AAAA",
+    },
+    "shift": "AM",
+    "status": "PASS",
+    "submittedById": "ivan",
+    "supervisorName": "IVAN TORRES",
+    "templateId": "tpl-code",
+    "templateName": "Flatbread",
+  },
+  "lots": [
+    "lot-fiber: 356.5 lbs, active",
+    "lot-wrapper: 8 units, active",
+  ],
+  "movements": [
+    {
+      "inventoryLotId": "lot-fiber",
+      "lotNumber": "AIFSBF22501-9",
+      "materialId": "mat-fiber",
+      "materialName": "Soluble Dextrin Fiber",
+      "movementType": "out_batch_sheet",
+      "performedById": "ivan",
+      "quantity": -143.5,
+      "quantityAfter": 356.5,
+      "quantityBefore": 500,
+      "referenceId": "(the sheet)",
+      "referenceNumber": "FLB-187",
+      "referenceType": "batch_sheet",
+      "unit": "lbs",
+    },
+    {
+      "inventoryLotId": "lot-wrapper",
+      "lotNumber": "092-0000372779",
+      "materialId": "m-wrapper",
+      "materialName": "Wrapper",
+      "movementType": "out_batch_sheet",
+      "performedById": "ivan",
+      "quantity": -2,
+      "quantityAfter": 8,
+      "quantityBefore": 10,
+      "referenceId": "(the sheet)",
+      "referenceNumber": "FLB-187",
+      "referenceType": "batch_sheet",
+      "unit": "units",
+    },
+  ],
+  "sheets": [
+    {
+      "baseUnitIsFinished": false,
+      "baseUnitName": "Bowl",
+      "expirationDate": "2027-07-06T00:00:00.000Z",
+      "notes": null,
+      "numEmployees": 5,
+      "productId": "prod-flat",
+      "productionDate": "2026-12-07T00:00:00.000Z",
+      "productionLot": "FLB-187",
+      "recipeSnapshot": {
+        "version": 3,
+      },
+      "section1": {
+        "calibration": [
+          {
+            "corrective_action": "",
+            "deviation": 0,
+            "label": "100g",
+            "pass": true,
+            "reading": "100",
+          },
+        ],
+        "expiration_date_auto": true,
+        "initials": "IT",
+        "ovens_used": [],
+        "shelf_life_months_used": 7,
+      },
+      "section2_allergen": {
+        "changeover_required": false,
+        "final_result": "not_required",
+        "swab_attempts": null,
+      },
+      "section3": {
+        "bowls_produced": 7,
+        "ingredients": [
+          {
+            "id": "i1",
+            "lots": [
+              {
+                "inventory_lot_id": "lot-fiber",
+                "lot_number": "AIFSBF22501-9",
+                "qty_used_from_this_lot": 143.5,
+                "supplier_name": "AGG, LLC",
+              },
+            ],
+            "name": "Soluble Dextrin Fiber",
+            "unit": "lbs",
+            "use_inventory": true,
+          },
+        ],
+        "packaging_snapshot": [
+          {
+            "materials": [
+              "m-wrapper",
+            ],
+            "presentation_id": "p1",
+          },
+        ],
+        "presentations": [
+          {
+            "materials": [
+              {
+                "food_contact": true,
+                "id": "m-wrapper",
+                "lots": [
+                  {
+                    "inventory_lot_id": "lot-wrapper",
+                    "lot_is_other": false,
+                    "lot_number": "092-0000372779",
+                    "qty_used": 2,
+                    "unit": "units",
+                  },
+                ],
+                "name": "Wrapper",
+                "total_qty_used": 2,
+              },
+            ],
+            "selected": true,
+          },
+        ],
+      },
+      "section4": [
+        {
+          "check_id": "c1",
+          "check_type": "weight",
+          "sessions": [
+            {
+              "check_time": "7:29 AM",
+              "initials": "IT",
+              "pass": true,
+              "readings": [
+                "65",
+              ],
+              "session_number": 1,
+            },
+          ],
+          "unit": "g",
+        },
+      ],
+      "section5": {
+        "fields": [
+          {
+            "field_id": "f1",
+            "field_type": "text",
+            "label": "Waste",
+            "value": "",
+          },
+        ],
+        "packaging_verification": {
+          "all_confirmed": true,
+          "allergens": {
+            "confirmed": true,
+            "entered": [],
+            "expected": [],
+            "match": true,
+          },
+          "expiration_date": {
+            "confirmed": true,
+            "discrepancy_value": null,
+            "expected": "2027-07-06",
+            "match": true,
+          },
+          "lot_number": {
+            "confirmed": true,
+            "discrepancy_value": null,
+            "expected": "FLB-187",
+            "match": true,
+          },
+          "product_label": {
+            "confirmed": true,
+            "discrepancy_value": null,
+            "expected": "Flatbread",
+            "match": true,
+          },
+        },
+        "presentation_units": [
+          {
+            "presentation_id": "p1",
+            "total_produced": 189,
+            "was_produced": true,
+          },
+        ],
+      },
+      "section6": {
+        "all_passed": true,
+        "release_status": "ready",
+        "supervisor_signature": "data:image/png;base64,AAAA",
+      },
+      "shift": "AM",
+      "status": "PASS",
+      "submittedById": "ivan",
+      "supervisorName": "IVAN TORRES",
+      "templateId": "tpl-code",
+      "templateName": "Flatbread",
+    },
+  ],
+  "taskAudits": [
+    "task-flat | completed | ivan | Auto-completed by form submission (the sheet) — linked by exact date (reconciliation sweep, on submit)",
+  ],
+  "tasks": [
+    "task-bar: DUE_TODAY",
+    "task-flat: DONE, completed by the sheet, by ivan",
+  ],
+}
+`;
+
+exports[`1. final submit of a valid sheet WITH a lot (POST /api/batch-sheet) > free-text lot box (template without a product code): stored row, inventory deductions and the task it completes 1`] = `
+{
+  "answer": {
+    "baseUnitIsFinished": false,
+    "baseUnitName": "Bowl",
+    "completedInstanceId": "task-bar",
+    "expirationDate": "2027-07-06T00:00:00.000Z",
+    "notes": null,
+    "numEmployees": 5,
+    "productId": "prod-bar",
+    "productionDate": "2026-12-07T00:00:00.000Z",
+    "productionLot": "EWAB-0008",
+    "recipeSnapshot": {
+      "version": 3,
+    },
+    "section1": {
+      "calibration": [
+        {
+          "corrective_action": "",
+          "deviation": 0,
+          "label": "100g",
+          "pass": true,
+          "reading": "100",
+        },
+      ],
+      "expiration_date_auto": true,
+      "initials": "IT",
+      "ovens_used": [],
+      "shelf_life_months_used": 7,
+    },
+    "section2_allergen": {
+      "changeover_required": false,
+      "final_result": "not_required",
+      "swab_attempts": null,
+    },
+    "section3": {
+      "bowls_produced": 7,
+      "ingredients": [
+        {
+          "id": "i1",
+          "lots": [
+            {
+              "inventory_lot_id": "lot-fiber",
+              "lot_number": "AIFSBF22501-9",
+              "qty_used_from_this_lot": 143.5,
+              "supplier_name": "AGG, LLC",
+            },
+          ],
+          "name": "Soluble Dextrin Fiber",
+          "unit": "lbs",
+          "use_inventory": true,
+        },
+      ],
+      "packaging_snapshot": [
+        {
+          "materials": [
+            "m-wrapper",
+          ],
+          "presentation_id": "p1",
+        },
+      ],
+      "presentations": [
+        {
+          "materials": [
+            {
+              "food_contact": true,
+              "id": "m-wrapper",
+              "lots": [
+                {
+                  "inventory_lot_id": "lot-wrapper",
+                  "lot_is_other": false,
+                  "lot_number": "092-0000372779",
+                  "qty_used": 2,
+                  "unit": "units",
+                },
+              ],
+              "name": "Wrapper",
+              "total_qty_used": 2,
+            },
+          ],
+          "selected": true,
+        },
+      ],
+    },
+    "section4": [
+      {
+        "check_id": "c1",
+        "check_type": "weight",
+        "sessions": [
+          {
+            "check_time": "7:29 AM",
+            "initials": "IT",
+            "pass": true,
+            "readings": [
+              "65",
+            ],
+            "session_number": 1,
+          },
+        ],
+        "unit": "g",
+      },
+    ],
+    "section5": {
+      "fields": [
+        {
+          "field_id": "f1",
+          "field_type": "text",
+          "label": "Waste",
+          "value": "",
+        },
+      ],
+      "packaging_verification": {
+        "all_confirmed": true,
+        "allergens": {
+          "confirmed": true,
+          "entered": [],
+          "expected": [],
+          "match": true,
+        },
+        "expiration_date": {
+          "confirmed": true,
+          "discrepancy_value": null,
+          "expected": "2027-07-06",
+          "match": true,
+        },
+        "lot_number": {
+          "confirmed": true,
+          "discrepancy_value": null,
+          "expected": "EWAB-0008",
+          "match": true,
+        },
+        "product_label": {
+          "confirmed": true,
+          "discrepancy_value": null,
+          "expected": "EW Protein Bar - Almond Butter",
+          "match": true,
+        },
+      },
+      "presentation_units": [
+        {
+          "presentation_id": "p1",
+          "total_produced": 189,
+          "was_produced": true,
+        },
+      ],
+    },
+    "section6": {
+      "all_passed": true,
+      "release_status": "ready",
+      "supervisor_signature": "data:image/png;base64,AAAA",
+    },
+    "shift": "AM",
+    "status": "PASS",
+    "submittedById": "ivan",
+    "supervisorName": "IVAN TORRES",
+    "templateId": "tpl-free",
+    "templateName": "EW Protein Bar - Almond Butter",
+  },
+  "lots": [
+    "lot-fiber: 356.5 lbs, active",
+    "lot-wrapper: 8 units, active",
+  ],
+  "movements": [
+    {
+      "inventoryLotId": "lot-fiber",
+      "lotNumber": "AIFSBF22501-9",
+      "materialId": "mat-fiber",
+      "materialName": "Soluble Dextrin Fiber",
+      "movementType": "out_batch_sheet",
+      "performedById": "ivan",
+      "quantity": -143.5,
+      "quantityAfter": 356.5,
+      "quantityBefore": 500,
+      "referenceId": "(the sheet)",
+      "referenceNumber": "EWAB-0008",
+      "referenceType": "batch_sheet",
+      "unit": "lbs",
+    },
+    {
+      "inventoryLotId": "lot-wrapper",
+      "lotNumber": "092-0000372779",
+      "materialId": "m-wrapper",
+      "materialName": "Wrapper",
+      "movementType": "out_batch_sheet",
+      "performedById": "ivan",
+      "quantity": -2,
+      "quantityAfter": 8,
+      "quantityBefore": 10,
+      "referenceId": "(the sheet)",
+      "referenceNumber": "EWAB-0008",
+      "referenceType": "batch_sheet",
+      "unit": "units",
+    },
+  ],
+  "sheets": [
+    {
+      "baseUnitIsFinished": false,
+      "baseUnitName": "Bowl",
+      "expirationDate": "2027-07-06T00:00:00.000Z",
+      "notes": null,
+      "numEmployees": 5,
+      "productId": "prod-bar",
+      "productionDate": "2026-12-07T00:00:00.000Z",
+      "productionLot": "EWAB-0008",
+      "recipeSnapshot": {
+        "version": 3,
+      },
+      "section1": {
+        "calibration": [
+          {
+            "corrective_action": "",
+            "deviation": 0,
+            "label": "100g",
+            "pass": true,
+            "reading": "100",
+          },
+        ],
+        "expiration_date_auto": true,
+        "initials": "IT",
+        "ovens_used": [],
+        "shelf_life_months_used": 7,
+      },
+      "section2_allergen": {
+        "changeover_required": false,
+        "final_result": "not_required",
+        "swab_attempts": null,
+      },
+      "section3": {
+        "bowls_produced": 7,
+        "ingredients": [
+          {
+            "id": "i1",
+            "lots": [
+              {
+                "inventory_lot_id": "lot-fiber",
+                "lot_number": "AIFSBF22501-9",
+                "qty_used_from_this_lot": 143.5,
+                "supplier_name": "AGG, LLC",
+              },
+            ],
+            "name": "Soluble Dextrin Fiber",
+            "unit": "lbs",
+            "use_inventory": true,
+          },
+        ],
+        "packaging_snapshot": [
+          {
+            "materials": [
+              "m-wrapper",
+            ],
+            "presentation_id": "p1",
+          },
+        ],
+        "presentations": [
+          {
+            "materials": [
+              {
+                "food_contact": true,
+                "id": "m-wrapper",
+                "lots": [
+                  {
+                    "inventory_lot_id": "lot-wrapper",
+                    "lot_is_other": false,
+                    "lot_number": "092-0000372779",
+                    "qty_used": 2,
+                    "unit": "units",
+                  },
+                ],
+                "name": "Wrapper",
+                "total_qty_used": 2,
+              },
+            ],
+            "selected": true,
+          },
+        ],
+      },
+      "section4": [
+        {
+          "check_id": "c1",
+          "check_type": "weight",
+          "sessions": [
+            {
+              "check_time": "7:29 AM",
+              "initials": "IT",
+              "pass": true,
+              "readings": [
+                "65",
+              ],
+              "session_number": 1,
+            },
+          ],
+          "unit": "g",
+        },
+      ],
+      "section5": {
+        "fields": [
+          {
+            "field_id": "f1",
+            "field_type": "text",
+            "label": "Waste",
+            "value": "",
+          },
+        ],
+        "packaging_verification": {
+          "all_confirmed": true,
+          "allergens": {
+            "confirmed": true,
+            "entered": [],
+            "expected": [],
+            "match": true,
+          },
+          "expiration_date": {
+            "confirmed": true,
+            "discrepancy_value": null,
+            "expected": "2027-07-06",
+            "match": true,
+          },
+          "lot_number": {
+            "confirmed": true,
+            "discrepancy_value": null,
+            "expected": "EWAB-0008",
+            "match": true,
+          },
+          "product_label": {
+            "confirmed": true,
+            "discrepancy_value": null,
+            "expected": "EW Protein Bar - Almond Butter",
+            "match": true,
+          },
+        },
+        "presentation_units": [
+          {
+            "presentation_id": "p1",
+            "total_produced": 189,
+            "was_produced": true,
+          },
+        ],
+      },
+      "section6": {
+        "all_passed": true,
+        "release_status": "ready",
+        "supervisor_signature": "data:image/png;base64,AAAA",
+      },
+      "shift": "AM",
+      "status": "PASS",
+      "submittedById": "ivan",
+      "supervisorName": "IVAN TORRES",
+      "templateId": "tpl-free",
+      "templateName": "EW Protein Bar - Almond Butter",
+    },
+  ],
+  "taskAudits": [
+    "task-bar | completed | ivan | Auto-completed by form submission (the sheet) — linked by exact date (reconciliation sweep, on submit)",
+  ],
+  "tasks": [
+    "task-bar: DONE, completed by the sheet, by ivan",
+    "task-flat: DUE_TODAY",
+  ],
+}
+`;
+
+exports[`1. final submit of a valid sheet WITH a lot (POST /api/batch-sheet) > lots with spaces around them, lower case, or a different format are stored exactly as sent (the route does not rewrite a lot) 1`] = `
+{
+  ""  EWAB-0008  "": "201 stored "  EWAB-0008  ", movement reference "  EWAB-0008  "",
+  ""7"": "201 stored "7", movement reference "7"",
+  ""LOT 12"": "201 stored "LOT 12", movement reference "LOT 12"",
+  ""ewab-0008"": "201 stored "ewab-0008", movement reference "ewab-0008"",
+}
+`;
+
+exports[`1. final submit of a valid sheet WITH a lot (POST /api/batch-sheet) > what the route refuses today, with a lot present: every answer 1`] = `
+{
+  "nobody signed in": "[401,{"error":"Unauthorized"}]",
+  "productionDate = """: "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "productionDate = null": "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "productionDate = undefined": "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "promoting a draft that does not exist": "[404,{"error":"Draft not found"}]",
+  "shift = """: "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "shift = null": "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "shift = undefined": "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "supervisorName = """: "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "supervisorName = null": "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "supervisorName = undefined": "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "templateId = """: "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "templateId = null": "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "templateId = undefined": "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "templateName = """: "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "templateName = null": "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "templateName = undefined": "400 {"error":"Missing required fields"} | sheets stored: 0",
+  "without expirationDate": "201 status "PASS" | sheets stored: 1",
+  "without notes": "201 status "PASS" | sheets stored: 1",
+  "without numEmployees": "201 status "PASS" | sheets stored: 1",
+  "without productId": "201 status "PASS" | sheets stored: 1",
+  "without section1": "201 status "PASS" | sheets stored: 1",
+  "without section2_allergen": "201 status "PASS" | sheets stored: 1",
+  "without section3": "201 status "PASS" | sheets stored: 1",
+  "without section4": "201 status "PASS" | sheets stored: 1",
+  "without section5": "201 status "PASS" | sheets stored: 1",
+  "without section6": "201 status "PASS" | sheets stored: 1",
+  "without status": "201 status "COMPLETE" | sheets stored: 1",
+}
+`;
+
+exports[`2. drafts (POST /api/batch-sheet/draft) > a draft with an empty lot is saved, in every way a lot can be empty; and with a lot 1`] = `
+{
+  "lot "   "": "201 | stored status DRAFT, lot "   ", last section 5 | answer keys: baseUnitIsFinished,baseUnitName,createdAt,expirationDate,id,lastActiveSection,lastSavedAt,notes,numEmployees,productionDate,productionLot,section1,section2_allergen,section3,section4,section5,section6,shift,status,submittedById,supervisorName,templateId,templateName,updatedAt",
+  "lot """: "201 | stored status DRAFT, lot null, last section 5 | answer keys: baseUnitIsFinished,baseUnitName,createdAt,expirationDate,id,lastActiveSection,lastSavedAt,notes,numEmployees,productionDate,productionLot,section1,section2_allergen,section3,section4,section5,section6,shift,status,submittedById,supervisorName,templateId,templateName,updatedAt",
+  "lot "EWAB-0008"": "201 | stored status DRAFT, lot "EWAB-0008", last section 5 | answer keys: baseUnitIsFinished,baseUnitName,createdAt,expirationDate,id,lastActiveSection,lastSavedAt,notes,numEmployees,productionDate,productionLot,section1,section2_allergen,section3,section4,section5,section6,shift,status,submittedById,supervisorName,templateId,templateName,updatedAt",
+  "lot "FLB"": "201 | stored status DRAFT, lot "FLB", last section 5 | answer keys: baseUnitIsFinished,baseUnitName,createdAt,expirationDate,id,lastActiveSection,lastSavedAt,notes,numEmployees,productionDate,productionLot,section1,section2_allergen,section3,section4,section5,section6,shift,status,submittedById,supervisorName,templateId,templateName,updatedAt",
+  "lot null": "201 | stored status DRAFT, lot null, last section 5 | answer keys: baseUnitIsFinished,baseUnitName,createdAt,expirationDate,id,lastActiveSection,lastSavedAt,notes,numEmployees,productionDate,productionLot,section1,section2_allergen,section3,section4,section5,section6,shift,status,submittedById,supervisorName,templateId,templateName,updatedAt",
+  "lot undefined": "201 | stored status DRAFT, lot null, last section 5 | answer keys: baseUnitIsFinished,baseUnitName,createdAt,expirationDate,id,lastActiveSection,lastSavedAt,notes,numEmployees,productionDate,productionLot,section1,section2_allergen,section3,section4,section5,section6,shift,status,submittedById,supervisorName,templateId,templateName,updatedAt",
+}
+`;
+
+exports[`2. drafts (POST /api/batch-sheet/draft) > saving a draft again updates the same row; a draft deducts nothing and completes no task 1`] = `
+{
+  "lots": [
+    "lot-fiber: 500 lbs, active",
+    "lot-wrapper: 10 units, active",
+  ],
+  "movements": [],
+  "sheets": [
+    {
+      "baseUnitIsFinished": false,
+      "baseUnitName": "Bowl",
+      "expirationDate": "2027-07-06T00:00:00.000Z",
+      "lastActiveSection": null,
+      "notes": null,
+      "numEmployees": 6,
+      "productionDate": "2026-12-07T00:00:00.000Z",
+      "productionLot": null,
+      "section1": {
+        "calibration": [
+          {
+            "corrective_action": "",
+            "deviation": 0,
+            "label": "100g",
+            "pass": true,
+            "reading": "100",
+          },
+        ],
+        "expiration_date_auto": true,
+        "initials": "IT",
+        "ovens_used": [],
+        "shelf_life_months_used": 7,
+      },
+      "section2_allergen": {
+        "changeover_required": false,
+        "final_result": "not_required",
+        "swab_attempts": null,
+      },
+      "section3": {
+        "bowls_produced": 7,
+        "ingredients": [
+          {
+            "id": "i1",
+            "lots": [
+              {
+                "inventory_lot_id": "lot-fiber",
+                "lot_number": "AIFSBF22501-9",
+                "qty_used_from_this_lot": 143.5,
+                "supplier_name": "AGG, LLC",
+              },
+            ],
+            "name": "Soluble Dextrin Fiber",
+            "unit": "lbs",
+            "use_inventory": true,
+          },
+        ],
+        "packaging_snapshot": [
+          {
+            "materials": [
+              "m-wrapper",
+            ],
+            "presentation_id": "p1",
+          },
+        ],
+        "presentations": [
+          {
+            "materials": [
+              {
+                "food_contact": true,
+                "id": "m-wrapper",
+                "lots": [
+                  {
+                    "inventory_lot_id": "lot-wrapper",
+                    "lot_is_other": false,
+                    "lot_number": "092-0000372779",
+                    "qty_used": 2,
+                    "unit": "units",
+                  },
+                ],
+                "name": "Wrapper",
+                "total_qty_used": 2,
+              },
+            ],
+            "selected": true,
+          },
+        ],
+      },
+      "section4": [
+        {
+          "check_id": "c1",
+          "check_type": "weight",
+          "sessions": [
+            {
+              "check_time": "7:29 AM",
+              "initials": "IT",
+              "pass": true,
+              "readings": [
+                "65",
+              ],
+              "session_number": 1,
+            },
+          ],
+          "unit": "g",
+        },
+      ],
+      "section5": {
+        "fields": [
+          {
+            "field_id": "f1",
+            "field_type": "text",
+            "label": "Waste",
+            "value": "",
+          },
+        ],
+        "packaging_verification": {
+          "all_confirmed": true,
+          "allergens": {
+            "confirmed": true,
+            "entered": [],
+            "expected": [],
+            "match": true,
+          },
+          "expiration_date": {
+            "confirmed": true,
+            "discrepancy_value": null,
+            "expected": "2027-07-06",
+            "match": true,
+          },
+          "lot_number": {
+            "confirmed": true,
+            "discrepancy_value": null,
+            "expected": "",
+            "match": true,
+          },
+          "product_label": {
+            "confirmed": true,
+            "discrepancy_value": null,
+            "expected": "Flatbread",
+            "match": true,
+          },
+        },
+        "presentation_units": [
+          {
+            "presentation_id": "p1",
+            "total_produced": 189,
+            "was_produced": true,
+          },
+        ],
+      },
+      "section6": {
+        "all_passed": true,
+        "release_status": "ready",
+        "supervisor_signature": "data:image/png;base64,AAAA",
+      },
+      "shift": "AM",
+      "status": "DRAFT",
+      "submittedById": "ivan",
+      "supervisorName": "IVAN TORRES",
+      "templateId": "tpl-code",
+      "templateName": "Flatbread",
+    },
+  ],
+  "taskAudits": [],
+  "tasks": [
+    "task-bar: DUE_TODAY",
+    "task-flat: DUE_TODAY",
+  ],
+}
+`;
+
+exports[`2. drafts (POST /api/batch-sheet/draft) > what the draft route refuses today 1`] = `
+{
+  "nobody signed in": "[401,{"error":"Unauthorized"}]",
+  "updating a draft that does not exist": "[404,{"error":"Draft not found"}]",
+  "without templateId": "[400,{"error":"templateId and templateName are required"}]",
+  "without templateName": "[400,{"error":"templateId and templateName are required"}]",
+}
+`;
+
+exports[`3. the screen's Submit messages > every message Submit can show, in the order they are checked — all except the Production Lot one 1`] = `
+[
+  ""Complete Step 2 — Pre-Production Checks before submitting."",
+  ""Step 2: Previously produced product name is required."",
+  ""Step 2: Select at least one allergen from the previous product."",
+  ""Production Manager signature is required."",
+  "\`Reason for change is required for modified ingredients: \${ingsMissingReason.map((i) => i.name).join(", ")}.\`",
+  "\`Complete all sections before submitting. Pending: \${pendingItems.map((it) => it.label).join(", ")}.\`",
+  ""Click 'Record Session' to record the time for all CCP sessions before submitting."",
+  "\`"\${selected.baseUnitName} Produced" is required for \${pres.presentation_name}.\`",
+  "\`"Total \${uc.primary_unit_name} Produced" is required for \${pres.presentation_name}.\`",
+  "\`Required fields missing: \${missingRequired.map((f) => f.label).join(", ")}\`",
+  "\`Packaging Verification (Step 5): confirm or flag all fields — \${missingPkg.join(", ")}.\`",
+  ""Packaging Verification: enter what the label says when flagging a discrepancy."",
+  ""Packaging Verification: enter the lot shown on the package when flagging a discrepancy."",
+  ""Packaging Verification: enter the expiration date shown on the package when flagging a discrepancy."",
+  "\`Step 3 — Qty Used is required for food contact packaging with an inventory lot selected: \${Array.from(new Set(pkgMissingQty)).join(", ")}.\`",
+]
+`;
+
+exports[`3. the screen's Submit messages > the conditions of the Step 5 checks that already existed are word for word the same 1`] = `
+{
+  "packagingVerification": "// Packaging verification — all four fields must be actively confirmed or flagged
+    const missingPkg: string[] = [];
+    if (form.pkgLabelChoice === null) missingPkg.push("Product Label");
+    if (!form.pkgAllergenConfirmed) missingPkg.push("Allergen Declaration");
+    if (form.pkgLotState === null) missingPkg.push("Lot on Package");
+    if (selected.hasExpirationDate && form.pkgExpState === null) missingPkg.push("Expiration Date on Package");
+    if (missingPkg.length > 0) {
+      setSubmitError(\`Packaging Verification (Step 5): confirm or flag all fields — \${missingPkg.join(", ")}.\`);
+      return;
+    }
+    // Discrepancy text required when flagged
+    if (form.pkgLabelChoice === "discrepancy" && !form.pkgLabelDiscrepancy.trim()) {
+      setSubmitError("Packaging Verification: enter what the label says when flagging a discrepancy.");
+      return;
+    }
+    if (form.pkgLotState === "discrepancy" && !form.pkgLotDiscrepancy.trim()) {
+      setSubmitError("Packaging Verification: enter the lot shown on the package when flagging a discrepancy.");
+      return;
+    }
+    if (selected.hasExpirationDate && form.pkgExpState === "discrepancy" && !form.pkgExpDiscrepancy.trim()) {
+      setSubmitError("Packaging Verification: enter the expiration date shown on the package when flagging a discrepancy.");
+      return;
+    }
+
+    // Require qty for any food contact packaging",
+  "requiredTemplateFields": "const missingRequired = selected.endOfProductionFields
+      .filter((f) => f.required && !form.eopValues[f.id]?.trim());
+    if (missingRequired.length > 0) {
+      setSubmitError(\`Required fields missing: \${missingRequired.map((f) => f.label).join(", ")}\`);
+      return;
+    }
+
+    // Packaging verification",
+  "unitsProduced": "// Validate per-presentation unit fields
+    if (selected.baseUnitIsFinished) {
+      const isSingle = selected.presentations.length === 1;
+      for (const pres of selected.presentations) {
+        const pu = form.presentationUnits[pres.presentation_id];
+        const wasProduced = isSingle ? true : pu?.wasProduced;
+        if (wasProduced && !pu?.totalProduced.trim()) {
+          setSubmitError(\`"\${selected.baseUnitName} Produced" is required for \${pres.presentation_name}.\`);
+          return;
+        }
+      }
+    } else {
+      const productPresentationsForValidation = productForSubmission?.productPresentations ?? null;
+      for (const pres of selected.presentations) {
+        const uc = effectiveUnitConfig(pres, productPresentationsForValidation);
+        if (!uc.primary_unit_name) continue;
+        const pu = form.presentationUnits[pres.presentation_id];
+        if (pu?.wasProduced && !pu.totalProduced.trim()) {
+          setSubmitError(\`"Total \${uc.primary_unit_name} Produced" is required for \${pres.presentation_name}.\`);
+          return;
+        }
+      }
+    }
+
+    const missingRequired",
+}
+`;
+
+exports[`4. Packaging Verification when the values to compare are present > confirmed, flagged and untouched, for each of the four items, with a lot and an expiration date entered 1`] = `
+{
+  "a lot with spaces around it": {
+    "all_confirmed": true,
+    "allergens": {
+      "confirmed": true,
+      "entered": [
+        "Almonds",
+        "Eggs",
+      ],
+      "expected": [
+        "Almonds",
+        "Eggs",
+      ],
+      "match": true,
+    },
+    "expiration_date": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "2027-07-06",
+      "match": true,
+    },
+    "lot_number": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "FLB-187",
+      "match": true,
+    },
+    "product_label": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "Flatbread",
+      "match": true,
+    },
+  },
+  "a product without an expiration date": {
+    "all_confirmed": true,
+    "allergens": {
+      "confirmed": true,
+      "entered": [
+        "Almonds",
+        "Eggs",
+      ],
+      "expected": [
+        "Almonds",
+        "Eggs",
+      ],
+      "match": true,
+    },
+    "expiration_date": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "",
+      "match": true,
+    },
+    "lot_number": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EWAB-0008",
+      "match": true,
+    },
+    "product_label": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EW Protein Bar - Almond Butter",
+      "match": true,
+    },
+  },
+  "all confirmed": {
+    "all_confirmed": true,
+    "allergens": {
+      "confirmed": true,
+      "entered": [
+        "Almonds",
+        "Eggs",
+      ],
+      "expected": [
+        "Almonds",
+        "Eggs",
+      ],
+      "match": true,
+    },
+    "expiration_date": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "2027-07-06",
+      "match": true,
+    },
+    "lot_number": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EWAB-0008",
+      "match": true,
+    },
+    "product_label": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EW Protein Bar - Almond Butter",
+      "match": true,
+    },
+  },
+  "allergens not confirmed, edited to something else": {
+    "all_confirmed": false,
+    "allergens": {
+      "confirmed": false,
+      "entered": [
+        "Eggs",
+      ],
+      "expected": [
+        "Almonds",
+        "Eggs",
+      ],
+      "match": false,
+    },
+    "expiration_date": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "2027-07-06",
+      "match": true,
+    },
+    "lot_number": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EWAB-0008",
+      "match": true,
+    },
+    "product_label": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EW Protein Bar - Almond Butter",
+      "match": true,
+    },
+  },
+  "allergens not confirmed, edited to the same": {
+    "all_confirmed": false,
+    "allergens": {
+      "confirmed": false,
+      "entered": [
+        "Almonds",
+        "Eggs",
+      ],
+      "expected": [
+        "Almonds",
+        "Eggs",
+      ],
+      "match": false,
+    },
+    "expiration_date": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "2027-07-06",
+      "match": true,
+    },
+    "lot_number": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EWAB-0008",
+      "match": true,
+    },
+    "product_label": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EW Protein Bar - Almond Butter",
+      "match": true,
+    },
+  },
+  "expiration flagged": {
+    "all_confirmed": false,
+    "allergens": {
+      "confirmed": true,
+      "entered": [
+        "Almonds",
+        "Eggs",
+      ],
+      "expected": [
+        "Almonds",
+        "Eggs",
+      ],
+      "match": true,
+    },
+    "expiration_date": {
+      "confirmed": false,
+      "discrepancy_value": "07/2027",
+      "expected": "2027-07-06",
+      "match": false,
+    },
+    "lot_number": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EWAB-0008",
+      "match": true,
+    },
+    "product_label": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EW Protein Bar - Almond Butter",
+      "match": true,
+    },
+  },
+  "expiration not answered": {
+    "all_confirmed": false,
+    "allergens": {
+      "confirmed": true,
+      "entered": [
+        "Almonds",
+        "Eggs",
+      ],
+      "expected": [
+        "Almonds",
+        "Eggs",
+      ],
+      "match": true,
+    },
+    "expiration_date": {
+      "confirmed": false,
+      "discrepancy_value": null,
+      "expected": "2027-07-06",
+      "match": false,
+    },
+    "lot_number": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EWAB-0008",
+      "match": true,
+    },
+    "product_label": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EW Protein Bar - Almond Butter",
+      "match": true,
+    },
+  },
+  "label flagged": {
+    "all_confirmed": false,
+    "allergens": {
+      "confirmed": true,
+      "entered": [
+        "Almonds",
+        "Eggs",
+      ],
+      "expected": [
+        "Almonds",
+        "Eggs",
+      ],
+      "match": true,
+    },
+    "expiration_date": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "2027-07-06",
+      "match": true,
+    },
+    "lot_number": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EWAB-0008",
+      "match": true,
+    },
+    "product_label": {
+      "confirmed": false,
+      "discrepancy_value": "EW Bar Almond",
+      "expected": "EW Protein Bar - Almond Butter",
+      "match": false,
+    },
+  },
+  "lot flagged": {
+    "all_confirmed": false,
+    "allergens": {
+      "confirmed": true,
+      "entered": [
+        "Almonds",
+        "Eggs",
+      ],
+      "expected": [
+        "Almonds",
+        "Eggs",
+      ],
+      "match": true,
+    },
+    "expiration_date": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "2027-07-06",
+      "match": true,
+    },
+    "lot_number": {
+      "confirmed": false,
+      "discrepancy_value": "EWAB-0009",
+      "expected": "EWAB-0008",
+      "match": false,
+    },
+    "product_label": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EW Protein Bar - Almond Butter",
+      "match": true,
+    },
+  },
+  "lot flagged, nothing typed": {
+    "all_confirmed": false,
+    "allergens": {
+      "confirmed": true,
+      "entered": [
+        "Almonds",
+        "Eggs",
+      ],
+      "expected": [
+        "Almonds",
+        "Eggs",
+      ],
+      "match": true,
+    },
+    "expiration_date": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "2027-07-06",
+      "match": true,
+    },
+    "lot_number": {
+      "confirmed": false,
+      "discrepancy_value": null,
+      "expected": "EWAB-0008",
+      "match": false,
+    },
+    "product_label": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EW Protein Bar - Almond Butter",
+      "match": true,
+    },
+  },
+  "lot not answered": {
+    "all_confirmed": false,
+    "allergens": {
+      "confirmed": true,
+      "entered": [
+        "Almonds",
+        "Eggs",
+      ],
+      "expected": [
+        "Almonds",
+        "Eggs",
+      ],
+      "match": true,
+    },
+    "expiration_date": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "2027-07-06",
+      "match": true,
+    },
+    "lot_number": {
+      "confirmed": false,
+      "discrepancy_value": null,
+      "expected": "EWAB-0008",
+      "match": false,
+    },
+    "product_label": {
+      "confirmed": true,
+      "discrepancy_value": null,
+      "expected": "EW Protein Bar - Almond Butter",
+      "match": true,
+    },
+  },
+}
+`;
+
+exports[`4. Packaging Verification when the values to compare are present > the function's own text has not changed 1`] = `
+"function computePkgVerification(form: FormState, selected: Template): PkgVerification {
+  const expectedLabel     = selected.name;
+  const expectedAllergens = [...(selected.declaredAllergens ?? [])].sort();
+  const expectedLot       = (form.productionLot ?? "").trim();
+  const expectedExpDate   = form.expirationDate ?? "";
+
+  // Field 1 — Product Label
+  const labelConfirmed = form.pkgLabelChoice === "confirmed";
+  const labelMatch     = labelConfirmed;
+
+  // Field 2 — Allergens (confirmed toggle; if not confirmed, compare edited to expected)
+  const editedAllergens   = form.pkgAllergenEdited.includes("None") ? [] : [...form.pkgAllergenEdited];
+  const sortedEdited      = [...editedAllergens].sort();
+  const allergenEditMatch =
+    sortedEdited.length === expectedAllergens.length &&
+    sortedEdited.every((v, i) => v === expectedAllergens[i]);
+  const allergenConfirmed = form.pkgAllergenConfirmed;
+  const allergenMatch     = allergenConfirmed && allergenEditMatch;
+
+  // Field 3 — Lot number
+  const lotConfirmed = form.pkgLotState === "confirmed";
+  const lotMatch     = lotConfirmed;
+
+  // Field 4 — Expiration date (skip for products without one)
+  const expConfirmed = selected.hasExpirationDate ? form.pkgExpState === "confirmed" : true;
+  const expMatch     = expConfirmed;
+
+  const allConfirmed = labelMatch && allergenMatch && lotMatch && expMatch;
+
+  return {
+    product_label:   {
+      expected:          expectedLabel,
+      confirmed:         labelConfirmed,
+      discrepancy_value: form.pkgLabelChoice === "discrepancy" ? (form.pkgLabelDiscrepancy || null) : null,
+      match:             labelMatch,
+    },
+    allergens:       {
+      expected:  expectedAllergens,
+      confirmed: allergenConfirmed,
+      entered:   editedAllergens,
+      match:     allergenMatch,
+    },
+    lot_number:      {
+      expected:          expectedLot,
+      confirmed:         lotConfirmed,
+      discrepancy_value: form.pkgLotState === "discrepancy" ? (form.pkgLotDiscrepancy || null) : null,
+      match:             lotMatch,
+    },
+    expiration_date: {
+      expected:          expectedExpDate,
+      confirmed:         expConfirmed,
+      discrepancy_value: (selected.hasExpirationDate && form.pkgExpState === "discrepancy") ? (form.pkgExpDiscrepancy || null) : null,
+      match:             expMatch,
+    },
+    all_confirmed:   allConfirmed,
+  };
+}
+"
+`;
