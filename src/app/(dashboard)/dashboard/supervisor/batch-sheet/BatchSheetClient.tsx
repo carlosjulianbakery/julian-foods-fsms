@@ -6,7 +6,10 @@ import { ArrowLeft, Plus, CheckCircle2, AlertTriangle, XCircle, ChevronDown, Che
 import dynamic from "next/dynamic";
 import { DateInput } from "@/components/DateInput";
 import { cn } from "@/lib/utils";
-import { NO_EXPIRATION_TO_COMPARE, NO_LOT_TO_COMPARE, PRODUCTION_LOT_REQUIRED_ON_SCREEN, isProductionLotBlank, nothingToCompare } from "@/lib/production-lot";
+import {
+  NO_EXPIRATION_TO_COMPARE, NO_LOT_TO_COMPARE, PRODUCTION_LOT_REQUIRED_ON_SCREEN, isProductionLotBlank, nothingToCompare,
+  LOT_QUANTITY_MUST_BE_POSITIVE, ZERO_LOT_QUANTITY_HINT, ingredientsWithZeroLotQuantity, isPositiveQuantity, isZeroOrNegativeQuantity, zeroLotQuantityMessage,
+} from "@/lib/production-lot";
 import { toUpperCaseInput } from "@/lib/formatters";
 import { convertUnit, convertToBase, convertFromBase, getUnitFamily } from "@/lib/unitConversion";
 import { formatQty, formatQtyUnit } from "@/lib/formatNumber";
@@ -1171,7 +1174,7 @@ function computeSection6Items(
   const allIngTraceable = form.ingredients.every((ing) => {
     return ing.inventory_lots.length > 0 && ing.inventory_lots.every(
       (l) => (l.lotNumber.trim() !== "" || (l.lotId !== "" && l.lotId !== "__other__"))
-          && l.qtyUsed.trim() !== ""
+          && isPositiveQuantity(l.qtyUsed) // a real amount: not empty, not 0, not negative
           && l.supplierName.trim() !== ""
     );
   });
@@ -3107,6 +3110,13 @@ export function BatchSheetClient({
       return;
     }
 
+    // Step 3 — an ingredient lot row cannot have a quantity of 0 (or less)
+    const zeroQtyIngredients = ingredientsWithZeroLotQuantity(form.ingredients);
+    if (zeroQtyIngredients.length > 0) {
+      setSubmitError(zeroLotQuantityMessage(zeroQtyIngredients));
+      return;
+    }
+
     // All present section 6 items must be complete or pass_with_issues
     const s6Items = computeSection6Items(form, allergen, selected);
     const pendingItems = s6Items.filter(
@@ -4490,6 +4500,9 @@ export function BatchSheetClient({
                                             <button type="button" className="text-[11px] text-gray-400 hover:text-gray-600 font-mono ml-1"
                                               onClick={() => addSplitLot(i)}>+ Split lot</button>
                                           </div>
+                                          {isZeroOrNegativeQuantity(lot.qtyUsed) && (
+                                            <p className="text-[10px] text-red-600" data-zero-lot-quantity>{LOT_QUANTITY_MUST_BE_POSITIVE}</p>
+                                          )}
                                           {(() => {
                                             const qtyUsedNum = parseFloat(lot.qtyUsed);
                                             if (!lot.lotId || lot.lotId === "__other__" || !qtyUsedNum || !lot.maxAvailable || !lot.unit) return null;
@@ -4546,6 +4559,9 @@ export function BatchSheetClient({
                                                 <span className="text-[11px] text-gray-400">{ing.unit}</span>
                                                 {isRemainderLot && <span className="text-[10px] text-gray-400 font-mono italic">remainder</span>}
                                               </div>
+                                              {isZeroOrNegativeQuantity(lot.qtyUsed) && (
+                                                <p className="pl-12 text-[10px] text-red-600" data-zero-lot-quantity>{LOT_QUANTITY_MUST_BE_POSITIVE} {ZERO_LOT_QUANTITY_HINT}</p>
+                                              )}
                                               {(() => {
                                                 const qtyUsedNum = parseFloat(lot.qtyUsed);
                                                 if (!lot.lotId || lot.lotId === "__other__" || !qtyUsedNum || !lot.maxAvailable || !lot.unit) return null;
@@ -5902,6 +5918,11 @@ export function BatchSheetClient({
                 {isAllergenDone && !allResolved && (
                   <p className="text-xs text-gray-400 font-mono">
                     Complete all sections above before submitting.
+                  </p>
+                )}
+                {ingredientsWithZeroLotQuantity(form.ingredients).length > 0 && (
+                  <p className="text-xs text-[#D64D4D] font-mono" data-zero-lot-quantity-summary>
+                    {zeroLotQuantityMessage(ingredientsWithZeroLotQuantity(form.ingredients))}
                   </p>
                 )}
               </div>

@@ -28,3 +28,42 @@ export function isProductionLotBlank(lot: unknown, productCode?: string | null):
 export function nothingToCompare(value: unknown): boolean {
   return value == null || String(value).trim() === "";
 }
+
+// ── Step 3: the quantity used from an ingredient lot ────────────────────────────────────────────────────
+
+/** Shown with every "quantity is 0" message: a lot nothing was taken from does not belong on the sheet. */
+export const ZERO_LOT_QUANTITY_HINT = "If nothing was used from this lot, remove the row.";
+/** Shown under an ingredient lot row whose quantity is 0 or less. */
+export const LOT_QUANTITY_MUST_BE_POSITIVE = "Qty Used must be greater than 0.";
+
+/** True when a quantity is a real amount: a number greater than 0. Empty, 0, "0.000" and negatives are not. */
+export function isPositiveQuantity(value: unknown): boolean {
+  if (value == null) return false;
+  const text = String(value).trim();
+  if (text === "") return false;
+  const n = Number(text);
+  return Number.isFinite(n) && n > 0;
+}
+
+/** True when a quantity was entered (or filled in as a remainder) and is 0 or less. An empty box is not: it is simply unfinished. */
+export function isZeroOrNegativeQuantity(value: unknown): boolean {
+  if (value == null) return false;
+  const text = String(value).trim();
+  if (text === "") return false;
+  const n = Number(text);
+  return Number.isFinite(n) && n <= 0;
+}
+
+/** The names of the ingredients that have a lot row with a quantity of 0 or less, each once, in recipe order. */
+export function ingredientsWithZeroLotQuantity(ingredients: readonly { name: string; inventory_lots: readonly { qtyUsed: string }[] }[]): string[] {
+  const names: string[] = [];
+  for (const ing of ingredients) {
+    if (ing.inventory_lots.some((l) => isZeroOrNegativeQuantity(l.qtyUsed)) && !names.includes(ing.name)) names.push(ing.name);
+  }
+  return names;
+}
+
+/** What Submit and the release dashboard say about them, in the style of the packaging quantity message. */
+export function zeroLotQuantityMessage(ingredientNames: readonly string[]): string {
+  return `Step 3 — Qty Used must be greater than 0 for every ingredient lot: ${ingredientNames.join(", ")}. ${ZERO_LOT_QUANTITY_HINT}`;
+}

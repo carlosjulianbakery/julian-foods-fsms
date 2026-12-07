@@ -48,7 +48,8 @@ export function world() {
   resetDb();
   seed("user", [{ id: "ivan", name: "Ivan Torres", role: "SUPERVISOR", active: true }, { id: "carlos", name: "Carlos Gomory", role: "ADMIN", active: true }]);
   seed("facility", [{ id: "fac-jb", name: "Julian Bakery" }]);
-  seed("product", [{ id: "prod-bar", name: "EW Protein Bar - Almond Butter", isActive: true }, { id: "prod-flat", name: "Flatbread", isActive: true }]);
+  // prod-flat has the product code FLB (the code + number lot box). prod-bar has none, which leaves the free-text box.
+  seed("product", [{ id: "prod-bar", name: "EW Protein Bar - Almond Butter", isActive: true, productCode: null }, { id: "prod-flat", name: "Flatbread", isActive: true, productCode: "FLB" }]);
   seed("batchSheetTemplate", [
     { id: "tpl-free", name: "EW Protein Bar - Almond Butter", productCode: null, productId: "prod-bar", isActive: true, hasExpirationDate: true },
     { id: "tpl-code", name: "Flatbread", productCode: "FLB", productId: "prod-flat", isActive: true, hasExpirationDate: true },

@@ -522,10 +522,16 @@ export async function POST(req: NextRequest) {
     // Nothing, only spaces, or the template's product code with no number after it all count as "no lot".
     // Drafts are saved by the draft route and are not checked.
     if (String(status ?? "COMPLETE") !== "DRAFT") {
+      // The product code comes from the product linked to the template (the Products registry), the same
+      // source the screen uses. The template's own code column is used only when no product is linked.
       const template = await prisma.batchSheetTemplate
-        .findUnique({ where: { id: templateId }, select: { productCode: true } })
+        .findUnique({ where: { id: templateId }, select: { productCode: true, productId: true } })
         .catch(() => null);
-      if (isProductionLotBlank(productionLot, template?.productCode)) {
+      const linkedProduct = template?.productId
+        ? await prisma.product.findUnique({ where: { id: template.productId }, select: { productCode: true } }).catch(() => null)
+        : null;
+      const productCode = template?.productId ? linkedProduct?.productCode : template?.productCode;
+      if (isProductionLotBlank(productionLot, productCode)) {
         return NextResponse.json({ error: PRODUCTION_LOT_REQUIRED }, { status: 400 });
       }
     }
