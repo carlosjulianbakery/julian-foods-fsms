@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { reconcileBatchSheetTasks, resolveBatchSheetTaskLink } from "@/lib/batch-sheet-reconcile";
 import { checkMaterialStockLevel } from "@/lib/inventoryUtils";
 import { convertUnit } from "@/lib/unitConversion";
+import { PRODUCTION_LOT_REQUIRED, isProductionLotBlank } from "@/lib/production-lot";
 
 export const dynamic = "force-dynamic";
 
@@ -515,6 +516,18 @@ export async function POST(req: NextRequest) {
 
     if (!templateId || !templateName || !productionDate || !shift || !supervisorName) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    // Every product has a production lot: a final (non-draft) sheet without one is refused.
+    // Nothing, only spaces, or the template's product code with no number after it all count as "no lot".
+    // Drafts are saved by the draft route and are not checked.
+    if (String(status ?? "COMPLETE") !== "DRAFT") {
+      const template = await prisma.batchSheetTemplate
+        .findUnique({ where: { id: templateId }, select: { productCode: true } })
+        .catch(() => null);
+      if (isProductionLotBlank(productionLot, template?.productCode)) {
+        return NextResponse.json({ error: PRODUCTION_LOT_REQUIRED }, { status: 400 });
+      }
     }
 
     // Merge shelf-life / auto-expiration metadata into section1 JSONB

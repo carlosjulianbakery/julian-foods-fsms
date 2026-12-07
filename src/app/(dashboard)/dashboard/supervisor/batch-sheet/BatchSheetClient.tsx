@@ -6,6 +6,7 @@ import { ArrowLeft, Plus, CheckCircle2, AlertTriangle, XCircle, ChevronDown, Che
 import dynamic from "next/dynamic";
 import { DateInput } from "@/components/DateInput";
 import { cn } from "@/lib/utils";
+import { NO_EXPIRATION_TO_COMPARE, NO_LOT_TO_COMPARE, PRODUCTION_LOT_REQUIRED_ON_SCREEN, isProductionLotBlank, nothingToCompare } from "@/lib/production-lot";
 import { toUpperCaseInput } from "@/lib/formatters";
 import { convertUnit, convertToBase, convertFromBase, getUnitFamily } from "@/lib/unitConversion";
 import { formatQty, formatQtyUnit } from "@/lib/formatNumber";
@@ -872,6 +873,56 @@ type PkgVerification = {
   expiration_date: { expected: string; confirmed: boolean; discrepancy_value: string | null; match: boolean };
   all_confirmed:   boolean;
 };
+
+/**
+ * The two buttons of a Packaging Verification item: "Confirm — matches package" and "Flag discrepancy".
+ * While `nothingToCompare` holds a message (nothing was entered above to compare the package with), Confirm
+ * is switched off and the message is shown; flagging a discrepancy stays available.
+ */
+export function PkgConfirmButtons({
+  state, onConfirm, onFlag, nothingToCompare = null,
+}: { state: "confirmed" | "discrepancy" | null; onConfirm: () => void; onFlag: () => void; nothingToCompare?: string | null }) {
+  const blocked = !!nothingToCompare;
+  return (
+    <>
+      <div className="flex gap-2 mt-2">
+        <button
+          type="button"
+          onClick={blocked ? undefined : onConfirm}
+          disabled={blocked}
+          aria-disabled={blocked}
+          className={cn(
+            "flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border text-sm font-medium transition-colors",
+            blocked
+              ? "border-gray-200 text-gray-400 bg-gray-50 cursor-not-allowed"
+              : state === "confirmed"
+              ? "bg-emerald-600 border-emerald-600 text-white"
+              : "border-emerald-400 text-emerald-700 bg-white hover:bg-emerald-50"
+          )}
+        >
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          {!blocked && state === "confirmed" ? "Confirmed — matches package" : "Confirm — matches package"}
+        </button>
+        <button
+          type="button"
+          onClick={onFlag}
+          className={cn(
+            "flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border text-sm font-medium transition-colors",
+            state === "discrepancy"
+              ? "bg-[#D64D4D] border-[#D64D4D] text-white"
+              : "border-[#D64D4D]/50 text-[#D64D4D] bg-white hover:bg-red-50"
+          )}
+        >
+          <AlertTriangle className="w-3.5 h-3.5" />
+          Flag discrepancy
+        </button>
+      </div>
+      {blocked && (
+        <p data-nothing-to-compare className="text-[11px] text-amber-700 font-medium">{nothingToCompare}</p>
+      )}
+    </>
+  );
+}
 
 function computePkgVerification(form: FormState, selected: Template): PkgVerification {
   const expectedLabel     = selected.name;
@@ -3012,6 +3063,14 @@ export function BatchSheetClient({
     }
   }, [form?.productionDate, productForSubmission?.shelfLifeMonths, selected?.hasExpirationDate, expirationManuallyOverridden]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A "Confirmed — matches package" does not outlive the value it confirmed: if the Production Lot or the
+  // Expiration Date is emptied afterwards (or a draft was saved that way), the item goes back to unanswered.
+  useEffect(() => {
+    if (!form || !selected) return;
+    if (form.pkgLotState === "confirmed" && isProductionLotBlank(form.productionLot, selected.productCode)) sf({ pkgLotState: null });
+    if (selected.hasExpirationDate && form.pkgExpState === "confirmed" && nothingToCompare(form.expirationDate)) sf({ pkgExpState: null });
+  }, [form?.productionLot, form?.expirationDate, form?.pkgLotState, form?.pkgExpState, selected?.productCode, selected?.hasExpirationDate]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ── Submit ────────────────────────────────────────────────────────────────────
 
   async function handleSubmit() {
@@ -3061,6 +3120,12 @@ export function BatchSheetClient({
     if (selected.ccpRequireTimestamp) {
       const missingTime = form.ccpGroups.some((g) => g.sessions.some((s) => !s.check_time));
       if (missingTime) { setSubmitError("Click 'Record Session' to record the time for all CCP sessions before submitting."); return; }
+    }
+
+    // Step 5 — every product has a production lot (nothing, spaces, or the product code alone do not count)
+    if (isProductionLotBlank(form.productionLot, selected.productCode)) {
+      setSubmitError(PRODUCTION_LOT_REQUIRED_ON_SCREEN);
+      return;
     }
 
     // Validate per-presentation unit fields
@@ -5054,7 +5119,7 @@ export function BatchSheetClient({
                   </>
                 ) : (
                   <>
-                    <label className="label">Production Lot</label>
+                    <label className="label">Production Lot *</label>
                     {selected.productId && (
                       <p className="text-xs text-amber-600 font-mono mb-1.5">Product code not set — contact admin</p>
                     )}
@@ -5357,41 +5422,6 @@ export function BatchSheetClient({
                     return ent.length !== exp.length || ent.some((v, i) => v !== exp[i]);
                   })();
 
-              function PkgConfirmButtons({
-                state, onConfirm, onFlag,
-              }: { state: "confirmed" | "discrepancy" | null; onConfirm: () => void; onFlag: () => void }) {
-                return (
-                  <div className="flex gap-2 mt-2">
-                    <button
-                      type="button"
-                      onClick={onConfirm}
-                      className={cn(
-                        "flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border text-sm font-medium transition-colors",
-                        state === "confirmed"
-                          ? "bg-emerald-600 border-emerald-600 text-white"
-                          : "border-emerald-400 text-emerald-700 bg-white hover:bg-emerald-50"
-                      )}
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      {state === "confirmed" ? "Confirmed — matches package" : "Confirm — matches package"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onFlag}
-                      className={cn(
-                        "flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border text-sm font-medium transition-colors",
-                        state === "discrepancy"
-                          ? "bg-[#D64D4D] border-[#D64D4D] text-white"
-                          : "border-[#D64D4D]/50 text-[#D64D4D] bg-white hover:bg-red-50"
-                      )}
-                    >
-                      <AlertTriangle className="w-3.5 h-3.5" />
-                      Flag discrepancy
-                    </button>
-                  </div>
-                );
-              }
-
               return (
                 <div className="rounded-lg border border-blue-200 bg-blue-50/40 p-4 space-y-4">
                   <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide">Packaging Verification</p>
@@ -5556,8 +5586,9 @@ export function BatchSheetClient({
                         state={form.pkgLotState}
                         onConfirm={() => { sf({ pkgLotState: "confirmed", pkgLotDiscrepancy: "" }); setLastActiveSection(5); }}
                         onFlag={() => { sf({ pkgLotState: "discrepancy" }); setLastActiveSection(5); }}
+                        nothingToCompare={isProductionLotBlank(form.productionLot, selected.productCode) ? NO_LOT_TO_COMPARE : null}
                       />
-                      {form.pkgLotState === "confirmed" && (
+                      {form.pkgLotState === "confirmed" && !isProductionLotBlank(form.productionLot, selected.productCode) && (
                         <p className="flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
                           <CheckCircle2 className="w-3 h-3" /> Lot confirmed
                         </p>
@@ -5598,6 +5629,7 @@ export function BatchSheetClient({
                           state={form.pkgExpState}
                           onConfirm={() => { sf({ pkgExpState: "confirmed", pkgExpDiscrepancy: "" }); setLastActiveSection(5); }}
                           onFlag={() => { sf({ pkgExpState: "discrepancy" }); setLastActiveSection(5); }}
+                          nothingToCompare={nothingToCompare(form.expirationDate) ? NO_EXPIRATION_TO_COMPARE : null}
                         />
                         {form.pkgExpState === "confirmed" && (
                           <p className="flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
